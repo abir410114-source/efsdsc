@@ -5454,3 +5454,119 @@ function printSheet(e){const Ev=evalE(e.m),s=stuOf(e.roll)||{},w=window.open('',
 w.document.write(`<!doctype html><meta charset="utf-8"><title>মার্কশিট ${esc(e.roll)}</title><style>body{font:14px Kalpurush,'Noto Sans Bengali',Arial,sans-serif;margin:18mm}h2,h3{text-align:center;margin:.2em}table{width:100%;border-collapse:collapse;margin:12px 0}td,th{border:1px solid #000;padding:6px 8px;text-align:center}.l{text-align:left}@page{size:A4;margin:0}</style><h2>ইএমডি ফাউন্ডেশন স্কিল ডেভেলপমেন্ট স্কুল ও কলেজ, রাজশাহী</h2><h3>${esc(examOf(e))} — মার্কশিট</h3><table><tr><td class="l">নাম: ${esc(nm||'—')}</td><td class="l">রোল: ${esc(e.roll)}</td><td class="l">সিরিয়াল: ${esc(e.ser||'—')}</td></tr></table><table><tr><th>বিষয়</th><th>পূর্ণ নম্বর</th><th>প্রাপ্ত নম্বর</th><th>শতকরা</th><th>গ্রেড</th><th>ফলাফল</th></tr>${Ev.rows.map(r=>`<tr><td class="l">${esc(r.nm)}</td><td>${r.f}</td><td>${r.g==null?'—':r.g}</td><td>${r.p==null?'—':r.p.toFixed(1)+'%'}</td><td>${esc(r.gr||'—')}</td><td>${r.st=='pass'?'পাস':r.st=='pend'?'—':'ফেল'}</td></tr>`).join('')}<tr><th class="l">মোট</th><th>${Ev.tf}</th><th>${Ev.tg}</th><th>${Ev.tp==null?'—':Ev.tp.toFixed(1)+'%'}</th><th>${esc(Ev.gr||'—')}</th><th>${Ev.status=='pass'?'পাস':Ev.status=='fail'?'ফেল':'—'}</th></tr></table><p>পাস নীতি: প্রতিটি বিষয়ে কমপক্ষে ${Ev.ps}% নম্বর পেতে হবে।</p><br><br><table style="border:0"><tr><td style="border:0">পরীক্ষকের স্বাক্ষর</td><td style="border:0">প্রধানের স্বাক্ষর</td></tr></table><script>setTimeout(()=>print(),300)<\/script>`);w.document.close()}
 })();
 </script>
+
+<script>
+(function(){
+const LS='qb_v1',$=(s,r)=>(r||document).querySelector(s),$$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const KINDS={gen:['📝','সাধারণ প্রশ্ন ব্যাংক','h'],med:['🩺','মেডিকেল ভিত্তিক প্রশ্ন ব্যাংক','j'],eng:['⚙️','ইঞ্জিনিয়ারিং ভিত্তিক প্রশ্ন ব্যাংক','i'],uni:['🎓','ভার্সিটি স্ট্যান্ডার্ড প্রশ্ন ব্যাংক','l']};
+const GROUPS=['বিজ্ঞান','মানবিক','ব্যবসায় শিক্ষা'];
+let DB={qs:{},sel:[]};
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.qs)DB=d}catch(_){}};
+let st=null;const save=()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(LS,JSON.stringify(DB))}catch(_){alert('প্রশ্ন ব্যাংক সংরক্ষণের জায়গা শেষ')}},200)};
+load();
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)}
+/* ---------- parser ---------- */
+const OI=c=>{const k='কখগঘঙ'.indexOf(c);return k>=0?k:'ABCDE'.indexOf(c.toUpperCase())};
+function parse(t){const out=[];let c=null;String(t||'').replace(/\r/g,'').split('\n').forEach(l=>{let s=l.trim();if(!s)return;let m;
+if(m=s.match(/^(?:উত্তর|Ans(?:wer)?)\s*[:：\-]\s*\(?([কখগঘঙA-Ea-e])\)?/i)){if(c)c.a=OI(m[1]);return}
+if(c&&(m=s.match(/^\(?([কখগঘঙA-Ea-e])[.)।]\s*(.+)$/))&&c.o.length<5&&OI(m[1])==c.o.length){let v=m[2].trim();if(/\*$/.test(v)){v=v.replace(/\*+$/,'').trim();c.a=c.o.length}c.o.push(v);return}
+if(m=s.match(/^([0-9০-৯]+)[.)।]\s*(.+)$/)){c={t:m[2].trim(),o:[],a:-1};out.push(c);return}
+if(c){if(c.o.length)c.o[c.o.length-1]+=' '+s;else c.t+=' '+s}});
+return out.filter(q=>q.t)}
+/* ---------- save into bank ---------- */
+function add(cat,type,q,meta){const o=type=='mcq'&&q.o.length>=2?q.o:[],ty=o.length?'mcq':'written';
+const id=cat+'_'+hash(ty+q.t+o.join('|'));const old=DB.qs[id];
+const rec=Object.assign({id,cat,type:ty,text:q.t,opts:o,ans:o.length?q.a:-1,t:Date.now()},meta);
+if(old){['group','subject','paper','exam','chapter','topic'].forEach(k=>{if(!rec[k]&&old[k])rec[k]=old[k]});rec.t=old.t;if(!old.exams)old.exams=[];rec.exams=old.exams;}
+else rec.exams=[];
+if(meta.exam&&!rec.exams.includes(meta.exam))rec.exams.push(meta.exam);
+DB.qs[id]=rec;return !old}
+function sectionMeta(sec){const f=re=>{const e=$$('input,select',sec).find(x=>x.id&&re.test(x.id)&&x.value);return e?e.value.trim():''};
+return{exam:f(/(^|_)(exam|ttl|title)$/)||f(/exam/)||'',chapter:f(/chap/),subject:f(/(^|_)sub/),paper:f(/paper|patra/),group:f(/group|bibhag/)}}
+function capture(secId,cat){const sec=$('#'+secId);if(!sec)return;const base=sectionMeta(sec);if(!base.exam)base.exam='পরীক্ষা '+new Date().toLocaleDateString('bn-BD');let n=0;
+if(secId=='l'){const SUBS=['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','বাংলা','ইংরেজি'];
+ $$('textarea[data-ua]',sec).forEach(ta=>{const i=+ta.dataset.ua.slice(1);parse(ta.value).forEach(q=>{if(add(cat,ta.dataset.ua[0]=='m'?'mcq':'written',q,Object.assign({},base,{subject:SUBS[i],group:'বিজ্ঞান',exam:$('#ua_exam')?$('#ua_exam').value:base.exam})))n++})})}
+else $$('textarea',sec).forEach(ta=>{if(!/^(qp_text|en_text|md_text|m5_text|n2_text)$/.test(ta.id))return;parse(ta.value).forEach(q=>{if(add(cat,cat=='eng'?'written':'mcq',q,base))n++})});
+if(n>=0)save();return n}
+const SECCAT={h:'gen',i:'eng',j:'med',l:'uni'};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('#qb'))return;const sec=b.closest('#h,#i,#j,#l');if(!sec)return;
+if(!/তৈরি|প্রিন্ট|প্রিভিউ|সেট|জেনারেট|শাফল|PDF/.test(b.textContent))return;try{capture(sec.id,SECCAT[sec.id])}catch(_){}},true);
+/* ---------- backfill old saved data ---------- */
+function backfill(){let n=0;const ID={qp_text:['gen','mcq'],en_text:['eng','written'],md_text:['med','mcq'],m5_text:['med','mcq'],n2_text:['med','mcq']};
+const SUBS=['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','বাংলা','ইংরেজি'];
+const walk=(o,d)=>{if(!o||typeof o!='object'||d>4)return;for(const k in o){const v=o[k];if(typeof v=='string'){if(ID[k]&&v.length>5)parse(v).forEach(q=>{if(add(ID[k][0],ID[k][1],q,{exam:'পূর্বের সংরক্ষিত'}))n++});else if(/^[mw][0-5]$/.test(k)&&o.ua_exam!=null&&v.length>5)parse(v).forEach(q=>{if(add('uni',k[0]=='m'?'mcq':'written',q,{exam:o.ua_exam||'পূর্বের সংরক্ষিত',subject:SUBS[+k[1]],group:'বিজ্ঞান'}))n++})}else walk(v,d+1)}};
+for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k==LS||/^__/.test(k))continue;const v=localStorage.getItem(k);if(!v||v[0]!='{'&&v[0]!='[')continue;try{walk(JSON.parse(v),0)}catch(_){}}
+if(n)save();return n}
+/* ---------- UI ---------- */
+const css=document.createElement('style');css.textContent=`#qb fieldset{margin-bottom:12px}.qbk{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.qbk button{border:2px solid var(--fg);border-radius:12px;background:var(--bg);color:inherit;font:inherit;padding:14px;text-align:left;cursor:pointer;box-shadow:3px 3px 0 var(--fg)}.qbk button:hover{background:var(--fg);color:var(--bg)}.qbk i{font-style:normal;font-size:28px;display:block}.qbk b{display:block}.qbk span{font-size:12px;opacity:.75}
+.qbf{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.qbf label{display:flex;flex-direction:column;font-size:12px;gap:2px}.qbf select{width:100%}
+.qbq{display:flex;gap:10px;border:2px solid var(--fg);border-radius:10px;padding:10px;margin:8px 0;background:var(--bg)}.qbq.on{background:#8882;border-style:dashed}.qbq input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:2px}.qbq .m{font-size:11px;opacity:.7;margin-top:4px}.qbq ol{margin:6px 0 0;padding:0;list-style:none}.qbq li{padding:1px 0}.qbq li.a{font-weight:700;text-decoration:underline}
+#qbbar{position:sticky;top:0;z-index:20;background:var(--bg);border:2px solid var(--fg);border-radius:10px;padding:8px;margin:8px 0}
+#qbmod{position:fixed;inset:0;background:#0009;z-index:99999;display:flex;align-items:center;justify-content:center}#qbmod>div{background:var(--bg);color:var(--fg);border:3px solid var(--fg);border-radius:14px;padding:16px;max-width:560px;width:92%}
+.prep-c.qbhl{grid-column:1/-1;border-width:3px;background:linear-gradient(135deg,#ffd54a55,#ff8a0055);animation:qbg 1.8s ease-in-out infinite}@keyframes qbg{50%{box-shadow:3px 3px 0 var(--fg),0 0 18px 3px #ffb300}}`;document.head.appendChild(css);
+const sec=document.createElement('section');sec.id='qb';sec.className='no-print';sec.hidden=true;
+(document.getElementById('hm')||document.body).after(sec);
+let V={kind:null,f:{},seed:1,lim:30,mode:'home'};
+const shuf=(a,seed)=>{a=a.slice();let s=seed>>>0||1;const r=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const all=()=>Object.values(DB.qs);
+function home(){V.mode='home';const c={};all().forEach(q=>c[q.cat]=(c[q.cat]||0)+1);
+sec.innerHTML=`<fieldset><legend>📚 প্রশ্ন ব্যাংক দেখুন</legend><div class="qbk">${Object.entries(KINDS).map(([k,[ic,t]])=>`<button type="button" data-k="${k}"><i>${ic}</i><b>${t}</b><span>${bn(c[k]||0)}টি প্রশ্ন সংরক্ষিত</span></button>`).join('')}</div><div class="note" style="margin-top:8px">প্রশ্নপত্র তৈরি করলে প্রশ্নগুলো এখানে আলাদা আলাদা সেভ হয় (Google লগইনে স্বয়ংক্রিয় সিঙ্ক)। নির্বাচিত প্রশ্ন: <b>${bn(DB.sel.length)}</b> টি। <button type="button" id="qbsync">🔄 পূর্বের সংরক্ষিত প্রশ্ন আবার ইমপোর্ট</button> <button type="button" id="qbsel">নির্বাচিত প্রশ্ন থেকে প্রশ্ন তৈরি করুন</button></div></fieldset>`;
+$$('[data-k]',sec).forEach(b=>b.onclick=()=>{V.kind=b.dataset.k;V.f={};V.lim=30;V.seed=Date.now()%99999;list()});
+$('#qbsync').onclick=()=>{const a=backfill();histFill(b=>{alert(bn(a+b)+'টি নতুন প্রশ্ন যোগ হয়েছে');home()})};$('#qbsel').onclick=()=>make()}
+function list(){V.mode='list';const K=KINDS[V.kind],base=all().filter(q=>q.cat==V.kind);
+const F=[['group','বিভাগ'],['subject','বিষয়'],['paper','পত্র'],['exam','পরীক্ষার নাম'],['chapter','অধ্যায়'],['topic','টপিক']];
+const opt=k=>[...new Set(base.map(q=>q[k]||'').filter(Boolean))];
+const fl=()=>base.filter(q=>F.every(([k])=>!V.f[k]||(k=='exam'?(q.exams||[q.exam]).includes(V.f[k]):q[k]==V.f[k]))&&(!V.f.type||q.type==V.f.type));
+sec.innerHTML=`<fieldset><legend>${K[0]} ${K[1]}</legend><div class="bar"><button type="button" id="qbback">← ফিরে যান</button><button type="button" id="qbshuf">🔀 র‍্যান্ডম সাজান</button></div>
+<div class="qbf">${F.map(([k,l])=>`<label>${l}<select data-f="${k}"><option value="">সব</option>${(k=='group'?GROUPS.concat(opt(k).filter(x=>!GROUPS.includes(x))):k=='exam'?[...new Set(base.flatMap(q=>q.exams&&q.exams.length?q.exams:[q.exam]).filter(Boolean))]:opt(k)).map(o=>`<option${V.f[k]==o?' selected':''}>${esc(o)}</option>`).join('')}</select></label>`).join('')}
+<label>ধরন<select data-f="type"><option value="">সব</option><option value="mcq"${V.f.type=='mcq'?' selected':''}>এমসিকিউ</option><option value="written"${V.f.type=='written'?' selected':''}>লিখিত</option></select></label></div></fieldset>
+<div id="qbbar"><b id="qbcnt"></b> <button type="button" id="qba">দেখানো সব সিলেক্ট</button><button type="button" id="qbn">সিলেকশন বাতিল</button><button type="button" id="qbt">🏷 ট্যাগ বদলান</button><button type="button" id="qbd">🗑 মুছুন</button><button type="button" class="p" id="qbm">✨ প্রশ্ন তৈরি করুন</button></div><div id="qbl"></div><div class="bar"><button type="button" id="qbmore">আরও দেখান</button></div>`;
+const S=()=>new Set(DB.sel);
+function draw(){const items=shuf(fl(),V.seed),s=S();$('#qbcnt').textContent=bn(items.length)+'টি প্রশ্ন · নির্বাচিত '+bn(DB.sel.length);
+$('#qbl').innerHTML=items.slice(0,V.lim).map((q,i)=>`<div class="qbq${s.has(q.id)?' on':''}"><input type="checkbox" data-id="${q.id}"${s.has(q.id)?' checked':''}><div style="flex:1"><div><b>${bn(i+1)}.</b> ${esc(q.text)}</div>${q.opts.length?'<ol>'+q.opts.map((o,j)=>`<li class="${j==q.ans?'a':''}">${'কখগঘঙ'[j]}. ${esc(o)}</li>`).join('')+'</ol>':''}<div class="m">${[q.group,q.subject,q.paper,(q.exams&&q.exams[0])||q.exam,q.chapter,q.topic,q.type=='mcq'?'এমসিকিউ':'লিখিত'].filter(Boolean).map(esc).join(' › ')}</div></div></div>`).join('')||'<p>কোনো প্রশ্ন নেই। প্রশ্নপত্র তৈরি করলে এখানে জমা হবে।</p>';
+$('#qbmore').hidden=items.length<=V.lim;
+if(window.MathJax&&MathJax.typesetPromise)MathJax.typesetPromise([$('#qbl')]).catch(()=>{});
+$$('#qbl input').forEach(c=>c.onchange=()=>{const x=S();c.checked?x.add(c.dataset.id):x.delete(c.dataset.id);DB.sel=[...x];save();c.closest('.qbq').classList.toggle('on',c.checked);$('#qbcnt').textContent=bn(items.length)+'টি প্রশ্ন · নির্বাচিত '+bn(DB.sel.length)})}
+$$('[data-f]',sec).forEach(s=>s.onchange=()=>{V.f[s.dataset.f]=s.value;V.lim=30;draw()});
+$('#qbback').onclick=home;$('#qbshuf').onclick=()=>{V.seed=Date.now()%99999;draw()};$('#qbmore').onclick=()=>{V.lim+=30;draw()};
+$('#qba').onclick=()=>{const x=S();fl().forEach(q=>x.add(q.id));DB.sel=[...x];save();draw()};$('#qbn').onclick=()=>{DB.sel=[];save();draw()};
+$('#qbd').onclick=()=>{if(!DB.sel.length||!confirm(bn(DB.sel.length)+'টি নির্বাচিত প্রশ্ন ব্যাংক থেকে মুছবেন?'))return;DB.sel.forEach(i=>delete DB.qs[i]);DB.sel=[];save();draw()};
+$('#qbt').onclick=()=>{if(!DB.sel.length)return alert('আগে প্রশ্ন সিলেক্ট করুন');const o={};for(const[k,l]of[['group','বিভাগ'],['subject','বিষয়'],['paper','পত্র'],['exam','পরীক্ষার নাম'],['chapter','অধ্যায়'],['topic','টপিক']]){const v=prompt(l+' (ফাঁকা = অপরিবর্তিত)');if(v===null)return;if(v.trim())o[k]=v.trim()}DB.sel.forEach(i=>{const q=DB.qs[i];if(!q)return;Object.assign(q,o);if(o.exam)q.exams=[o.exam]});save();list()};
+$('#qbm').onclick=()=>make();draw()}
+/* ---------- make paper from selection ---------- */
+function ser(qs,mcqOnly){return qs.map((q,i)=>(i+1)+'. '+q.text+(q.opts.length?'\n'+q.opts.map((o,j)=>'কখগঘঙ'[j]+'. '+o).join('\n')+(q.ans>=0?'\nউত্তর: '+'কখগঘঙ'[q.ans]:''):'')).join('\n')}
+function make(){const qs=DB.sel.map(i=>DB.qs[i]).filter(Boolean);if(!qs.length)return alert('আগে অন্তত একটি প্রশ্ন সিলেক্ট করুন');
+const cnt={};qs.forEach(q=>cnt[q.cat]=(cnt[q.cat]||0)+1);const dom=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0][0];
+const m=document.createElement('div');m.id='qbmod';m.innerHTML=`<div><h3 style="margin:0 0 8px">${bn(qs.length)}টি প্রশ্ন দিয়ে প্রশ্নপত্র তৈরি</h3><div class="note">স্বয়ংক্রিয় শনাক্ত: <b>${KINDS[dom][1].replace(' প্রশ্ন ব্যাংক','')}</b> ধরনের প্রশ্ন বেশি</div><div class="qbk" style="margin-top:8px">${[['gen','📝','প্রশ্নপত্র তৈরি (এমসিকিউ)'],['eng','⚙️','ইঞ্জিনিয়ারিং প্রস্তুতি (লিখিত)'],['uni','🎓','ভার্সিটি প্রস্তুতি (লিখিত + MCQ)'],['med','🩺','মেডিকেল প্রস্তুতি (MCQ)']].map(([k,i,t])=>`<button type="button" data-t="${k}" ${k==dom?'class="p"':''}><i>${i}</i><b>${t}${k==dom?' ✓':''}</b></button>`).join('')}</div><div class="bar" style="margin-top:10px"><button type="button" id="qbx">বাতিল</button></div></div>`;
+document.body.appendChild(m);$('#qbx',m).onclick=()=>m.remove();$$('[data-t]',m).forEach(b=>b.onclick=()=>{m.remove();apply(b.dataset.t,qs)})}
+const nv=t=>$('nav button[data-t="'+t+'"]');
+function setTA(id,v){const t=document.getElementById(id);if(!t)return;t.value=v;t.dispatchEvent(new Event('input',{bubbles:true}));t.dispatchEvent(new Event('change',{bubbles:true}))}
+function apply(k,qs){const mcq=qs.filter(q=>q.type=='mcq'),wr=qs.filter(q=>q.type!='mcq');
+if(k=='gen'){if(!mcq.length)return alert('নির্বাচনে কোনো এমসিকিউ নেই');nv('h').click();setTA('qp_text',ser(mcq));setTimeout(()=>{const b=$('#h [data-qs="1"]');b&&b.click()},80)}
+else if(k=='eng'){nv('i').click();setTimeout(()=>setTA('en_text',ser(wr.length?wr:qs.map(q=>({text:q.text,opts:[]})))),80)}
+else if(k=='med'){if(!mcq.length)return alert('নির্বাচনে কোনো এমসিকিউ নেই');nv('j').click();const n=mcq.length,jk=n<=20?4:n<=50?3:1,id=jk==4?'n2_text':jk==3?'m5_text':'md_text';setTimeout(()=>{const x=$('#j .jk-bar [data-jk="'+jk+'"]');x&&x.click();setTA(id,ser(mcq))},100)}
+else{nv('l').click();setTimeout(()=>{const x=$('#l [data-ot="1"]');x&&x.click();const SUBS=['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','বাংলা','ইংরেজি'],B={};qs.forEach(q=>{let i=SUBS.indexOf(q.subject);if(i<0)i=0;const key=(q.type=='mcq'?'m':'w')+i;(B[key]=B[key]||[]).push(q)});
+$$('#l textarea[data-ua]').forEach(t=>{t.value='';t.dispatchEvent(new Event('input',{bubbles:true}))});Object.entries(B).forEach(([key,a])=>{const t=$('#l textarea[data-ua="'+key+'"]');if(t){t.value=ser(a);t.dispatchEvent(new Event('input',{bubbles:true}))}})},100)}}
+/* ---------- navigation / home card ---------- */
+function show(){const b=nv('qb');$('#ttl').textContent='প্রশ্ন ব্যাংক দেখুন';$$('nav button').forEach(x=>x.classList.toggle('on',x==b));$$('.w>section,.w>#adbar').forEach(s=>s.hidden=true);sec.hidden=false;document.body.dataset.mode='sr';if(V.mode=='list'&&V.kind)list();else home();window.scrollTo(0,0)}
+const nb=document.createElement('button');nb.dataset.t='qb';nb.textContent='📚 প্রশ্ন ব্যাংক দেখুন';nb.onclick=show;const hb=nv('hm');hb&&hb.after(nb);
+$$('nav button').forEach(b=>{if(b!=nb)b.addEventListener('click',()=>{sec.hidden=true})});
+const pg=$('.prep-g');if(pg){const c=document.createElement('div');c.className='prep-c qbhl';c.innerHTML='<button type="button" class="m"><i>📚</i><div><b>⭐ প্রশ্ন ব্যাংক দেখুন</b><span>সব প্রশ্ন বিষয়/অধ্যায়ভিত্তিক সেভ — সিলেক্ট করে অসংখ্য নতুন প্রশ্নপত্র বানান</span></div></button>';c.querySelector('.m').onclick=show;pg.appendChild(c)}
+const sb=$('#sbMenu');if(sb){const b=document.createElement('button');b.className='hl';b.textContent='📚 প্রশ্ন ব্যাংক দেখুন';b.onclick=()=>{show();const k=$('#sbBk');k&&k.click()};const f=$('.sbh',sb);sb.insertBefore(b,sb.children[5]||null)}
+function histFill(cb){const TC={h:'gen',i:'eng',j:'med',l:'uni'},SUBS=['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','বাংলা','ইংরেজি'];
+ if(!window.__histSync){cb&&cb(0);return}
+ __histSync.get(arr=>{let n=0;(arr||[]).forEach(e=>{const cat=TC[e.tab],I=e.ins||{};if(!cat)return;const v=k=>I[k]&&I[k].v?String(I[k].v).trim():'';
+ const exam=(e.title||v('ua_exam')||v('qp_ttl')||v('md_title')||'পূর্বের সংরক্ষিত').slice(0,70),chap=Object.keys(I).filter(k=>/chap/.test(k)).map(v)[0]||'';
+ Object.keys(I).forEach(k=>{const t=v(k);if(!t||t.length<6)return;let m;
+  if(/^(qp_text|md_text|m5_text|n2_text)$/.test(k))parse(t).forEach(q=>{if(add(cat,'mcq',q,{exam,chapter:chap}))n++});
+  else if(k=='en_text')parse(t).forEach(q=>{if(add('eng','written',q,{exam,chapter:chap}))n++});
+  else if(m=k.match(/^ua:([mw])([0-5])$/))parse(t).forEach(q=>{if(add('uni',m[1]=='m'?'mcq':'written',q,{exam,chapter:chap,subject:SUBS[+m[2]],group:'বিজ্ঞান'}))n++})})});
+ if(n)save();cb&&cb(n)})}
+function fillAll(){const a=backfill();histFill(b=>{if((a||b)&&!sec.hidden&&V.mode=='home')home()})}
+window.__qb={DB:()=>DB,capture,fill:fillAll};
+[3000,10000,25000,60000].forEach(t=>setTimeout(()=>{load();fillAll()},t));document.addEventListener('visibilitychange',()=>{if(!document.hidden)fillAll()});
+
+})();
+</script>
