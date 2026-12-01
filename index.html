@@ -6123,6 +6123,7 @@ function all(){const m=new Map();
 try{const mg=(JSON.parse(localStorage.getItem('mg')||'{}').st)||[];mg.forEach(x=>{const r=EN(x.roll);if(r)m.set(r,{roll:r,name:x.name||'',father:x.father||x.guardian||'',mother:x.mother||'',dob:x.dob||x.birth||'',cls:x.cls||'',grp:x.grp||'',photo:x.photo||''})})}catch(_){}
 try{const o=(window.__SRX&&window.__SRX.ST&&window.__SRX.ST())||{};for(const k in o){const x=o[k],r=EN(x.roll||k);if(r)m.set(r,{roll:r,name:x.nameEn||x.nameBn||x.name||'',father:x.fName||x.father||'',mother:x.mName||x.mother||'',dob:x.dob||'',cls:x.cls||'',grp:x.grp||'',photo:x.photo||''})}}catch(_){}
 try{const sy=(JSON.parse(localStorage.getItem('sr_sync')||'{}').st)||{};for(const k in sy){const x=sy[k],r=EN(x.roll||k);if(r&&!m.has(r))m.set(r,{roll:r,name:x.nameEn||x.nameBn||'',father:x.fName||'',mother:x.mName||'',dob:x.dob||'',cls:x.cls||'',grp:x.grp||'',photo:''})}}catch(_){}
+try{(window.__stuIDB||[]).forEach(x=>{const r=EN(x.roll);if(r)m.set(r,{roll:r,name:x.nameEn||x.nameBn||x.name||'',father:x.fName||x.father||'',mother:x.mName||x.mother||'',dob:x.dob||'',cls:x.cls||'',grp:x.grp||'',photo:x.photo||''})})}catch(_){}
 return m}
 function dl(inp,id){const d=document.createElement('datalist');d.id=id;inp.setAttribute('list',id);inp.setAttribute('autocomplete','off');inp.parentNode.insertBefore(d,inp.nextSibling);
 const fill=()=>{const a=[...all().values()].sort((x,y)=>x.roll<y.roll?-1:1);d.innerHTML=a.map(s=>`<option value="${s.roll}" label="${String(s.name).replace(/"/g,'')}${s.cls?' · '+String(s.cls).replace(/"/g,''):''}">${String(s.name).replace(/[<&]/g,'')}</option>`).join('')};
@@ -6135,7 +6136,53 @@ const T={
  xc_roll:s=>{set('xc_nm',s.name);set('xc_fa',s.father);set('xc_mo',s.mother);if(s.dob)set('xc_dob',dobEn(s.dob));if(s.cls||s.grp)set('xc_v1',[s.cls,s.grp].filter(Boolean).join(' / '))}
 };
 for(const id in T){const inp=$(id);if(!inp)continue;dl(inp,'dl_'+id);
- const run=()=>{const v=EN(inp.value).replace(/\D/g,'');if(v.length!==7)return;const s=all().get(v);if(s)T[id](s)};
+ const run=()=>{const v=EN(inp.value).replace(/\D/g,'');if(!v)return;const s=all().get(v);if(s)T[id](s)};
  inp.addEventListener('input',()=>setTimeout(run,30));inp.addEventListener('change',run)}
+})();
+</script>
+<style id="mt_css">
+#qsub,#xc_bar,.otabs,.utabs{display:flex!important;flex-wrap:wrap;gap:4px!important;padding:4px;margin:0 0 12px!important;border:1px solid var(--bd,#8884);border-radius:14px;background:#8881;width:fit-content;max-width:100%}
+#qsub button,#xc_bar button,.otabs button,.utabs button,#g .mgd button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:inherit;font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s,box-shadow .15s;box-shadow:none!important}
+#qsub button:hover,#xc_bar button:hover,.otabs button:hover,.utabs button:hover,#g .mgd button:hover{background:#8882!important}
+#qsub button:active,#xc_bar button:active,.otabs button:active,.utabs button:active{transform:scale(.97)}
+#qsub button.p,#xc_bar button.p,.otabs button.on,.utabs button.on,#g .mgd button.p{background:var(--fg,#111)!important;color:var(--bg,#fff)!important;box-shadow:0 2px 6px #0003!important}
+[data-mi]::before{content:attr(data-mi);font-size:17px;line-height:1;font-style:normal;filter:saturate(1.1)}
+#g .mgd{display:flex!important;flex-direction:column;gap:2px}#g .mgd button{width:100%;justify-content:flex-start}
+@media(max-width:600px){#qsub,#xc_bar,.otabs,.utabs{width:100%}#qsub button,#xc_bar button,.otabs button,.utabs button{flex:1 1 auto;justify-content:center;padding:8px 10px!important;font-size:13px}}
+</style>
+<script>
+/* ===== মিনিমাল সাব-ট্যাব: আইকন + আধুনিক স্টাইল (সব ট্যাবের সাব-ট্যাবে) ===== */
+(function(){
+const R=[[/OMR.*(স্ক্যান)|স্ক্যানার|^.?\s*২\.\s*স্ক্যান/,'📷'],[/OMR/,'🧾'],[/PDF|অ্যানালাইসিস/,'📊'],[/ম্যানুয়াল/,'✍️'],[/উত্তরপত্র|উত্তরমালা/,'🔑'],[/বোর্ড/,'📐'],[/প্রশ্নপত্র|প্রশ্ন/,'📝'],[/অ্যাডমিট/,'🎫'],[/খাতা/,'📒'],[/শিক্ষার্থী/,'🎓'],[/ভর্তি/,'📋'],[/পেমেন্ট|রশিদ/,'💳'],[/ফলাফল/,'🏆'],[/RFID|উপস্থিতি/,'📡'],[/SMS/,'💬'],[/অভিভাবক/,'👪'],[/শিক্ষক/,'👩‍🏫'],[/প্রশাসন|রিপোর্ট/,'🗂️'],[/AI/,'🤖']];
+const SEL='#qsub button,#xc_bar button,.otabs button,.utabs button,#g .mgd button',EMO=/\p{Extended_Pictographic}/u;
+function run(){document.querySelectorAll(SEL).forEach(b=>{if(b.hasAttribute('data-mi'))return;const t=(b.textContent||'').trim();if(!t||EMO.test(t.slice(0,3)))return;for(const[r,e]of R)if(r.test(t)){b.setAttribute('data-mi',e);return}})}
+run();let q=0;new MutationObserver(()=>{clearTimeout(q);q=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<script>
+/* ===== রোল ঘরে ক্লিক করলে নিজস্ব ড্রপডাউন (সংরক্ষিত সব শিক্ষার্থী) ===== */
+(function(){
+const EN=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+function loadIDB(){return new Promise(res=>{try{const r=indexedDB.open('efsdsc_sr');r.onerror=()=>res();r.onupgradeneeded=()=>{try{r.transaction.abort()}catch(_){}};r.onsuccess=()=>{try{const d=r.result;if(!d.objectStoreNames.contains('st')){d.close();return res()}const q=d.transaction('st').objectStore('st').getAll();q.onsuccess=()=>{window.__stuIDB=q.result||[];d.close();res()};q.onerror=()=>{d.close();res()}}catch(_){res()}}}catch(_){res()}})}
+function rows(){const m=new Map(),add=(r,x)=>{r=EN(r);if(r)m.set(r,{roll:r,name:x.nameEn||x.nameBn||x.name||'',cls:[x.cls,x.grp].filter(Boolean).join(' ')})};
+try{((JSON.parse(localStorage.getItem('mg')||'{}').st)||[]).forEach(x=>add(x.roll,x))}catch(_){}
+try{const sy=(JSON.parse(localStorage.getItem('sr_sync')||'{}').st)||{};for(const k in sy)add(sy[k].roll||k,sy[k])}catch(_){}
+try{const o=JSON.parse(localStorage.getItem('sr_st')||'{}');for(const k in o)add(o[k].roll||k,o[k])}catch(_){}
+(window.__stuIDB||[]).forEach(x=>add(x.roll,x));
+try{const o=(window.__SRX&&window.__SRX.ST&&window.__SRX.ST())||{};for(const k in o)add(o[k].roll||k,o[k])}catch(_){}
+return[...m.values()].sort((a,b)=>a.roll<b.roll?-1:1)}
+const pn=document.createElement('div');pn.style.cssText='position:fixed;z-index:2147483000;display:none;max-height:260px;overflow:auto;background:var(--bg,#fff);color:var(--fg,#111);border:1px solid #888;border-radius:10px;box-shadow:0 8px 24px #0004;font:14px sans-serif;min-width:240px';document.body.appendChild(pn);
+let cur=null;
+function show(inp){cur=inp;const q=EN(inp.value).replace(/\D/g,'');const a=rows().filter(s=>!q||s.roll.includes(q)).slice(0,200);
+const r=inp.getBoundingClientRect();pn.style.left=r.left+'px';pn.style.top=(r.bottom+2)+'px';pn.style.width=Math.max(240,r.width)+'px';
+pn.innerHTML=a.length?a.map(s=>`<div data-r="${s.roll}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid #8883"><b>${s.roll}</b> — ${String(s.name).replace(/[<&]/g,'')}${s.cls?' <small style="opacity:.6">· '+String(s.cls).replace(/[<&]/g,'')+'</small>':''}</div>`).join(''):'<div style="padding:8px 10px;opacity:.7">কোনো সংরক্ষিত শিক্ষার্থী মেলেনি</div>';pn.style.display='block'}
+const hide=()=>{pn.style.display='none';cur=null};
+pn.addEventListener('mousedown',e=>{e.preventDefault();const d=e.target.closest('[data-r]');if(!d||!cur)return;const i=cur;i.value=d.dataset.r;hide();i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}))});
+pn.addEventListener('mouseover',e=>{const d=e.target.closest('[data-r]');pn.querySelectorAll('[data-r]').forEach(x=>x.style.background=x==d?'#8883':'')});
+['ac_roll','bu_roll','xc_roll'].forEach(id=>{const i=document.getElementById(id);if(!i)return;i.removeAttribute('list');i.setAttribute('autocomplete','off');i.removeAttribute('maxlength');
+ const go=()=>{show(i);loadIDB().then(()=>{if(cur===i)show(i)})};
+ i.addEventListener('focus',go);i.addEventListener('click',go);i.addEventListener('input',()=>show(i));i.addEventListener('blur',()=>setTimeout(hide,120));i.addEventListener('keydown',e=>{if(e.key=='Escape')hide()})});
+document.addEventListener('scroll',()=>{if(cur)show(cur)},true);window.addEventListener('resize',hide);loadIDB();
 })();
 </script>
