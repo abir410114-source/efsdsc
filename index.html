@@ -6556,6 +6556,17 @@ html body #wl .pp{animation:v3Up .9s .1s cubic-bezier(.2,.7,.2,1) both!important
 html body #hm .hv>*,html body #hm .hm-q2>*,html body #hm .prep-c{animation:v3Up .55s cubic-bezier(.2,.7,.2,1) both}
 html body #hm .hv>*:nth-child(2),html body #hm .hm-q2>*:nth-child(2),html body #hm .prep-c:nth-child(2){animation-delay:.08s}
 html body #hm .hm-q2>*:nth-child(3),html body #hm .prep-c:nth-child(3){animation-delay:.16s}
+
+/* ===== টাইমার ফুলস্ক্রিন: চালু অবস্থায় শুধু ঝাপসা-নরম সময়; বাটন ব্লার হয়ে লুকায়, কার্সর নাড়ালে ফিরে আসে ===== */
+#cd_ov{background:#000!important}
+#cd_ov.run #cd_t{color:#7d7d7d;font-weight:300;text-shadow:none;transition:color .6s}
+#cd_ov.run.done #cd_t{color:#9a9a9a}
+#cd_ov.run #cd_bar,#cd_ov.run #cd_x{transition:opacity .6s,filter .6s}
+#cd_ov.idle.run #cd_bar,#cd_ov.idle.run #cd_x{opacity:.0!important;filter:blur(12px)}
+#cd_ov.run #cd_bar{opacity:1;filter:none}
+#cd_ov.idle.run{cursor:none}
+#cd_ov.run .cd_b{border-color:#555;color:#bbb;background:#000}
+#cd_ov.run .cd_b:hover{background:#222;color:#fff;border-color:#888}
 @media(prefers-reduced-motion:reduce){html body *{transition:none!important;animation:none!important}}
 }
 </style>
