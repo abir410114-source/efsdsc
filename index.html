@@ -1269,7 +1269,7 @@ if(!c)return;c.blocks.push(s?enBlk(s):{t:'gap'})});
 qs.forEach(q=>{while(q.blocks.length&&q.blocks[q.blocks.length-1].t=='gap')q.blocks.pop()});
 return qs.map((q,i)=>({...q,i}))}
 const dBn=d=>{if(!d)return'';const[y,m,dd]=d.split('-');return BN(+dd)+' '+BMON[+m-1]+' '+BN(y)};
-function enSerials(n,seed){return(async()=>{const out=[];if(vq('en_sm')=='custom'){const s=parseInt(vq('en_ss'));if(!(s>=100000&&s+n-1<=999999)){alert('কাস্টম সিরিয়াল ৬ ডিজিটের (১০০০০০–৯৯৯৯৯৯) হতে হবে এবং '+n+'টি খাতার জন্য জায়গা থাকতে হবে');return null}for(let i=0;i<n;i++)out.push(String(s+i));return out}
+function enSerials(n,seed){return(async()=>{const out=[];if(vq('en_sm')=='adm'&&window.__acSer)return window.__acSer(n);if(vq('en_sm')=='custom'){const s=parseInt(vq('en_ss'));if(!(s>=100000&&s+n-1<=999999)){alert('কাস্টম সিরিয়াল ৬ ডিজিটের (১০০০০০–৯৯৯৯৯৯) হতে হবে এবং '+n+'টি খাতার জন্য জায়গা থাকতে হবে');return null}for(let i=0;i<n;i++)out.push(String(s+i));return out}
 const used=new Set();for(let i=0;i<n;i++){const h=await sha(seed+'|'+i);let v=parseInt(h.slice(0,8),16)%900000+100000;while(used.has(v))v=v>=999999?100000:v+1;used.add(v);out.push(String(v))}return out})()}
 async function enGen(){const text=$('#en_text').value,Q=enParse(text);if(!Q.length)return alert('প্রশ্ন শনাক্ত হয়নি। প্রতিটি প্রশ্ন “1.” “2.” দিয়ে শুরু করুন।');ENQ=Q;
 const n=+$('#en_n').value,mh=await sha(text),cen=vq('en_cen'),sh=vq('en_sh'),sq=$('#en_sq').checked,ka=$('#en_ka').checked;ENS=[];
@@ -5630,5 +5630,487 @@ function fillAll(){const a=backfill();histFill(b=>{if((a||b)&&!sec.hidden&&V.mod
 window.__qb={DB:()=>DB,capture,fill:fillAll};
 [3000,10000,25000,60000].forEach(t=>setTimeout(()=>{load();fillAll()},t));document.addEventListener('visibilitychange',()=>{if(!document.hidden)fillAll()});
 
+})();
+</script>
+<!-- ===== মেডিকেল প্রস্তুতি › অ্যাডমিট কার্ড ডাউনলোড ===== -->
+<style id="ac_css">
+#jac .acrow{display:flex;gap:6px;align-items:center;position:relative}#jac .acrow input{flex:1;min-width:0}
+#jac .acrow button{padding:6px 10px;cursor:pointer}
+#jac small{color:#2e7d32;min-height:14px}
+#jac .actime{display:flex;gap:4px;align-items:center}#jac .actime input{width:54px;text-align:center;cursor:ns-resize}#jac .actime input#ac_ap{width:60px;cursor:pointer}
+#jac .acbtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#jac .acbtns button{padding:9px 14px;cursor:pointer;font-weight:700}
+#jac .acpv{overflow:hidden;border:1px dashed #999;margin-top:8px;background:#e9e9e9;padding:8px}
+#jac .acpvi{transform-origin:0 0}
+#ac_cam{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2147483600;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+#ac_cam video{max-width:92vw;max-height:70vh;background:#000;border-radius:8px}#ac_cam button{padding:10px 18px;font-weight:700;cursor:pointer}
+</style>
+<div id="jac" class="no-print" hidden>
+<fieldset><legend>অ্যাডমিট কার্ড ডাউনলোড — মেডিকেল ভর্তি পরীক্ষা (A4 PDF)</legend>
+<div class="g">
+<label>সেশন<select id="ac_ses"></select></label>
+<label>রোল নং (৭ ডিজিট)<input id="ac_roll" maxlength="7" inputmode="numeric" autocomplete="off" placeholder="যেমন 3100856"><small id="ac_rs"></small></label>
+<label>সিরিয়াল নং (৬ ডিজিট, ইউনিক)<span class="acrow"><input id="ac_ser" readonly><button type="button" id="ac_nser" title="নতুন সিরিয়াল">🔄</button></span></label>
+<label>ইউজার আইডি (৬ অক্ষর, ইউনিক)<span class="acrow"><input id="ac_uid" readonly><button type="button" id="ac_nuid" title="নতুন আইডি">🔄</button></span></label>
+<label>নাম<input id="ac_name"></label>
+<label>পিতার নাম<input id="ac_fa"></label>
+<label>মাতার নাম<input id="ac_mo"></label>
+<label>প্রশ্নের ভাষা<select id="ac_lang"><option value="BANGLA">বাংলা</option><option value="ENGLISH">ইংলিশ</option></select></label>
+<label>পরীক্ষার তারিখ<span class="acrow"><input id="ac_dt" readonly placeholder="ক্যালেন্ডার থেকে নির্বাচন করুন"><button type="button" id="ac_dtb" title="ক্যালেন্ডার">📅</button><input type="date" id="ac_dti" tabindex="-1" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span></label>
+<label>পরীক্ষার সময় (মাউস স্ক্রল / ↑↓)<span class="actime"><input id="ac_h" value="10" inputmode="numeric"> : <input id="ac_m" value="00" inputmode="numeric"> <input id="ac_ap" value="AM" readonly></span></label>
+<label>এক্সাম সেন্টার (জেলা)<select id="ac_cd"></select></label>
+<label>ভেনু (জেলা)<select id="ac_vd"></select></label>
+<label>ছবি আপলোড<span class="acrow"><button type="button" id="ac_pf">📁 ফাইল</button><button type="button" id="ac_pc">📷 ক্যামেরা</button><input type="file" id="ac_pfi" accept="image/*" hidden></span><small>পেস্ট (Ctrl+V) বা ড্র্যাগ-ড্রপও চলবে</small></label>
+<label>শিক্ষার্থীর স্বাক্ষর<span class="acrow"><button type="button" id="ac_sf">✍ আপলোড</button><button type="button" id="ac_sx">✖</button><input type="file" id="ac_sfi" accept="image/*" hidden></span></label>
+<label>পরিচালকের নাম (Prof. Dr. Md. …)<input id="ac_dn" placeholder="নাম লিখুন"></label>
+<label>পরিচালকের স্বাক্ষর (ঐচ্ছিক)<span class="acrow"><button type="button" id="ac_df">✍ আপলোড</button><button type="button" id="ac_dx">✖</button><input type="file" id="ac_dfi" accept="image/*" hidden></span><small>না দিলে ফাঁকা থাকবে</small></label>
+<label>ঠিকানা (এলাকা/শাখা, ঐচ্ছিক)<input id="ac_al" placeholder="যেমন Central Notice & Information Dept."></label>
+<label>ঠিকানার জেলা<select id="ac_ad"></select></label>
+<label>জেলা কোড (পোস্ট কোড)<input id="ac_ac" maxlength="4"></label>
+</div>
+<div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ac_wm">শিক্ষার্থীর ছবি ওয়াটারমার্ক হিসেবে দেখাও</label></div>
+<div class="g"><label>QR-এর হাতে-দেওয়া লিংক (Drive অটো না হলে)<input id="ac_lnk" placeholder="https://drive.google.com/file/d/…"></label></div><div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ac_dr" checked>PDF Google Drive-এ আপলোড করে QR বানাও (যেকোনো ডিভাইস থেকে স্ক্যানে PDF খুলবে)</label></div><small id="ac_st"></small>
+<div class="acbtns"><button type="button" id="ac_pdf">📄 PDF ডাউনলোড (A4)</button><button type="button" id="ac_prt">🖨 প্রিন্ট</button><button type="button" id="ac_new">🆕 নতুন কার্ড</button></div>
+<div class="acpv" id="ac_pvw"><div class="acpvi" id="ac_pv"></div></div>
+</fieldset>
+<div id="ac_cam"><video id="ac_vid" autoplay playsinline muted></video><div><button type="button" id="ac_snap">📸 ছবি তুলুন</button> <button type="button" id="ac_cx">বাতিল</button></div></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),j=$('j'),pane=$('jac');if(!j||!pane)return;
+j.appendChild(pane);
+const DIST=[["Bagerhat","9300"],["Bandarban","4600"],["Barguna","8700"],["Barishal","8200"],["Bhola","8300"],["Bogura","5800"],["Brahmanbaria","3400"],["Chandpur","3600"],["Chapainawabganj","6300"],["Chattogram","4000"],["Chuadanga","7200"],["Cox's Bazar","4700"],["Cumilla","3500"],["Dhaka","1000"],["Dinajpur","5200"],["Faridpur","7800"],["Feni","3900"],["Gaibandha","5700"],["Gazipur","1700"],["Gopalganj","8100"],["Habiganj","3300"],["Jamalpur","2000"],["Jashore","7400"],["Jhalokathi","8400"],["Jhenaidah","7300"],["Joypurhat","5900"],["Khagrachhari","4400"],["Khulna","9000"],["Kishoreganj","2300"],["Kurigram","5600"],["Kushtia","7000"],["Lakshmipur","3700"],["Lalmonirhat","5500"],["Madaripur","7900"],["Magura","7600"],["Manikganj","1800"],["Meherpur","7100"],["Moulvibazar","3200"],["Munshiganj","1500"],["Mymensingh","2200"],["Naogaon","6500"],["Narail","7500"],["Narayanganj","1400"],["Narsingdi","1600"],["Natore","6400"],["Netrokona","2400"],["Nilphamari","5300"],["Noakhali","3800"],["Pabna","6600"],["Panchagarh","5000"],["Patuakhali","8600"],["Pirojpur","8500"],["Rajbari","7700"],["Rajshahi","6000"],["Rangamati","4500"],["Rangpur","5400"],["Satkhira","9400"],["Shariatpur","8000"],["Sherpur","2100"],["Sirajganj","6700"],["Sunamganj","3000"],["Sylhet","3100"],["Tangail","1900"],["Thakurgaon","5100"]];
+const MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'],DAY=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const BN='০১২৩৪৫৬৭৮৯',en=s=>String(s==null?'':s).replace(/[০-৯]/g,c=>BN.indexOf(c)),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rb=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+let ids={u:[],s:[]};try{ids=JSON.parse(localStorage.getItem('ac_ids'))||ids}catch(_){}
+const S={photo:'',sign:'',dsign:'',logoC:'',logoF:'',wm:'',sys:'',fid:'',link:'',dt:'',dte:0};
+const ORG='EMD Foundation Skills Development School and College, Rajshahi',DEPT='Central Notice &amp; Information Department (CNID)',FOOT='Central Notice &amp; Information Department (CNID), EFSDSC';
+/* ড্রপডাউন */
+const yr=new Date().getFullYear(),ses=$('ac_ses');
+for(let y=yr-4;y<=yr+4;y++)ses.insertAdjacentHTML('beforeend','<option>'+y+'-'+String(y+1).slice(2)+'</option>');
+const cm=new Date().getMonth()>=6?yr:yr-1;ses.value=cm+'-'+String(cm+1).slice(2);
+['ac_cd','ac_vd','ac_ad'].forEach(id=>{$(id).innerHTML=DIST.map((d,i)=>'<option value="'+i+'">'+(id=='ac_ad'?'':(i+1)+'. ')+d[0]+'</option>').join('')});
+const rj=DIST.findIndex(d=>d[0]=='Rajshahi');['ac_cd','ac_vd','ac_ad'].forEach(id=>$(id).value=rj);$('ac_ac').value=DIST[rj][1];
+let vdMan=false;$('ac_vd').onchange=()=>{vdMan=true};$('ac_cd').onchange=()=>{if(!vdMan)$('ac_vd').value=$('ac_cd').value};
+$('ac_ad').onchange=()=>{$('ac_ac').value=DIST[+$('ac_ad').value][1]};
+/* আইডি */
+function newUid(){let x;do{x=Array.from({length:6},()=>String.fromCharCode(65+rb(26))).join('')}while(ids.u.includes(x));$('ac_uid').value=x}
+function newSer(){let x;do{x=String(100000+rb(900000))}while(ids.s.includes(x));$('ac_ser').value=x}
+function newSys(){S.sys=Array.from({length:32},()=>'0123456789ABCDEF'[rb(16)]).join('')}
+$('ac_nuid').onclick=()=>{newUid();render()};$('ac_nser').onclick=()=>{newSer();render()};
+newUid();newSer();newSys();
+function commit(){const u=$('ac_uid').value,s=$('ac_ser').value;let ch=0;if(!ids.u.includes(u)){ids.u.push(u);ch=1}if(!ids.s.includes(s)){ids.s.push(s);ch=1}if(ch)try{localStorage.setItem('ac_ids',JSON.stringify(ids))}catch(_){}}
+/* ডেটাবেজ থেকে অটোফিল */
+function studs(){let a=[];try{a=(JSON.parse(localStorage.getItem('mg')||'{}').st)||[]}catch(_){}try{if(typeof D!=='undefined'&&D&&D.st&&D.st.length)a=D.st}catch(_){}return a}
+$('ac_roll').addEventListener('input',()=>{const r=$('ac_roll'),v=en(r.value).replace(/\D/g,'');if(r.value!==v)r.value=v;const s=v&&studs().find(x=>en(x.roll).trim()===v);
+ if(s){$('ac_name').value=s.name||'';$('ac_fa').value=s.father||s.guardian||'';$('ac_mo').value=s.mother||'';$('ac_rs').textContent='✓ ডেটাবেজে মিলেছে — তথ্য অটোফিল হয়েছে'}else $('ac_rs').textContent=v.length>=7?'ডেটাবেজে পাওয়া যায়নি — হাতে লিখুন':''});
+/* তারিখ ও সময় */
+const dti=$('ac_dti');
+function dtTxt(){const v=dti.value;if(!v)return'';const[y,m,d]=v.split('-').map(Number),o=new Date(y,m-1,d);return String(d).padStart(2,'0')+' '+MON[m-1]+', '+y+' ('+DAY[o.getDay()]+')'}
+$('ac_dtb').onclick=()=>{try{dti.showPicker()}catch(_){dti.style.cssText='position:static;opacity:1;pointer-events:auto;width:auto;height:auto';dti.focus()}};
+$('ac_dt').onclick=$('ac_dtb').onclick;
+dti.onchange=()=>{$('ac_dt').value=dtTxt();render()};
+const H=$('ac_h'),M=$('ac_m'),AP=$('ac_ap');
+const clamp=()=>{let h=parseInt(en(H.value))||12;h=((h-1+120)%12)+1;let m=parseInt(en(M.value))||0;m=Math.min(59,Math.max(0,m));H.value=String(h);M.value=String(m).padStart(2,'0')};
+function step(el,dir){if(el==H){let h=parseInt(H.value)||12;h+=dir;if(h>12){h=1;tog()}if(h<1){h=12;tog()}H.value=h}else if(el==M){let m=parseInt(M.value)||0;m+=dir;if(m>59){m=0;step(H,1)}if(m<0){m=59;step(H,-1)}M.value=String(m).padStart(2,'0')}else tog();render()}
+function tog(){AP.value=AP.value=='AM'?'PM':'AM'}
+[H,M,AP].forEach(el=>{el.addEventListener('wheel',e=>{e.preventDefault();step(el,e.deltaY<0?1:-1)},{passive:false});el.addEventListener('keydown',e=>{if(e.key=='ArrowUp'){e.preventDefault();step(el,1)}if(e.key=='ArrowDown'){e.preventDefault();step(el,-1)}});el.addEventListener('blur',()=>{clamp();render()})});
+AP.onclick=()=>{tog();render()};
+const timeTxt=()=>{clamp();return H.value+':'+M.value+' '+AP.value};
+/* ছবি / স্বাক্ষর */
+function fit(src,max,cb){const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL(src.indexOf('image/png')>0&&max<=700?'image/png':'image/jpeg',.92))};i.src=src}
+function fileTo(f,max,cb){if(!f)return;const r=new FileReader();r.onload=()=>fit(r.result,max,cb);r.readAsDataURL(f)}
+function setPhoto(u){S.photo=u;mkWm();render()}
+$('ac_pf').onclick=()=>$('ac_pfi').click();$('ac_pfi').onchange=e=>{fileTo(e.target.files[0],700,setPhoto);e.target.value=''};
+$('ac_sf').onclick=()=>$('ac_sfi').click();$('ac_sfi').onchange=e=>{fileTo(e.target.files[0],700,u=>{S.sign=u;render()});e.target.value=''};$('ac_sx').onclick=()=>{S.sign='';render()};
+$('ac_df').onclick=()=>$('ac_dfi').click();$('ac_dfi').onchange=e=>{fileTo(e.target.files[0],700,u=>{S.dsign=u;render()});e.target.value=''};$('ac_dx').onclick=()=>{S.dsign='';render()};
+pane.addEventListener('paste',e=>{const it=[...(e.clipboardData||{}).items||[]].find(x=>x.type.indexOf('image')==0);if(it){fileTo(it.getAsFile(),700,setPhoto)}});
+pane.addEventListener('dragover',e=>e.preventDefault());pane.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&f.type.indexOf('image')==0){e.preventDefault();fileTo(f,700,setPhoto)}});
+let stream=null;const cam=$('ac_cam'),vid=$('ac_vid');
+function stopCam(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cam.style.display='none'}
+$('ac_pc').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});vid.srcObject=stream;cam.style.display='flex'}catch(e){alert('ক্যামেরা চালু করা যায়নি। ফাইল থেকে ছবি দিন।')}};
+$('ac_cx').onclick=stopCam;
+$('ac_snap').onclick=()=>{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);const u=c.toDataURL('image/jpeg',.92);stopCam();fit(u,700,setPhoto)};
+/* লোগো (শুধু গোল অংশ) */
+function logoSrc(){try{return(typeof L!=='undefined'&&L[0])||document.querySelector('img[data-L="0"]').src}catch(_){return''}}
+(function(){const s=logoSrc();if(!s)return;S.logoF=s;const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=i.naturalHeight;c.getContext('2d').drawImage(i,0,0,i.naturalHeight,i.naturalHeight,0,0,i.naturalHeight,i.naturalHeight);S.logoC=c.toDataURL('image/png');render()};i.src=s})();
+/* ওয়াটারমার্ক */
+function mkWm(){S.wm='';if(!S.photo)return;const i=new Image();i.onload=()=>{const W=713,Hh=715,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d'),k=Math.max(W/i.width,Hh/i.height);x.filter='grayscale(1)';x.globalAlpha=.15;x.drawImage(i,(W-i.width*k)/2,(Hh-i.height*k)/2,i.width*k,i.height*k);S.wm=c.toDataURL('image/png');render()};i.src=S.photo}
+$('ac_wm').onchange=()=>{if(!S.wm)mkWm();render()};
+/* কার্ড */
+const CSS=`.acp{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;font-family:Arial,"Liberation Sans","Helvetica Neue",Helvetica,"DejaVu Sans",sans-serif;color:#222;box-sizing:border-box;line-height:1.2}.acp,.acp *{box-sizing:border-box;font-family:Arial,"Liberation Sans",Helvetica,sans-serif!important}
+.acp .a_wmk{position:absolute;left:41px;top:68px;width:713px;height:715px;background-size:100% 100%}
+.acp .a_fr{position:absolute;left:41px;top:68px;width:713px}
+.acp .a_hd{position:relative;border:1px solid #bbb;border-bottom:0;height:89px}
+.acp .a_lg{position:absolute;left:3px;top:14px;width:58px;height:58px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.acp .a_og{position:absolute;left:79px;top:8px;font-weight:700;font-size:14.6px;line-height:17px;color:#111;width:560px}
+.acp .a_tt{position:absolute;left:79px;top:58px;font-size:16px;font-weight:700;color:#111}
+.acp .a_qr{position:absolute;right:6px;top:5px;width:78px;height:78px;background-size:100% 100%;image-rendering:pixelated}.acp .a_ss{position:absolute;right:92px;top:36px;font-weight:700;font-size:12px;color:#111}
+.acp .a_ab{position:relative;height:26px;background:#e4e4e4;border:1px solid #bbb;text-align:center;font-weight:700;font-size:16px;line-height:24px;color:#111}
+.acp .a_ab i{position:absolute;right:6px;top:0;font-style:normal;font-size:12px}
+.acp .a_bd{position:relative;border:1px solid #bbb;border-top:0;height:445px}
+.acp table{position:absolute;left:11px;top:14px;border-collapse:collapse}.acp td{height:28px;padding:0;font-size:12px;vertical-align:middle;color:#222}
+.acp td.a_l{width:129px}.acp td.a_c{width:10px}.acp td.a_b{font-weight:700;color:#111}
+.acp .a_ph{position:absolute;left:579px;top:16px;width:98px;height:116px;background-size:cover;background-position:center top}
+.acp .a_rd{position:absolute;left:11px;top:267px;width:520px;color:#e0201b;font-weight:700;font-size:11.8px;line-height:17px}
+.acp .a_cs{position:absolute;left:100px;top:372px;width:150px;height:42px;background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+.acp .a_cl{position:absolute;left:100px;top:420px;width:150px;text-align:center;font-size:11.5px}
+.acp .a_ds{position:absolute;left:470px;top:330px;width:110px;height:48px;background-size:contain;background-repeat:no-repeat;background-position:center bottom}
+.acp .a_di{position:absolute;left:427px;top:384px;width:196px;text-align:center;font-size:11.5px;line-height:13.6px}.acp .a_di b{display:block}
+.acp .a_mt{position:absolute;left:44px;top:634px;width:696px;font-size:10.5px;display:flex;justify-content:space-between}
+.acp ol{position:absolute;left:44px;top:656px;width:696px;margin:0;padding:0;list-style:none;font-size:11.2px;line-height:13px;color:#222}.acp li{display:flex;margin-bottom:6.5px}.acp li s{width:27px;flex:none;text-decoration:none}.acp li.a_b{font-weight:700;color:#111}
+.acp .a_ft{position:absolute;left:41px;top:857px;width:713px;height:55px;border:1px solid #bbb;font-size:10.6px;color:#222}
+.acp .a_ft span{position:absolute;left:5px;top:24px}.acp .a_ft u{position:absolute;right:32px;top:14px;display:flex;align-items:center;gap:8px;text-decoration:none}.acp .a_ft u i{display:block;width:142px;height:26px;background-size:contain;background-repeat:no-repeat;background-position:right center}`;
+$('ac_css').insertAdjacentHTML('afterend','<style id="ac_cardcss">'+CSS+'</style>');
+const INS=['Please bring colour print admit card along with your HSC/equivalent admit card/registration card during admission test and preserve it for further admission formalities.','Candidate will carry transparent black ink ball point pen so that refill can be seen easily. Carrying mobile phone, calculator, watch and any electronic devices are strictly prohibited in examination hall.','Candidate will report to the respective centre of examination at least one &amp; half hour prior to start time of written examination. Exam time is one hour (10AM to 11AM). Main gate of examination centre will be closed at 09:30AM.','Examinees must enter the exam hall before 09:30AM.','Candidate must keep both ears open; the invigilator may instruct to uncover the face of examinee for the purpose of identification.','If it is found to adopt any unfairness by a candidate in the examination hall, he or she will be punished by law and his/her answer sheet will be cancelled.','Candidate must follow the instructions and concede the decision taken by invigilator.'];
+const bg=u=>u?'background-image:url('+u+')':'';
+function vals(){const cd=DIST[+$('ac_cd').value][0],vd=DIST[+$('ac_vd').value][0],ad=DIST[+$('ac_ad').value][0],p=n=>String(n).padStart(2,'0'),d=new Date();
+ return{ses:$('ac_ses').value,roll:$('ac_roll').value,ser:$('ac_ser').value,uid:$('ac_uid').value,name:$('ac_name').value.toUpperCase(),fa:$('ac_fa').value.toUpperCase(),mo:$('ac_mo').value.toUpperCase(),lang:$('ac_lang').value,dt:dtTxt(),tm:timeTxt(),cn:+$('ac_cd').value+1,cd:cd.toUpperCase(),vd:vd.toUpperCase(),dn:$('ac_dn').value.trim(),al:$('ac_al').value.trim(),ad:ad,ac:$('ac_ac').value.trim(),
+  pd:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds()),yr:d.getFullYear()}}
+function qr(t){try{const d=document.createElement('div');new QRCode(d,{text:t,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const c=d.querySelector('canvas');return c?c.toDataURL('image/png'):''}catch(_){return''}}
+function card(){const lk=S.link||$('ac_lnk').value.trim(),qq=lk?qr(lk):'',v=vals(),R=(l,x,b)=>'<tr><td class="a_l'+(b?' a_b':'')+'">'+l+'</td><td class="a_c">:</td><td>'+esc(x)+'</td></tr>',rb2=(l,x)=>'<tr><td class="a_l a_b">'+l+'</td><td class="a_c">:</td><td class="a_b">'+esc(x)+'</td></tr>';
+ return'<div class="acp">'+($('ac_wm').checked&&S.wm?'<div class="a_wmk" style="'+bg(S.wm)+'"></div>':'')+
+ '<div class="a_fr"><div class="a_hd"><div class="a_lg" style="'+bg(S.logoC)+'"></div><div class="a_og">'+ORG+'<br>'+DEPT+'</div><div class="a_tt">Admission Test for 1st Year MBBS</div><div class="a_ss">Session: '+esc(v.ses)+'</div>'+(qq?'<div class="a_qr" style="'+bg(qq)+'"></div>':'')+'</div>'+
+ '<div class="a_ab">Admit Card<i>User ID: '+esc(v.uid)+'</i></div><div class="a_bd"><table>'+
+ rb2('Roll No.',v.roll)+R('Serial No.',v.ser)+R('Name',v.name)+R("Father's Name",v.fa)+R("Mother's Name",v.mo)+R('Question Language',v.lang)+rb2('Date &amp; Time',(v.dt||'')+(v.dt?' AT ':'')+v.tm).replace('Date &amp; Time','Date &amp; Time')+rb2('Exam Centre','['+v.cn+'] EFSDSC, '+v.cd)+rb2('Venue','EFSDSC, '+v.vd)+'</table>'+
+ '<div class="a_ph" style="'+bg(S.photo)+'"></div><div class="a_rd">Read instructions for candidates printed on the answer sheet (OMR) first, then start answering after detaching carefully OMR answer sheet from the question paper at the very beginning of the exam.</div>'+
+ '<div class="a_cs" style="'+bg(S.sign)+'"></div><div class="a_cl">Signature of Candidate</div><div class="a_ds" style="'+bg(S.dsign)+'"></div>'+
+ '<div class="a_di"><b>Prof. Dr. Md. '+esc(v.dn)+'</b><b>Director (MBBS Prep. Dept.)</b>'+(v.al?esc(v.al)+'<br>':'')+esc(v.ad)+(v.ac?'-'+esc(v.ac):'')+', Bangladesh.</div></div>'+
+ '<div class="a_mt" style="position:absolute;left:3px;top:566px;width:696px"><span>Date: '+v.pd+'</span><span>System ID: '+S.sys+'</span></div></div>'+
+ '<ol>'+INS.map((t,i)=>'<li'+(i==3?' class="a_b"':'')+'><s>'+(i+1)+'.</s><span>'+t+'</span></li>').join('')+'</ol>'+
+ '<div class="a_ft"><span>©'+v.yr+' '+FOOT+'. All Rights Reserved.</span><u>Powered by <i style="'+bg(S.logoF)+'"></i></u></div></div>'}
+function render(){const pv=$('ac_pv'),w=$('ac_pvw').clientWidth-16,k=Math.min(1,w/794);pv.innerHTML=card();pv.style.transform='scale('+k+')';pv.style.width='794px';pv.style.height='1123px';$('ac_pvw').style.height=(1123*k+16)+'px'}
+pane.addEventListener('input',render);pane.addEventListener('change',render);window.addEventListener('resize',()=>{if(!pane.hidden)render()});
+/* PDF / প্রিন্ট */
+const lib=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+function ready(){const v=vals();if(!v.roll||!v.name){alert('রোল নং ও নাম দিন।');return false}if(!S.photo&&!confirm('শিক্ষার্থীর ছবি দেওয়া হয়নি। তবু এগিয়ে যাবেন?'))return false;commit();return true}
+const CID=localStorage.getItem('__gcid')||'1029065540178-m8frch4bcgr9ruvhjf22po0ccj52m0ic.apps.googleusercontent.com';
+async function drvTok(){if(S.dt&&S.dte>Date.now())return S.dt;if(!(window.google&&google.accounts&&google.accounts.oauth2))await lib('https://accounts.google.com/gsi/client');
+ return new Promise((res,rej)=>{google.accounts.oauth2.initTokenClient({client_id:CID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return rej(new Error(r.error));S.dt=r.access_token;S.dte=Date.now()+(r.expires_in-60)*1000;res(S.dt)},error_callback:e=>rej(new Error(e.type||'popup'))}).requestAccessToken({prompt:''})})}
+async function ensureLink(T){if(S.fid)return;const H={Authorization:'Bearer '+T,'Content-Type':'application/json'};
+ let r=await fetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:H,body:JSON.stringify({name:'AdmitCard_'+($('ac_roll').value||'card')+'.pdf',mimeType:'application/pdf'})});if(!r.ok)throw new Error('create '+r.status);const id=(await r.json()).id;
+ r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'/permissions',{method:'POST',headers:H,body:JSON.stringify({role:'reader',type:'anyone'})});if(!r.ok)throw new Error('share '+r.status);
+ S.fid=id;S.link='https://drive.google.com/file/d/'+id+'/view'}
+async function upPdf(T,blob){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+S.fid+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+T,'Content-Type':'application/pdf'},body:blob});if(!r.ok)throw new Error('upload '+r.status)}
+const stt=t=>$('ac_st').textContent=t;
+$('ac_pdf').onclick=async()=>{if(!ready())return;const b=$('ac_pdf'),t=b.textContent;b.disabled=true;b.textContent='⏳ তৈরি হচ্ছে…';let T=null;
+ try{
+  if($('ac_dr').checked){try{T=await drvTok();await ensureLink(T)}catch(e){T=null;alert('Drive থেকে QR-লিংক তৈরি হয়নি ('+e.message+').\nওয়েবসাইটটি HTTPS লিংকে খুলেছেন কি এবং Google অনুমতি দিয়েছেন কি দেখুন। QR ছাড়াই PDF হচ্ছে (বা হাতে-দেওয়া লিংক ব্যবহার হবে)।')}}
+  if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!(window.jspdf))await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px';h.innerHTML=card();document.body.appendChild(h);
+  const cv=await html2canvas(h.firstChild,{scale:2.5,backgroundColor:'#fff',useCORS:true,width:794,height:1123});h.remove();
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);const blob=pdf.output('blob');pdf.save('AdmitCard_'+$('ac_roll').value+'.pdf');
+  if(T&&S.fid){try{await upPdf(T,blob);stt('✓ PDF Drive-এ আপলোড হয়েছে — QR স্ক্যান করলে খুলবে: '+S.link)}catch(e){alert('Drive-এ PDF আপলোড ব্যর্থ ('+e.message+') — QR স্ক্যানে ফাইল ফাঁকা দেখাতে পারে।')}}
+  render()}
+ catch(e){alert('সরাসরি PDF তৈরি হয়নি (ইন্টারনেট দরকার)। প্রিন্ট ডায়ালগ থেকে "Save as PDF" বেছে নিন।');prt()}
+ b.disabled=false;b.textContent=t};
+function prt(){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><title>Admit Card '+esc($('ac_roll').value)+'</title><style>@page{size:A4;margin:0}html,body{margin:0;padding:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+CSS+'</style></head><body>'+card()+'</body></html>');d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},400)}
+$('ac_prt').onclick=()=>{if(ready())prt()};
+$('ac_new').onclick=()=>{['ac_roll','ac_name','ac_fa','ac_mo','ac_dt','ac_dti'].forEach(i=>$(i).value='');$('ac_rs').textContent='';S.photo=S.sign=S.wm='';S.fid=S.link='';$('ac_lnk').value='';newUid();newSer();newSys();render()};
+/* সাব-ট্যাব বাটন (সবার প্রথমে) */
+const bar=j.querySelector('.jk-bar'),jp=$('jp'),jk=$('jk');
+if(bar){const b=document.createElement('button');b.type='button';b.dataset.jk='0';b.textContent='অ্যাডমিট কার্ড ডাউনলোড';bar.insertBefore(b,bar.firstChild);
+ const show=on=>{pane.hidden=!on;if(on){if(jp)jp.hidden=true;if(jk)jk.hidden=true;bar.querySelectorAll('[data-jk]').forEach(x=>x.classList.toggle('on',x===b));render();setTimeout(render,120)}};
+ bar.addEventListener('click',e=>{const x=e.target.closest('[data-jk]');if(x)show(x===b)});
+ [jp,jk].forEach(el=>{if(el)new MutationObserver(()=>{if(!el.hidden){pane.hidden=true;b.classList.remove('on')}}).observe(el,{attributes:true,attributeFilter:['hidden']})});
+ const menu=$('sbMenu'),nj=document.querySelector('nav button[data-t="j"]');
+ if(menu&&nj){const i10=[...menu.children].find(x=>/^১০\./.test(x.textContent.trim()));if(i10){const y=document.createElement('button');y.className='sub';y.textContent='› অ্যাডমিট কার্ড ডাউনলোড';y.style.setProperty('--d','.1s');y.onclick=()=>{nj.click();show(true);const bk=$('sbBk');if(bk)bk.click()};i10.after(y)}}}
+render();
+})();
+</script>
+
+<!-- ===== বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি › অ্যাডমিট কার্ড (বিশ্ববিদ্যালয় ভর্তি) ===== -->
+<style id="bu_css">
+#lac .r{display:flex;gap:6px;align-items:center;position:relative}#lac .r input,#lac .r select{flex:1;min-width:0}#lac .r button{padding:6px 10px;cursor:pointer}
+#lac small{color:#2e7d32}#lac textarea{width:100%;min-height:70px;box-sizing:border-box;font:inherit}
+#lac .tm{display:flex;gap:3px;align-items:center}#lac .tm input{width:44px;text-align:center;cursor:ns-resize}#lac .tm .ap{width:50px;cursor:pointer}
+#lac .bb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}#lac .bb button{padding:9px 14px;cursor:pointer;font-weight:700}
+#lac .pw{overflow:hidden;border:1px dashed #999;margin-top:8px;background:#e9e9e9;padding:8px}#lac .pv{transform-origin:0 0;width:794px;height:1123px}
+#bu_cam{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:2147483600;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px}#bu_cam video{max-width:92vw;max-height:70vh;background:#000;border-radius:8px}#bu_cam button{padding:10px 18px;font-weight:700;cursor:pointer}
+</style>
+<div id="lac" class="no-print" hidden>
+<fieldset><legend>১. শিক্ষাবর্ষ ও ইউনিট</legend><div class="g">
+<label>শিক্ষাবর্ষ<select id="bu_ses"></select></label>
+<label>ইউনিট নির্বাচন<select id="bu_unit"></select></label>
+<label>Applied Unit (লেখা)<input id="bu_ut" maxlength="30"></label>
+<label>Faculty (লেখা)<input id="bu_fac"></label>
+</div><label>Eligible Departments (কমা দিয়ে, এডিট করা যায়)<textarea id="bu_dep"></textarea></label></fieldset>
+<fieldset><legend>২. পরীক্ষার্থীর তথ্য</legend><div class="g">
+<label>ভর্তি পরীক্ষার রোল (৭ ডিজিট)<input id="bu_roll" maxlength="7" inputmode="numeric" autocomplete="off"><small id="bu_rs"></small></label>
+<label>Name<input id="bu_name"></label><label>Father's Name<input id="bu_fa"></label><label>Mother's Name<input id="bu_mo"></label>
+<label>Date of Birth<span class="r"><input id="bu_dob" readonly placeholder="ক্যালেন্ডার থেকে"><button type="button" id="bu_dobb">📅</button><input type="date" id="bu_dobi" tabindex="-1" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span></label>
+<label>Question Language<select id="bu_lang"><option>Bangla</option><option>English</option></select></label>
+<label>পরীক্ষার্থীর ছবি<span class="r"><button type="button" id="bu_pf">📁 ফাইল</button><button type="button" id="bu_pc">📷 ক্যামেরা</button><input type="file" id="bu_pfi" accept="image/*" hidden></span><small>পেস্ট (Ctrl+V)/ড্র্যাগ-ড্রপও চলবে</small></label>
+<label>পরীক্ষার্থীর স্বাক্ষর<span class="r"><button type="button" id="bu_sf">✍ আপলোড</button><button type="button" id="bu_sx">✖</button><input type="file" id="bu_sfi" accept="image/*" hidden></span></label>
+</div></fieldset>
+<fieldset><legend>৩. SSC / HSC (বা সমমান)</legend><div class="g">
+<label>SSC Roll<input id="bu_sr"></label><label>SSC Passing Year<input id="bu_sy" maxlength="4"></label><label>SSC Board<select id="bu_sb"></select></label><label>SSC GPA<input id="bu_sg" placeholder="5.00"></label>
+<label>HSC Roll<input id="bu_hr"></label><label>HSC Passing Year<input id="bu_hy" maxlength="4"></label><label>HSC Board<select id="bu_hb"></select></label><label>HSC GPA<input id="bu_hg" placeholder="5.00"></label>
+<label>HSC বিভাগ<select id="bu_hgp"><option value="">— নেই —</option><option>SCIENCE</option><option>ARTS</option><option>COMMERCE</option></select></label>
+</div></fieldset>
+<fieldset><legend>৪. Exam Schedule</legend><div class="g">
+<label>Exam Date<span class="r"><input id="bu_ed" readonly placeholder="ক্যালেন্ডার থেকে"><button type="button" id="bu_edb">📅</button><input type="date" id="bu_edi" tabindex="-1" style="position:absolute;right:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none"></span></label>
+<label>Shift<select id="bu_sh"></select></label>
+<label>সময় থেকে (স্ক্রল)<span class="tm" id="bu_t1"></span></label>
+<label>সময় পর্যন্ত (স্ক্রল)<span class="tm" id="bu_t2"></span></label>
+<label>Room (স্ক্রল বা লিখুন)<input id="bu_room" type="text" inputmode="numeric" value="101" style="cursor:ns-resize"></label>
+<label>Building — EFSDSC, (জেলা)<select id="bu_bd"></select></label>
+</div></fieldset>
+<fieldset><legend>৫. স্বাক্ষর, QR ও অন্যান্য</legend><div class="g">
+<label>Head of the Unit স্বাক্ষর (ঐচ্ছিক)<span class="r"><button type="button" id="bu_df">✍ আপলোড</button><button type="button" id="bu_dx">✖</button><input type="file" id="bu_dfi" accept="image/*" hidden></span><small>না দিলে ফাঁকা থাকবে</small></label>
+<label>প্রতিষ্ঠানের বাংলা নাম<input id="bu_org" value="ইএমডি ফাউন্ডেশন স্কিল ডেভেলপমেন্ট স্কুল ও কলেজ, রাজশাহী"></label>
+<label>Powered by (ইংরেজি নাম)<input id="bu_pb" value="EMD Foundation Skills Development School and College, Rajshahi"></label>
+<label>QR-এর হাতে-দেওয়া লিংক (Drive অটো না হলে)<input id="bu_lnk" placeholder="https://drive.google.com/file/d/…"></label>
+</div><div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="bu_dr" checked>PDF Google Drive-এ আপলোড করে QR বানাও (স্ক্যানে PDF খুলবে)</label></div>
+<label>নির্দেশাবলী (প্রতি লাইনে একটি)<textarea id="bu_ins" style="min-height:120px"></textarea></label></fieldset>
+<div class="bb"><button type="button" id="bu_pdf">📄 PDF ডাউনলোড (A4)</button><button type="button" id="bu_prt">🖨 প্রিন্ট</button><button type="button" id="bu_new">🆕 নতুন কার্ড</button></div><small id="bu_st"></small>
+<div class="pw" id="bu_pw"><div class="pv" id="bu_pv"></div></div>
+<div id="bu_cam"><video id="bu_vid" autoplay playsinline muted></video><div><button type="button" id="bu_snap">📸 ছবি তুলুন</button> <button type="button" id="bu_cx">বাতিল</button></div></div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),L0=$('l'),pane=$('lac');if(!L0||!pane)return;L0.appendChild(pane);
+const lk=document.createElement('link');lk.rel='stylesheet';lk.href='https://fonts.maateen.me/kalpurush/font.css';document.head.appendChild(lk);
+const en=s=>String(s==null?'':s).replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c)),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),bn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const DIST=["Bagerhat","Bandarban","Barguna","Barishal","Bhola","Bogura","Brahmanbaria","Chandpur","Chapainawabganj","Chattogram","Chuadanga","Cox's Bazar","Cumilla","Dhaka","Dinajpur","Faridpur","Feni","Gaibandha","Gazipur","Gopalganj","Habiganj","Jamalpur","Jashore","Jhalokathi","Jhenaidah","Joypurhat","Khagrachhari","Khulna","Kishoreganj","Kurigram","Kushtia","Lakshmipur","Lalmonirhat","Madaripur","Magura","Manikganj","Meherpur","Moulvibazar","Munshiganj","Mymensingh","Naogaon","Narail","Narayanganj","Narsingdi","Natore","Netrokona","Nilphamari","Noakhali","Pabna","Panchagarh","Patuakhali","Pirojpur","Rajbari","Rajshahi","Rangamati","Rangpur","Satkhira","Shariatpur","Sherpur","Sirajganj","Sunamganj","Sylhet","Tangail","Thakurgaon"];
+const BOARDS=['DHAKA','RAJSHAHI','CUMILLA','JASHORE','CHATTOGRAM','BARISHAL','SYLHET','DINAJPUR','MYMENSINGH','MADRASAH','TECHNICAL'];
+const UNITS=[['A','Faculty of Science','Physics, Mathematics, Chemistry, Statistics, Applied Mathematics'],['B','Faculty of Arts, Law and Social Sciences',''],['C','Faculty of Business Studies',''],['D','Faculty of Fine Arts',''],['','অন্য (হাতে লিখুন)','']];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const INS=['ভর্তি পরীক্ষার হলে প্রবেশ করতে এবং পরবর্তীকালে ভর্তি সংক্রান্ত কার্যক্রমের সময় এই প্রবেশপত্র সঙ্গে আনতে হবে।','পরীক্ষার হলে কোনো প্রকার ক্যালকুলেটরের ব্যবহার সম্পূর্ণরূপে নিষিদ্ধ।','পরীক্ষার হলে অবশ্যই প্রবেশপত্র, এসএসসি/সমমান পরীক্ষার মূল রেজিস্ট্রেশন কার্ড এবং সাধারণ কলম নিয়ে আসতে হবে।','পরীক্ষার হলে কোনো প্রকার মোবাইল ফোন, ঘড়ি কিংবা অন্য কোনো ডিভাইস নিয়ে আসা যাবে না।','সময় দেখার জন্য পরীক্ষার হলে ঘড়ির ব্যবস্থা থাকবে।','নির্ধারিত হলে পরীক্ষা শুরুর কমপক্ষে ১০ মিনিট পূর্বে প্রবেশ করতে হবে।','ভর্তি পরীক্ষা সংক্রান্ত যে কোনো সিদ্ধান্ত গ্রহণের অধিকার কর্তৃপক্ষ সংরক্ষণ করে।'];
+$('bu_ins').value=INS.join('\n');
+const yr=new Date().getFullYear();$('bu_ses').innerHTML='<option value="">— নির্বাচন করুন —</option>'+Array.from({length:7},(_,i)=>{const y=yr-2+i;return'<option>'+bn(y+'-'+(y+1))+'</option>'}).join('');
+$('bu_unit').innerHTML=UNITS.map((u,i)=>'<option value="'+i+'">'+(u[0]?u[0]+' — ':'')+u[1]+'</option>').join('');
+function unitSet(){const u=UNITS[+$('bu_unit').value];$('bu_ut').value=u[0];$('bu_fac').value=u[0]?u[1]:'';$('bu_dep').value=u[2]}
+$('bu_unit').onchange=()=>{unitSet();render()};unitSet();
+['bu_sb','bu_hb'].forEach(i=>$(i).innerHTML=BOARDS.map(b=>'<option>'+b+'</option>').join(''));
+$('bu_sh').innerHTML=[1,2,3,4,5,6].map(n=>'<option value="'+n+'">Shift '+n+'</option>').join('');
+$('bu_bd').innerHTML=DIST.map(d=>'<option>'+d+'</option>').join('');$('bu_bd').value='Rajshahi';
+/* তারিখ */
+function dateField(bi,bb,bd,fmt){const di=$(bi);const open=()=>{try{di.showPicker()}catch(_){di.style.cssText='position:static;opacity:1;pointer-events:auto;width:auto;height:auto';di.focus()}};$(bb).onclick=open;$(bd).onclick=open;di.onchange=()=>{$(bd).value=di.value?fmt(di.value):'';render()}}
+dateField('bu_dobi','bu_dobb','bu_dob',v=>{const[y,m,d]=v.split('-').map(Number);return String(d).padStart(2,'0')+' '+MON[m-1]+' '+y});
+dateField('bu_edi','bu_edb','bu_ed',v=>v);
+/* টাইম বক্স */
+function timeBox(id,h0,m0,ap0){const w=$(id);w.innerHTML='<input class="h" value="'+h0+'"> : <input class="m" value="'+m0+'"> <input class="ap" value="'+ap0+'" readonly>';const H=w.querySelector('.h'),M=w.querySelector('.m'),AP=w.querySelector('.ap');
+ const tog=()=>{AP.value=AP.value=='AM'?'PM':'AM'},clamp=()=>{let h=parseInt(en(H.value))||12;h=((h-1+120)%12)+1;let m=Math.min(59,Math.max(0,parseInt(en(M.value))||0));H.value=h;M.value=String(m).padStart(2,'0')};
+ function step(el,d){if(el==H){let h=parseInt(H.value)||12;h+=d;if(h>12){h=1;tog()}if(h<1){h=12;tog()}H.value=h}else if(el==M){let m=parseInt(M.value)||0;m+=d;if(m>59){m=0;step(H,1)}if(m<0){m=59;step(H,-1)}M.value=String(m).padStart(2,'0')}else tog();render()}
+ [H,M,AP].forEach(el=>{el.addEventListener('wheel',e=>{e.preventDefault();step(el,e.deltaY<0?1:-1)},{passive:false});el.addEventListener('keydown',e=>{if(e.key=='ArrowUp'){e.preventDefault();step(el,1)}if(e.key=='ArrowDown'){e.preventDefault();step(el,-1)}});el.addEventListener('blur',()=>{clamp();render()})});AP.onclick=()=>{tog();render()};
+ return()=>{clamp();return H.value+':'+M.value+AP.value}}
+const t1=timeBox('bu_t1','11','50','AM'),t2=timeBox('bu_t2','12','50','PM');
+const RM=$('bu_room');RM.addEventListener('wheel',e=>{e.preventDefault();let n=parseInt(en(RM.value))||0;n=Math.max(0,n+(e.deltaY<0?1:-1));RM.value=n;render()},{passive:false});
+/* অটোফিল */
+function studs(){let a=[];try{a=(JSON.parse(localStorage.getItem('mg')||'{}').st)||[]}catch(_){}try{if(typeof D!=='undefined'&&D&&D.st&&D.st.length)a=D.st}catch(_){}return a}
+$('bu_roll').addEventListener('input',()=>{const r=$('bu_roll'),v=en(r.value).replace(/\D/g,'');if(r.value!==v)r.value=v;const s=v&&studs().find(x=>en(x.roll).trim()===v);
+ if(s){$('bu_name').value=s.name||'';$('bu_fa').value=s.father||s.guardian||'';$('bu_mo').value=s.mother||'';const d=s.dob||s.birth||'';if(d){$('bu_dobi').value=d;$('bu_dobi').onchange()}$('bu_rs').textContent='✓ ডেটাবেজে মিলেছে — অটোফিল হয়েছে'}else $('bu_rs').textContent=v.length>=7?'ডেটাবেজে পাওয়া যায়নি — হাতে লিখুন':''});
+/* ছবি */
+const S={photo:'',sign:'',dsign:'',logo:'',fid:'',link:'',dt:'',dte:0};
+function fit(src,max,cb){const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.92))};i.src=src}
+function fileTo(f,cb){if(!f)return;const r=new FileReader();r.onload=()=>fit(r.result,800,cb);r.readAsDataURL(f)}
+const sp=u=>{S.photo=u;render()};
+$('bu_pf').onclick=()=>$('bu_pfi').click();$('bu_pfi').onchange=e=>{fileTo(e.target.files[0],sp);e.target.value=''};
+$('bu_sf').onclick=()=>$('bu_sfi').click();$('bu_sfi').onchange=e=>{fileTo(e.target.files[0],u=>{S.sign=u;render()});e.target.value=''};$('bu_sx').onclick=()=>{S.sign='';render()};
+$('bu_df').onclick=()=>$('bu_dfi').click();$('bu_dfi').onchange=e=>{fileTo(e.target.files[0],u=>{S.dsign=u;render()});e.target.value=''};$('bu_dx').onclick=()=>{S.dsign='';render()};
+pane.addEventListener('paste',e=>{const it=[...((e.clipboardData||{}).items||[])].find(x=>x.type.indexOf('image')==0);if(it)fileTo(it.getAsFile(),sp)});
+pane.addEventListener('dragover',e=>e.preventDefault());pane.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files[0];if(f&&f.type.indexOf('image')==0){e.preventDefault();fileTo(f,sp)}});
+let stream=null;const cam=$('bu_cam'),vid=$('bu_vid');const stopCam=()=>{if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;cam.style.display='none'};
+$('bu_pc').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});vid.srcObject=stream;cam.style.display='flex'}catch(e){alert('ক্যামেরা চালু করা যায়নি। ফাইল থেকে ছবি দিন।')}};
+$('bu_cx').onclick=stopCam;$('bu_snap').onclick=()=>{const c=document.createElement('canvas');c.width=vid.videoWidth;c.height=vid.videoHeight;c.getContext('2d').drawImage(vid,0,0);const u=c.toDataURL('image/jpeg',.92);stopCam();fit(u,800,sp)};
+/* লোগো (গোল অংশ) */
+(function(){let s='';try{s=(typeof L!=='undefined'&&L[0])||document.querySelector('img[data-L="0"]').src}catch(_){}if(!s)return;const i=new Image();i.onload=()=>{const h=i.naturalHeight,c=document.createElement('canvas');c.width=c.height=h;c.getContext('2d').drawImage(i,0,0,h,h,0,0,h,h);S.logo=c.toDataURL('image/png');render()};i.src=s})();
+/* QR */
+function qr(text){try{const d=document.createElement('div');new QRCode(d,{text,width:240,height:240,correctLevel:QRCode.CorrectLevel.M});const c=d.querySelector('canvas');return c?c.toDataURL('image/png'):''}catch(_){return''}}
+/* কার্ড */
+const CSS=`.acq,.acq *{box-sizing:border-box;font-family:Arial,Kalpurush,"Noto Sans Bengali",sans-serif!important}.acq{width:794px;height:1123px;background:#fff;position:relative;overflow:hidden;color:#111;line-height:1.2}
+.acq .bn,.acq .bn *{font-family:Kalpurush,"Noto Sans Bengali",Arial,sans-serif!important}
+.acq .a{position:absolute}.acq .fr{left:44px;top:55px;width:714px;height:770px;border:1.5px solid #000}
+.acq .lg{left:16px;top:10px;width:56px;height:56px;background-size:contain;background-repeat:no-repeat;background-position:center}
+.acq .og{left:84px;top:14px;font-size:20px;font-weight:700;color:#1b75bb;white-space:nowrap}.acq .xm{left:84px;top:52px;font-size:15px;font-weight:700}
+.acq .qr{left:620px;top:8px;width:80px;height:80px;background-size:100% 100%;image-rendering:pixelated}
+.acq .rl{left:8px;top:96px;font-size:17px;font-weight:700}.acq .q_bx{top:90px;width:32px;height:40px;border:1.2px solid #333;border-radius:3px;text-align:center;font-size:21px;font-weight:700;line-height:38px}
+.acq .ad{right:8px;top:98px;font-size:18px;font-weight:700}.acq .hl{left:0;top:144px;width:100%;border-top:1.5px solid #000}
+.acq .pb{left:13px;top:152px;width:160px;height:178px;border:1px solid #ccc;padding:4px}.acq .pi{width:150px;height:150px;background-size:cover;background-position:center top}.acq .cp{text-align:center;font-size:8.5px;font-weight:700;margin-top:6px}
+.acq .sb{left:13px;top:336px;width:160px;height:66px;border:1px solid #ccc}.acq .si{position:absolute;left:6px;top:4px;width:146px;height:40px;background-size:contain;background-repeat:no-repeat;background-position:center}.acq .sc{position:absolute;left:0;right:0;top:50px;text-align:center;font-size:8.5px;font-weight:700}
+.acq .au{left:224px;top:152px;width:480px;text-align:center;font-size:20px;font-weight:700}.acq .dl{border-top:1px dashed #333}
+.acq .fc{left:224px;top:180px;width:480px;text-align:center;font-size:21px;font-weight:700;color:#188a43;line-height:24px}
+.acq .ed{left:224px;top:212px;width:480px;font-size:10.5px;line-height:13px}
+.acq .ei{left:224px;top:250px;font-size:8.5px;font-weight:700}.acq .kv{font-size:11.5px;height:16px;line-height:16px;white-space:nowrap}.acq .kv i{position:absolute;font-style:normal}.acq .kv b{position:absolute}
+.acq .hd2{font-size:8.5px;font-weight:700}.acq .es{left:0;width:100%;text-align:center;top:428px;font-size:17px;font-weight:700;text-decoration:underline}
+.acq .ig{left:0;width:100%;top:493px;text-align:center;font-size:17px;font-weight:700}.acq .ig span{background:#fff;padding:0 12px;position:relative}.acq .ig:before{content:"";position:absolute;left:18px;right:18px;top:50%;border-top:2px solid #ccc}
+.acq ol{position:absolute;left:19px;top:526px;width:680px;margin:0;padding:0;list-style:none;font-size:12px;font-weight:700}.acq li{display:flex;height:21px;line-height:16px}.acq li s{width:16px;flex:none;text-decoration:none}
+.acq .hs{left:516px;top:668px;width:190px;height:50px;background-size:contain;background-repeat:no-repeat;background-position:center bottom}.acq .hln{left:516px;top:719px;width:190px;border-top:2px solid #ccc}
+.acq .hh{left:516px;top:725px;width:190px;text-align:center;font-size:14px;font-weight:700;line-height:17px}.acq .pw2{left:44px;top:838px;width:714px;text-align:center;font-size:11px;font-weight:700}`;
+$('bu_css').insertAdjacentHTML('afterend','<style id="bu_cardcss">'+CSS+'</style>');
+const bg=u=>u?'background-image:url('+u+')':'';
+function g(i){return $(i).value}
+function kv(top,lx,vx,l,v,w){return'<div class="a kv" style="left:'+lx+'px;top:'+top+'px;width:'+w+'px"><span>'+l+'</span><b style="left:'+(vx-lx)+'px">:&nbsp;'+esc(v)+'</b></div>'}
+function card(qrOn){const link=S.link||g('bu_lnk').trim(),q=link?qr(link):'';
+ const roll=en(g('bu_roll')).padEnd(7,' ').slice(0,7).split('').map((c,i)=>'<div class="a q_bx" style="left:'+(167+i*32.5)+'px">'+esc(c.trim())+'</div>').join('');
+ const dep=g('bu_dep').trim(),fac=g('bu_fac').trim(),grp=g('bu_hgp');
+ const ins=g('bu_ins').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,9).map((t,i)=>'<li><s>'+bn(i+1)+'.</s><span>'+esc(t)+'</span></li>').join('');
+ return'<div class="acq"><div class="a fr">'+
+ '<div class="a lg" style="'+bg(S.logo)+'"></div><div class="a og bn">'+esc(g('bu_org'))+'</div><div class="a xm bn">প্রথম বর্ষ স্নাতক (সম্মান) ভর্তি পরীক্ষা '+esc(g('bu_ses'))+'</div>'+(q?'<div class="a qr" style="'+bg(q)+'"></div>':'')+
+ '<div class="a rl bn">ভর্তি পরীক্ষার রোল নম্বর:</div>'+roll+'<div class="a ad">ADMIT CARD / <span class="bn">প্রবেশপত্র</span></div><div class="a hl"></div>'+
+ '<div class="a pb"><div class="pi" style="'+bg(S.photo)+'"></div><div class="cp">Examinee\'s Photo</div></div><div class="a sb"><div class="si" style="'+bg(S.sign)+'"></div><div class="sc">Examinee\'s Signature</div></div>'+
+ '<div class="a au">Applied Unit: '+esc(g('bu_ut'))+'</div><div class="a dl" style="left:224px;top:178px;width:484px"></div><div class="a fc">'+esc(fac)+'</div>'+
+ '<div class="a ed"><b>Eligible Departments:</b> '+esc(dep)+'</div><div class="a ei">Examinee\'s Information</div><div class="a dl" style="left:224px;top:263px;width:484px"></div>'+
+ kv(266,228,389,'Name',g('bu_name').toUpperCase(),480)+kv(282,228,389,"Father's Name",g('bu_fa').toUpperCase(),480)+kv(298,228,389,"Mother's Name",g('bu_mo').toUpperCase(),480)+kv(314,228,389,'Date of Birth',g('bu_dob'),480)+kv(330,228,389,'Question Language',g('bu_lang'),480)+
+ '<div class="a hd2" style="left:224px;top:349px">SSC/Equivalent</div><div class="a dl" style="left:224px;top:361px;width:225px"></div><div class="a hd2" style="left:499px;top:349px">HSC/Equivalent</div><div class="a dl" style="left:499px;top:361px;width:209px"></div>'+
+ [['Roll',g('bu_sr'),g('bu_hr')],['Passing Year',g('bu_sy'),g('bu_hy')],['Board',g('bu_sb'),g('bu_hb')],['GPA',g('bu_sg'),g('bu_hg')+(grp?' ('+grp+')':'')]].map((r,i)=>kv(366+i*16,228,315,r[0],r[1],200)+kv(366+i*16,499,585,r[0],r[2],215)).join('')+
+ '<div class="a dl" style="left:18px;top:434px;width:678px"></div><div class="a es" style="top:437px">Exam Schedule</div>'+
+ kv(458,19,95,'Exam Date',g('bu_ed'),380).replace(':&nbsp;','').replace('<b style="left:76px">','<b style="left:78px">')+kv(458,425,520,'Shift and Time','Shift '+g('bu_sh')+' ('+t1()+' to '+t2()+')',290).replace(':&nbsp;','')+
+ kv(474,19,95,'Room',g('bu_room'),380).replace(':&nbsp;','')+kv(474,425,520,'Building','EFSDSC, ('+g('bu_bd')+')',290).replace(':&nbsp;','')+
+ '<div class="a dl" style="left:18px;top:491px;width:678px"></div><div class="a ig bn"><span>পরীক্ষার্থীর জন্য সাধারণ নির্দেশাবলী</span></div><ol class="bn">'+ins+'</ol>'+
+ '<div class="a hs" style="'+bg(S.dsign)+'"></div><div class="a hln"></div><div class="a hh">Head of the Unit<br>'+esc(fac)+'</div></div>'+
+ '<div class="a pw2">Powered by: '+esc(g('bu_pb'))+'</div></div>'}
+function render(){const pv=$('bu_pv'),k=Math.min(1,($('bu_pw').clientWidth-16)/794);pv.innerHTML=card();pv.style.transform='scale('+k+')';$('bu_pw').style.height=(1123*k+16)+'px'}
+pane.addEventListener('input',render);pane.addEventListener('change',render);window.addEventListener('resize',()=>{if(!pane.hidden)render()});
+/* Drive */
+const CID=localStorage.getItem('__gcid')||'1029065540178-m8frch4bcgr9ruvhjf22po0ccj52m0ic.apps.googleusercontent.com';
+const lib=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+async function drvTok(){if(S.dt&&S.dte>Date.now())return S.dt;if(!(window.google&&google.accounts&&google.accounts.oauth2))await lib('https://accounts.google.com/gsi/client');
+ return new Promise((res,rej)=>{google.accounts.oauth2.initTokenClient({client_id:CID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error)return rej(new Error(r.error));S.dt=r.access_token;S.dte=Date.now()+(r.expires_in-60)*1000;res(S.dt)},error_callback:e=>rej(new Error(e.type||'popup'))}).requestAccessToken({prompt:''})})}
+async function ensureLink(T){if(S.fid)return;const H={Authorization:'Bearer '+T,'Content-Type':'application/json'};
+ let r=await fetch('https://www.googleapis.com/drive/v3/files?fields=id',{method:'POST',headers:H,body:JSON.stringify({name:'AdmitCard_'+(g('bu_roll')||'card')+'.pdf',mimeType:'application/pdf'})});if(!r.ok)throw new Error('create '+r.status);const id=(await r.json()).id;
+ r=await fetch('https://www.googleapis.com/drive/v3/files/'+id+'/permissions',{method:'POST',headers:H,body:JSON.stringify({role:'reader',type:'anyone'})});if(!r.ok)throw new Error('share '+r.status);
+ S.fid=id;S.link='https://drive.google.com/file/d/'+id+'/view'}
+async function upPdf(T,blob){const r=await fetch('https://www.googleapis.com/upload/drive/v3/files/'+S.fid+'?uploadType=media',{method:'PATCH',headers:{Authorization:'Bearer '+T,'Content-Type':'application/pdf'},body:blob});if(!r.ok)throw new Error('upload '+r.status)}
+/* PDF / প্রিন্ট */
+const st=t=>$('bu_st').textContent=t;
+function ok(){if(!g('bu_roll')||!g('bu_name')){alert('রোল ও নাম দিন।');return false}if(!S.photo&&!confirm('ছবি দেওয়া হয়নি। তবু এগিয়ে যাবেন?'))return false;return true}
+$('bu_pdf').onclick=async()=>{if(!ok())return;const b=$('bu_pdf'),tt=b.textContent;b.disabled=true;b.textContent='⏳ তৈরি হচ্ছে…';let T=null;
+ try{
+  if($('bu_dr').checked){try{T=await drvTok();await ensureLink(T)}catch(e){T=null;alert('Drive থেকে QR-লিংক তৈরি হয়নি ('+e.message+').\nওয়েবসাইটটি HTTPS লিংকে খুলেছেন কি এবং Google অনুমতি দিয়েছেন কি দেখুন। QR ছাড়াই PDF হচ্ছে (বা হাতে-দেওয়া লিংক ব্যবহার হবে)।')}}
+  if(!window.html2canvas)await lib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await lib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  try{await document.fonts.ready}catch(_){}
+  const h=document.createElement('div');h.style.cssText='position:fixed;left:-10000px;top:0;width:794px;height:1123px';h.innerHTML=card();document.body.appendChild(h);
+  const cv=await html2canvas(h.firstChild,{scale:2.5,backgroundColor:'#fff',useCORS:true,width:794,height:1123});h.remove();
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);const blob=pdf.output('blob');pdf.save('AdmitCard_'+g('bu_roll')+'.pdf');
+  if(T&&S.fid){try{await upPdf(T,blob);st('✓ PDF Drive-এ আপলোড হয়েছে — QR স্ক্যান করলে এই লিংকে খুলবে: '+S.link)}catch(e){alert('Drive-এ PDF আপলোড ব্যর্থ ('+e.message+') — QR স্ক্যানে ফাইল ফাঁকা দেখাতে পারে।')}}
+  render()}
+ catch(e){alert('সরাসরি PDF তৈরি হয়নি (ইন্টারনেট দরকার)। প্রিন্ট থেকে Save as PDF করুন।');prt()}
+ b.disabled=false;b.textContent=tt};
+function prt(){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);const d=f.contentDocument;d.open();d.write('<!doctype html><html><head><meta charset="utf-8"><title>Admit Card '+esc(g('bu_roll'))+'</title><link rel="stylesheet" href="https://fonts.maateen.me/kalpurush/font.css"><style>@page{size:A4;margin:0}html,body{margin:0}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}'+CSS+'</style></head><body>'+card()+'</body></html>');d.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),60000)},900)}
+$('bu_prt').onclick=()=>{if(ok())prt()};
+$('bu_new').onclick=()=>{['bu_roll','bu_name','bu_fa','bu_mo','bu_dob','bu_dobi','bu_sr','bu_sy','bu_sg','bu_hr','bu_hy','bu_hg','bu_lnk'].forEach(i=>$(i).value='');S.photo=S.sign='';S.fid=S.link='';$('bu_rs').textContent='';st('');render()};
+/* সাব-ট্যাব বাটন (সবার প্রথমে) */
+const bar=L0.querySelector('.utabs'),u1=$('ul1'),u2=$('ul2');
+if(bar){const b=document.createElement('button');b.type='button';b.dataset.ot='0';b.textContent='অ্যাডমিট কার্ড';bar.insertBefore(b,bar.firstChild);
+ const show=on=>{pane.hidden=!on;if(on){if(u1)u1.hidden=true;if(u2)u2.hidden=true;bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));render();setTimeout(render,150)}};
+ b.addEventListener('click',()=>show(true));bar.querySelectorAll('button').forEach(x=>{if(x!==b)x.addEventListener('click',()=>{pane.hidden=true})});
+ [u1,u2].forEach(el=>{if(el)new MutationObserver(()=>{if(!el.hidden){pane.hidden=true;b.classList.remove('on')}}).observe(el,{attributes:true,attributeFilter:['hidden']})});
+ const menu=$('sbMenu'),nl=document.querySelector('nav button[data-t="l"]');
+ if(menu&&nl){const it=[...menu.children].find(x=>/^১২\./.test(x.textContent.trim()));if(it){const y=document.createElement('button');y.className='sub';y.textContent='› অ্যাডমিট কার্ড ডাউনলোড';y.style.setProperty('--d','.1s');y.onclick=()=>{nl.click();show(true);const bk=$('sbBk');if(bk)bk.click()};it.after(y)}}}
+render();
+})();
+</script>
+<style id="xc_css">
+#i.xc-on>:not(#xc_wrap):not(#xc_bar){display:none!important}
+#xc_bar{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}#xc_bar button{padding:8px 14px;border:1px solid #888;border-radius:8px;background:#fff;cursor:pointer;font-weight:700}#xc_bar button.p{background:#1b5e20;color:#fff;border-color:#1b5e20}
+#xc_wrap[hidden]{display:none}#xc_wrap .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}#xc_wrap label{display:flex;flex-direction:column;font-size:13px;gap:2px}
+#xc_wrap input,#xc_wrap select,#xc_wrap textarea{padding:5px;font:inherit}#xc_list td,#xc_list th{border:1px solid #ccc;padding:3px 6px;font-size:12px}
+.xcs{padding:10mm 11mm!important;font-family:Arial,Helvetica,'EF-Kalpurush','Kalpurush',sans-serif;font-size:9.5pt;line-height:1.3;color:#000}
+.xcs *{box-sizing:border-box}.xcs .x_hdr{display:flex;justify-content:space-between;align-items:center;height:27mm}.xcs .x_hdr img{height:25mm;width:auto;max-width:70mm;object-fit:contain}
+.xcs .x_hr{text-align:right}.xcs .x_hr .x_t{font:700 23pt Arial,Helvetica,sans-serif}.xcs .x_hr .x_s{font-size:12pt;font-weight:600}.xcs .x_hr .x_o{font-size:12pt;font-weight:700}
+.xcs .x_r1{display:grid;grid-template-columns:39mm 1fr;gap:4mm;margin-top:3mm}.xcs .x_bx{border:1px solid #000}
+.xcs .x_gp{display:flex;height:25mm;border-bottom:1px solid #000}.xcs .x_gp .x_v{width:10mm;border-right:1px solid #000;writing-mode:vertical-rl;text-align:center;font-size:8pt;padding-top:3mm}.xcs .x_gp .x_l{flex:1;display:flex;align-items:center;justify-content:center;font:700 52pt 'EF-Kalpurush','Kalpurush',serif;line-height:1}
+.xcs .x_dt{padding:2mm 2.5mm;font-weight:700;font-size:10.5pt;height:10mm}
+.xcs .x_dp{border:1px solid #000;border-bottom:0;padding:2.5mm;text-align:center;font-weight:700;font-size:12pt;height:19mm;display:flex;align-items:center;justify-content:center}
+.xcs table{border-collapse:collapse;width:100%}.xcs td{border:1px solid #000;padding:.6mm 1.5mm;vertical-align:middle}
+.xcs .x_sch td{font-weight:700;font-size:10pt}.xcs .x_sch tr:first-child td:first-child{font-weight:400}
+.xcs .x_r2{display:grid;grid-template-columns:39mm 1fr;gap:4mm;margin-top:5mm}.xcs .x_ph{height:50mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.xcs .x_ph img{width:100%;height:100%;object-fit:cover}
+.xcs .x_nm td{height:5.4mm;font-size:10pt}.xcs .x_nm td:first-child{width:37mm}.xcs .x_sn td{text-align:center;font-weight:700;padding:1mm}.xcs .x_big{font:400 25pt Arial,Helvetica,sans-serif;height:17mm;letter-spacing:1px}
+.xcs .x_qr{height:36mm;display:flex;align-items:center;justify-content:center}.xcs .x_qr img,.xcs .x_qr canvas{width:30mm!important;height:30mm!important}
+.xcs .x_gate{border:2px solid #000;display:grid;grid-template-columns:60mm 1fr;height:12mm;font:700 15pt Arial,Helvetica,'EF-Kalpurush',sans-serif;align-items:center}.xcs .x_gate div{padding:0 3mm}.xcs .x_gate div:last-child{border-left:1px solid #000;height:100%;display:flex;align-items:center;font-size:15pt}
+.xcs .x_seat td{height:5.6mm;font-size:10pt}.xcs .x_seat td:first-child{width:37mm}
+.xcs h4{margin:5mm 0 1mm;font-size:10.5pt;border-bottom:1px solid #000;padding-bottom:1mm}.xcs ol{margin:1mm 0;padding:0;list-style:none}.xcs li{padding-left:4mm;position:relative;font-size:9pt;line-height:1.35;margin:.8mm 0;text-align:justify}.xcs li:before{content:'➤';position:absolute;left:0;font-size:7pt;top:1px}
+.xcs .x_sg{margin-top:3mm;height:15mm;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end}.xcs .x_sg img{max-height:11mm;max-width:45mm}.xcs .x_sg b{border-top:1px solid #000;padding-top:.5mm;font-size:10pt}
+.xcs .x_nt{border-top:1px solid #000;margin-top:2mm;padding-top:1.5mm;font-size:9pt;text-align:justify;line-height:1.5}
+</style>
+<script>
+(function(){
+const $=s=>document.querySelector(s),sec=$('#i');if(!sec||$('#xc_wrap'))return;
+const BN=s=>String(s).replace(/[0-9]/g,d=>'০১২৩৪৫৬৭৮৯'[d]),EN=s=>String(s||'').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).trim(),E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const GR='ক খ গ ঘ ঙ চ ছ জ ঝ ঞ ট ঠ ড ঢ ণ ত থ দ ধ ন প ফ ব ভ ম'.split(' ');
+const DIST='ঢাকা,গাজীপুর,নারায়ণগঞ্জ,নরসিংদী,মানিকগঞ্জ,মুন্সিগঞ্জ,ফরিদপুর,গোপালগঞ্জ,মাদারীপুর,রাজবাড়ী,শরীয়তপুর,টাঙ্গাইল,কিশোরগঞ্জ,চট্টগ্রাম,কক্সবাজার,কুমিল্লা,ব্রাহ্মণবাড়িয়া,চাঁদপুর,নোয়াখালী,ফেনী,লক্ষ্মীপুর,রাঙ্গামাটি,খাগড়াছড়ি,বান্দরবান,রাজশাহী,নওগাঁ,নাটোর,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,বগুড়া,জয়পুরহাট,খুলনা,বাগেরহাট,সাতক্ষীরা,যশোর,ঝিনাইদহ,মাগুরা,নড়াইল,কুষ্টিয়া,চুয়াডাঙ্গা,মেহেরপুর,বরিশাল,ভোলা,পটুয়াখালী,পিরোজপুর,বরগুনা,ঝালকাঠি,সিলেট,মৌলভীবাজার,হবিগঞ্জ,সুনামগঞ্জ,রংপুর,দিনাজপুর,গাইবান্ধা,কুড়িগ্রাম,লালমনিরহাট,নীলফামারী,পঞ্চগড়,ঠাকুরগাঁও,ময়মনসিংহ,জামালপুর,শেরপুর,নেত্রকোণা'.split(',');
+const INFO=['পরীক্ষার্থীদের অবশ্যই পরীক্ষা শুরু হওয়ার ৩০ মিনিট পূর্বে নির্ধারিত আসন গ্রহণ করতে হবে।','মোবাইল ফোন ও স্মার্ট ওয়াচ নিয়ে পরীক্ষার হলে প্রবেশ করা যাবে না।','পরীক্ষায় জ্যামিতি বক্স, পেন্সিল বক্স, স্কেল, সেট স্কয়ার, কম্পাস, ও কোন প্রকার তথ্য সংরক্ষণ ও তথ্য আদান-প্রদান কাজে ব্যবহারযোগ্য ইলেকট্রনিক ডিভাইস ব্যবহার করা যাবেনা। "ভর্তি পরীক্ষার তথ্যাবলী" তে উল্লেখিত ক্যালকুলেটর ছাড়া অন্য কোন মডেলের ক্যালকুলেটর ব্যবহার করা যাবে না।','দরখাস্তের ক্রমিক নম্বর এবং রোল নম্বর লেখার নির্ধারিত স্থান ছাড়া উত্তরপত্র অথবা প্রশ্নপত্রের অন্য কোন স্থানে নাম, ক্রমিক নম্বর, রোল নম্বর অথবা অন্য কোন পরিচয় চিহ্ন কিংবা আপত্তিকর কোন কিছু লেখা থাকলে ভর্তি পরীক্ষা বাতিল বলে বিবেচিত হবে।','পরীক্ষায় কোন প্রকার অসদুপায় অবলম্বন করলে পরীক্ষার্থীকে কক্ষ থেকে বহিষ্কার করা হবে এবং তার ভর্তি পরীক্ষা বাতিল হয়ে যাবে।','তদারককারী বা অন্য কারো সাথে দুর্ব্যবহার করলে বা ভীতি প্রদর্শণ করলে পরীক্ষার্থীকে পরীক্ষার কক্ষ থেকে বহিষ্কার করা হবে এবং তার ভর্তি পরীক্ষা বাতিল হয়ে যাবে।','পরীক্ষার্থীদের প্রবেশপত্রে উল্লেখিত নির্ধারিত গেইট এর মাধ্যমে ক্যাম্পাসে প্রবেশ করতে হবে। এ সংক্রান্ত প্রয়োজনীয় দিকনির্দেশনা ও মানচিত্র সংশ্লিষ্ট ওয়েবপেইজে পাওয়া যাবে। নির্ধারিত সময়ের মধ্যে আসন গ্রহণ নিশ্চিত করার জন্য পরীক্ষার্থীদের পরীক্ষা আরম্ভ হওয়ার নূন্যতম এক ঘণ্টা পূর্বেই ক্যাম্পাসে উপস্থিত হওয়ার অনুরোধ জানানো হচ্ছে।','পরীক্ষার হলে খাবার পানি সরবরাহ করা হবে না। পরীক্ষার্থীরা নিজস্ব পানি (সর্বোচ্চ ৬০০ মিলি মাপের স্বচ্ছ প্লাস্টিক/ PET বোতলে) বহন করতে পারবেন।','পরীক্ষা সমাপ্তির পর কেবল প্রবেশপত্রে উল্লেখিত গেইটের মাধ্যমেই ক্যাম্পাস ত্যাগ করা যাবে।'];
+const NOTE='ভর্তি পরীক্ষা সংক্রান্ত যেকোন বিষয়ে এই প্রতিষ্ঠানের সংশ্লিষ্ট ভর্তি কমিটি চূড়ান্ত সিদ্ধান্ত নেয়ার ক্ষমতা রাখে। পরীক্ষা সংক্রান্ত সকল হালনাগাদ তথ্য প্রতিষ্ঠানের ওয়েবসাইটের সংশ্লিষ্ট ওয়েবপেইজে ({URL}) পাওয়া যাবে।';
+const opt=a=>a.map(x=>`<option>${E(x)}</option>`).join('');
+const lg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){alert('সংরক্ষণের জায়গা শেষ');return false}};
+const bar=document.createElement('div');bar.id='xc_bar';bar.className='no-print';bar.innerHTML='<button data-a="q" class="p">📝 খাতা / প্রশ্নপত্র</button><button data-a="a">🎫 অ্যাডমিট কার্ড</button>';
+const w=document.createElement('div');w.id='xc_wrap';w.hidden=true;
+w.innerHTML=`<fieldset><legend>অ্যাডমিট কার্ড (ভর্তি পরীক্ষা) — A4</legend><div class="g">
+<label>শিক্ষাবর্ষ<input id="xc_yr" list="xc_yrs" value="২০২৫-২০২৬"></label><datalist id="xc_yrs"><option value="২০২৪-২০২৫"><option value="২০২৫-২০২৬"><option value="২০২৬-২০২৭"><option value="২০২৭-২০২৮"></datalist>
+<label>প্রতিষ্ঠানের নাম<input id="xc_org" value="ইএমডি ফাউন্ডেশন স্কিল ডেভেলপমেন্ট স্কুল ও কলেজ, রাজশাহী"></label>
+<label>গ্রুপ<select id="xc_gr">${opt(GR)}</select></label>
+<label>পরীক্ষার তারিখ (ক্যালেন্ডার)<input id="xc_dt" type="date"></label>
+<label>পরীক্ষা নং (সংরক্ষণের জন্য)<input id="xc_no" placeholder="যেমন: ০৫"></label>
+<label>বিভাগ লেখা<input id="xc_dp" value="প্রকৌশল বিভাগসমূহ এবং নগর ও অঞ্চল পরিকল্পনা বিভাগ"></label>
+<label>মডিউল<select id="xc_md"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<label>রিপোর্টিং সময় (স্ক্রল করে বদলান)<input id="xc_t1" type="time" value="08:30"></label>
+<label>পরীক্ষা শুরুর সময়<input id="xc_t2" type="time" value="09:00"></label>
+<label>পরীক্ষার্থীর রোল (৭ ডিজিট)<input id="xc_roll" maxlength="7" inputmode="numeric" placeholder="ডাটাবেসে মিললে অটো-ফিল"></label>
+<label>অ্যাপ্লিকেশন সিরিয়াল (৬ ডিজিট)<span style="display:flex;gap:4px"><input id="xc_ser" maxlength="6" inputmode="numeric" style="flex:1;min-width:0"><button type="button" id="xc_gen">অটো</button></span></label>
+<label>নাম<input id="xc_nm"></label><label>পিতার নাম<input id="xc_fa"></label><label>মাতার নাম<input id="xc_mo"></label><label>জন্ম তারিখ<input id="xc_dob" placeholder="যেমন: 12 March 2008"></label>
+<label>ছবি (ঐচ্ছিক)<input id="xc_ph" type="file" accept="image/*"></label>
+<label>গেট নং<input id="xc_gt" list="xc_gts"></label><datalist id="xc_gts"><option value="Gate 1"><option value="Gate 2"><option value="Gate 3"><option value="Main Gate"></datalist>
+<label>ভেনু (জেলা)<select id="xc_vn">${opt(DIST)}</select></label>
+<label>বিল্ডিং নাম<input id="xc_bl" list="xc_bls"></label><datalist id="xc_bls"><option value="Academic Building 1"><option value="Academic Building 2"><option value="Science Building"><option value="Main Building"><option value="Admin Building"><option value="Arts Building"></datalist>
+<label>ফ্লোর নং<input id="xc_fl" list="xc_fls"></label><datalist id="xc_fls"><option value="Ground Floor"><option value="1st Floor"><option value="2nd Floor"><option value="3rd Floor"><option value="4th Floor"></datalist>
+<label>রুম নং<input id="xc_rm" list="xc_rms"></label><datalist id="xc_rms"><option value="101"><option value="102"><option value="201"><option value="202"><option value="301"><option value="302"></datalist>
+<label>QR-এর ড্রাইভ লিংক (স্ক্যানে কার্ড খুলবে)<input id="xc_qr" placeholder="https://drive.google.com/…"></label>
+<label>ওয়েবসাইট URL (বিঃদ্রঃ-তে)<input id="xc_url" placeholder="https://…"></label>
+<label>ডিরেক্টরের স্বাক্ষর (ছবি; খালি = নিজে সই)<input id="xc_sg" type="file" accept="image/*"></label>
+</div>
+<details><summary>জরুরি তথ্যাবলী ও বিঃদ্রঃ (সম্পাদনযোগ্য; প্রতি লাইনে একটি)</summary><textarea id="xc_inf" style="width:100%;min-height:200px"></textarea><textarea id="xc_nt" style="width:100%;min-height:70px"></textarea></details>
+<div class="bar" style="margin-top:8px"><button type="button" id="xc_pv" class="p">কার্ড দেখুন</button><button type="button" id="xc_sv">💾 সংরক্ষণ (তারিখ ও পরীক্ষা নং সহ)</button><button type="button" id="xc_pr">🖨️ A4 প্রিন্ট / PDF</button><button type="button" id="xc_all">🖨️ এই পরীক্ষার সব সংরক্ষিত কার্ড</button></div>
+<p class="note">সিরিয়াল ফাঁকা থাকলে সংরক্ষণের সময় স্বয়ংক্রিয় ইউনিক ৬ ডিজিট বসবে। প্রশ্নপত্র তৈরিতে “অ্যাপ্লিকেশন সিরিয়াল” থেকে “অ্যাডমিট কার্ডের সিরিয়াল” বেছে এই সিরিয়ালই ব্যবহার করুন।</p>
+<div id="xc_list"></div></fieldset>`;
+sec.prepend(w);sec.prepend(bar);
+document.getElementById('xc_inf').value=INFO.join('\n');document.getElementById('xc_nt').value=NOTE;
+const g=id=>document.getElementById(id);let PH='',SG='';
+const rd=f=>new Promise(r=>{if(!f)return r('');const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+g('xc_ph').onchange=async e=>PH=await rd(e.target.files[0]);g('xc_sg').onchange=async e=>SG=await rd(e.target.files[0]);
+['xc_yr','xc_org','xc_dp','xc_url','xc_qr','xc_gr','xc_md','xc_t1','xc_t2','xc_vn'].forEach(id=>{try{const v=localStorage.getItem('xc_p_'+id);if(v!=null)g(id).value=v}catch(_){}g(id).addEventListener('change',()=>{try{localStorage.setItem('xc_p_'+id,g(id).value)}catch(_){}})});
+const REG=()=>lg('xc_reg',{}),dayEn=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'long'}):'',dEn=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const a=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+a};
+const usedSer=()=>{const s=new Set(),R=REG();Object.values(R).forEach(x=>x.items.forEach(i=>s.add(i.serial)));try{Object.keys(lg('en_reg',{})).forEach(k=>s.add(k))}catch(_){}return s};
+function newSer(){const u=usedSer();let v;do{v=String(100000+Math.floor(Math.random()*900000))}while(u.has(v));return v}
+g('xc_gen').onclick=()=>g('xc_ser').value=newSer();
+function lookup(r){r=EN(r);let ST=lg('sr_st',{}),f=null;for(const k in ST){const s=ST[k];if(k==r||EN(s.roll)==r||EN(s.appId)==r){f=s;break}}
+if(!f){const R=REG();for(const k in R)for(const i of R[k].items)if(i.roll==r){f=i;break}}return f}
+g('xc_roll').addEventListener('input',()=>{const r=EN(g('xc_roll').value);if(r.length!=7)return;const s=lookup(r);if(!s)return;g('xc_nm').value=s.nameEn||s.name||s.nameBn||'';g('xc_fa').value=s.fName||s.father||'';g('xc_mo').value=s.mName||s.mother||'';g('xc_dob').value=s.dob||'';if(s.photo)PH=s.photo});
+const cur=()=>({date:g('xc_dt').value,no:g('xc_no').value,serial:EN(g('xc_ser').value),roll:EN(g('xc_roll').value),name:g('xc_nm').value,father:g('xc_fa').value,mother:g('xc_mo').value,dob:g('xc_dob').value,group:g('xc_gr').value,module:g('xc_md').value,t1:g('xc_t1').value,t2:g('xc_t2').value,gate:g('xc_gt').value,venue:g('xc_vn').value,building:g('xc_bl').value,floor:g('xc_fl').value,room:g('xc_rm').value});
+function card(c,ph){const lgo=(typeof L!=='undefined'&&L[0])||(document.querySelector('img[data-L="0"]')||{}).src||'',url=g('xc_url').value.trim()||'—',inf=g('xc_inf').value.split('\n').filter(x=>x.trim()),nt=g('xc_nt').value.replace('{URL}',E(url));
+const qt=g('xc_qr').value.trim()||('EFSDSC|'+c.serial+'|'+c.roll);
+return`<div class="sheet xcs"><div class="x_hdr"><img src="${lgo}"><div class="x_hr"><div class="x_t">ADMIT CARD</div><div class="x_s">ভর্তি পরীক্ষা ${E(g('xc_yr').value)} শিক্ষাবর্ষ</div><div class="x_o">${E(g('xc_org').value)}</div></div></div>
+<div class="x_r1"><div class="x_bx"><div class="x_gp"><div class="x_v">গ্রুপ</div><div class="x_l">${E(c.group)}</div></div><div class="x_dt">Date: ${E(dEn(c.date))}<br>${E(dayEn(c.date))}</div></div>
+<div><div class="x_dp">${E(g('xc_dp').value)}</div><table class="x_sch"><tr><td>Schedule</td><td style="width:38mm;text-align:center">Module ${E(c.module)}</td></tr><tr><td>Time to report to examination hall</td><td style="text-align:center">${t12(c.t1)}</td></tr><tr><td>Examination Commencement</td><td style="text-align:center">${t12(c.t2)}</td></tr></table></div></div>
+<div class="x_r2"><div class="x_bx x_ph">${ph?`<img src="${ph}">`:''}</div><div><table class="x_nm"><tr><td>Name</td><td>${E(c.name)}</td></tr><tr><td>Father's Name</td><td>${E(c.father)}</td></tr><tr><td>Mother's Name</td><td>${E(c.mother)}</td></tr><tr><td>Date of Birth</td><td>${E(c.dob)}</td></tr></table><table class="x_sn"><tr><td>Application Serial No.</td><td>Admission Test Roll No.</td></tr><tr><td class="x_big">${E(c.serial)}</td><td class="x_big">${E(c.roll)}</td></tr></table></div></div>
+<div class="x_r2"><div class="x_bx x_qr" data-q="${E(qt)}"></div><div><div class="x_gate"><div>Gate No.</div><div>${E(c.gate)}</div></div><table class="x_seat" style="margin-top:0"><tr><td colspan="2">Seat Location</td></tr><tr><td>Venue</td><td>${E(c.venue)}</td></tr><tr><td>Building Name</td><td>${E(c.building)}</td></tr><tr><td>Floor No.</td><td>${E(c.floor)}</td></tr><tr><td>Room No.</td><td>${E(c.room)}</td></tr></table></div></div>
+<h4>জরুরি তথ্যাবলীঃ</h4><ol>${inf.map(x=>`<li>${E(x)}</li>`).join('')}</ol>
+<div class="x_sg">${SG?`<img src="${SG}">`:''}<b>ডিরেক্টরের স্বাক্ষর</b></div>
+<div class="x_nt"><b>বিঃদ্রঃ</b> ${nt}</div></div>`}
+async function show(list){const m=document.getElementById('mout');document.body.dataset.mode='m';m.innerHTML=list.map(([c,p])=>card(c,p)).join('');
+const r=document.documentElement.style;r.setProperty('--w','210mm');r.setProperty('--h','296.4mm');const pg=document.getElementById('pg');if(pg)pg.textContent='@page{size:A4 portrait;margin:0}';
+m.querySelectorAll('[data-q]').forEach(d=>{try{new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
+try{await document.fonts.ready}catch(_){}m.scrollIntoView({behavior:'smooth'})}
+function validate(c){if(c.roll&&!/^\d{7}$/.test(c.roll)){alert('রোল ৭ ডিজিটের হতে হবে');return false}if(c.serial&&!/^\d{6}$/.test(c.serial)){alert('সিরিয়াল ৬ ডিজিটের হতে হবে');return false}return true}
+g('xc_pv').onclick=()=>{const c=cur();if(validate(c))show([[c,PH]])};
+g('xc_pr').onclick=async()=>{const c=cur();if(!validate(c))return;await show([[c,PH]]);setTimeout(()=>window.print(),400)};
+function save(){const c=cur();if(!validate(c))return;if(!c.date){alert('আগে পরীক্ষার তারিখ দিন');return}if(!c.serial){c.serial=newSer();g('xc_ser').value=c.serial}
+const R=REG(),k=c.date+'|'+(c.no||'-');R[k]=R[k]||{date:c.date,no:c.no,items:[]};const A=R[k].items,i=A.findIndex(x=>x.serial==c.serial);
+if(i<0&&usedSer().has(c.serial)&&!A.some(x=>x.serial==c.serial)){alert('এই সিরিয়াল অন্য জায়গায় ব্যবহৃত');return}
+const rec={...c};i<0?A.push(rec):A[i]=rec;if(ls('xc_reg',R)){draw();return true}}
+g('xc_sv').onclick=()=>{if(save())alert('সংরক্ষিত: সিরিয়াল '+g('xc_ser').value)};
+g('xc_all').onclick=async()=>{const k=g('xc_dt').value+'|'+(g('xc_no').value||'-'),x=REG()[k];if(!x||!x.items.length)return alert('এই তারিখ/পরীক্ষা নং-এ সংরক্ষিত কার্ড নেই');
+await show(x.items.map(c=>{const s=lookup(c.roll);return[c,(s&&s.photo)||'']}));setTimeout(()=>window.print(),500)};
+function draw(){const R=REG(),ks=Object.keys(R).sort().reverse();g('xc_list').innerHTML=ks.length?'<h4>সংরক্ষিত পরীক্ষা</h4>'+ks.map(k=>`<details><summary>${E(R[k].date)} · পরীক্ষা নং ${E(R[k].no||'-')} · ${R[k].items.length}টি</summary><table style="border-collapse:collapse"><tr><th>সিরিয়াল</th><th>রোল</th><th>নাম</th><th>গ্রুপ</th><th></th></tr>${R[k].items.map(i=>`<tr><td>${i.serial}</td><td>${E(i.roll)}</td><td>${E(i.name)}</td><td>${E(i.group)}</td><td><button type="button" data-ld="${k}|${i.serial}">খুলুন</button> <button type="button" data-dl="${k}|${i.serial}">মুছুন</button></td></tr>`).join('')}</table></details>`).join(''):''}
+g('xc_list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[k,s]=(b.dataset.ld||b.dataset.dl).split(/\|(?=\d{6}$)/),R=REG();if(b.dataset.ld){const i=R[k].items.find(x=>x.serial==s);g('xc_dt').value=i.date;g('xc_no').value=i.no||'';g('xc_ser').value=i.serial;g('xc_roll').value=i.roll;g('xc_nm').value=i.name;g('xc_fa').value=i.father;g('xc_mo').value=i.mother;g('xc_dob').value=i.dob;['gr:group','md:module','t1:t1','t2:t2','gt:gate','vn:venue','bl:building','fl:floor','rm:room'].forEach(p=>{const[a,b]=p.split(':');g('xc_'+a).value=i[b]||''});const x=lookup(i.roll);PH=(x&&x.photo)||''}
+else if(confirm('মুছবেন?')){R[k].items=R[k].items.filter(x=>x.serial!=s);if(!R[k].items.length)delete R[k];ls('xc_reg',R);draw()}};
+draw();
+const tabs=a=>{const on=a=='a';sec.classList.toggle('xc-on',on);w.hidden=!on;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('p',b.dataset.a==a));if(!on){const z=document.getElementById('sz');if(z){z.value='Legal';z.dispatchEvent(new Event('change'))}}};
+bar.onclick=e=>{const b=e.target.closest('button');if(b)tabs(b.dataset.a)};
+/* প্রশ্নপত্রে অ্যাডমিট কার্ডের সিরিয়াল ব্যবহার */
+const sm=g('en_sm');if(sm){sm.insertAdjacentHTML('beforeend','<option value="adm">অ্যাডমিট কার্ডের সিরিয়াল (সংরক্ষিত পরীক্ষা)</option>');const l=document.createElement('label');l.innerHTML='অ্যাডমিট কার্ড পরীক্ষা (সিরিয়ালের উৎস)<select id="en_ax"></select>';sm.parentNode.after(l);
+const fill=()=>{const R=REG();g('en_ax').innerHTML=Object.keys(R).sort().reverse().map(k=>`<option value="${E(k)}">${E(R[k].date)} · নং ${E(R[k].no||'-')} (${R[k].items.length})</option>`).join('')};fill();sm.addEventListener('focus',fill);
+window.__acSer=n=>{const x=REG()[g('en_ax').value];if(!x||x.items.length<n){alert('অ্যাডমিট কার্ডের সংরক্ষিত সিরিয়াল যথেষ্ট নেই (দরকার '+n+'টি)');return null}return x.items.map(i=>i.serial).sort().slice(0,n)}}
 })();
 </script>
