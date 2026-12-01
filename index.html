@@ -6528,6 +6528,34 @@ html body .bar input{width:auto}
  html body section.no-print fieldset{padding:20px 14px 14px;border-radius:18px}
  html body .bar input{min-width:0;width:100%}
 }
+
+/* ===== অ্যানিমেশন: পেজ/সাব-ট্যাব খোলার সময় নরম ফেড-আপ + ধাপে ধাপে ভেসে ওঠা ===== */
+@keyframes v3Up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes v3Dot{from{transform:scale(0)}60%{transform:scale(1.35)}to{transform:scale(1)}}
+@keyframes v3Ring{from{opacity:0;transform:scale(.6)}to{opacity:.7;transform:none}}
+@keyframes v3Line{from{width:0}to{width:34px}}
+@keyframes v3Fade{from{opacity:0}to{opacity:1}}
+html body section.no-print:not(#hm)>*{animation:v3Up .5s cubic-bezier(.2,.7,.2,1) both}
+html body section.no-print:not(#hm)>*:nth-child(2){animation-delay:.06s}
+html body section.no-print:not(#hm)>*:nth-child(3){animation-delay:.12s}
+html body section.no-print:not(#hm)>*:nth-child(4){animation-delay:.18s}
+html body section.no-print:not(#hm)>*:nth-child(n+5){animation-delay:.24s}
+html body section.no-print:not(#hm) fieldset>.g,html body section.no-print:not(#hm) fieldset>.bar,html body section.no-print:not(#hm) fieldset>.g3{animation:v3Up .5s .14s cubic-bezier(.2,.7,.2,1) both}
+html body section.no-print:not(#hm) fieldset:after{animation:v3Ring .8s .2s cubic-bezier(.2,.7,.2,1) both}
+html body section.no-print legend:before{animation:v3Dot .5s .25s cubic-bezier(.3,1.5,.5,1) both}
+html body header h1 #ttl:after{animation:v3Line .5s .1s cubic-bezier(.2,.7,.2,1) both}
+html body #adbar,html body .otabs,html body .utabs,html body #qsub,html body #xc_bar{animation:v3Fade .4s both}
+html body #rsx .rs-b{animation:v3Up .55s cubic-bezier(.2,.7,.2,1) both!important}
+html body #rsx .rs-b2{animation-delay:.08s!important}html body #rsx .rs-b3{animation-delay:.16s!important}
+html body section.no-print table{animation:v3Fade .5s .15s both}
+html body #wl{animation:v3Fade .5s both}
+html body #wl .wlbg{animation:v3Fade 1.2s .1s both}
+html body #wl .lg,html body #wl .wl-hi,html body #wl h2,html body #wl .r,html body #wl .t,html body #wl .s{animation:v3Up .7s cubic-bezier(.2,.7,.2,1) both}
+html body #wl .wl-hi{animation-delay:.15s}html body #wl h2{animation-delay:.25s}html body #wl .r{animation-delay:.38s}html body #wl .r+.r{animation-delay:.46s}html body #wl .t{animation-delay:.58s}html body #wl .s{animation-delay:.66s}
+html body #wl .pp{animation:v3Up .9s .1s cubic-bezier(.2,.7,.2,1) both!important}
+html body #hm .hv>*,html body #hm .hm-q2>*,html body #hm .prep-c{animation:v3Up .55s cubic-bezier(.2,.7,.2,1) both}
+html body #hm .hv>*:nth-child(2),html body #hm .hm-q2>*:nth-child(2),html body #hm .prep-c:nth-child(2){animation-delay:.08s}
+html body #hm .hm-q2>*:nth-child(3),html body #hm .prep-c:nth-child(3){animation-delay:.16s}
 @media(prefers-reduced-motion:reduce){html body *{transition:none!important;animation:none!important}}
 }
 </style>
