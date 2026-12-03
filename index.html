@@ -679,6 +679,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&iv)
 .ust{border:1.5px solid #000;padding:1px 16px;font-weight:700;display:block;width:max-content;margin:2px auto 8px}
 .usn{text-align:center;font-weight:700;font-size:1.1em;margin:4px 0 5px}
 .upg mjx-container,#ua_pv mjx-container{margin:0!important;color:#000}.upg mjx-container[display="true"],#ua_pv mjx-container[display="true"]{display:block;margin:.25em 0!important;text-align:center}.upg mjx-container svg,#ua_pv mjx-container svg{display:inline-block;vertical-align:middle;max-width:100%}.uq .op{display:flex;flex-wrap:wrap;margin-left:1.3em}.uq .op span{padding-right:10px}.uq .op.c4 span{flex:0 0 25%;box-sizing:border-box;padding-right:4px}.uq .op.c2 span{flex:0 0 50%;box-sizing:border-box}.uq .op.c1 span{flex:0 0 100%}.uq .op.ci span{flex:0 0 auto;padding-right:14px}
+.uq .op>span{min-width:0}.uq .op.nw>span{white-space:nowrap}.uq .op .katex-display,.uq .op mjx-container[display]{display:inline!important;margin:0!important}.uc .uw .t{min-width:0;overflow-wrap:break-word}
 .uw{display:flex;gap:10px;align-items:flex-start}.uw .t{flex:1;white-space:pre-wrap}.uw .m{min-width:2.2em;text-align:right;font-weight:700}
 </style>
 <div class="utabs"><button type="button" class="on" data-ot="1">১. প্রশ্নপত্র তৈরি</button><button type="button" data-ot="2">২. OMR স্ক্যানার</button></div>
@@ -700,7 +701,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&iv)
 <div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ua_cv" checked>পেস্টে স্বয়ংক্রিয় রূপান্তর (ChatGPT/Word কপি, Unicode x² √ ∫, x^2, sqrt(x), a/b → সমীকরণ)</label><button type="button" id="ua_conv">সব ঘরের লেখা রূপান্তর করো</button></div>
 <div id="ua_eqbar" class="bar"></div><div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ua_atx" checked>ডেলিমিটার ছাড়া শুদ্ধ LaTeX হলে নিজে $…$ দাও</label><button type="button" id="ua_pvb">সমীকরণ প্রিভিউ (শেষ ক্লিক করা ঘর)</button></div><div id="ua_pv" style="border:1px solid var(--bd);padding:8px;min-height:30px;background:#fff;color:#000"></div></fieldset>
 <fieldset><legend>ফরম্যাট ও প্রিন্ট সেটিংস (মেডিকেল/ইঞ্জিনিয়ারিং ট্যাবের মতো)</legend><div class="g">
-<label>প্রতি পৃষ্ঠায় প্রশ্ন সংখ্যা (ফাঁকা = স্বয়ংক্রিয়; মোট পৃষ্ঠার সাথে একসাথে নয়)<input id="ua_qpp" type="number" min="0" step="1"></label><label>মোট প্রশ্ন-পৃষ্ঠা সংখ্যা (ফাঁকা = স্বয়ংক্রিয়; ফন্ট নিজে ঠিক হয়ে পুরো পৃষ্ঠা ভরবে)<input id="ua_np" type="number" min="0" step="1"></label><label>প্রশ্নের কলাম (২–৪)<select id="ua_col"><option>2</option><option>3</option><option>4</option></select></label>
+<label>প্রতি পৃষ্ঠায় প্রশ্ন সংখ্যা (ফাঁকা = স্বয়ংক্রিয়; মোট পৃষ্ঠার সাথে একসাথে নয়)<input id="ua_qpp" type="number" min="0" step="1"></label><label>মোট প্রশ্ন-পৃষ্ঠা সংখ্যা (ফাঁকা = স্বয়ংক্রিয়; ফন্ট নিজে ঠিক হয়ে পুরো পৃষ্ঠা ভরবে)<input id="ua_np" type="number" min="0" step="1"></label><label>MCQ প্রশ্নের কলাম (১–৪)<select id="ua_col"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label><label>লিখিত প্রশ্নের কলাম (১–৪)<select id="ua_wcol"><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
 <label>কলামের মাঝের ফাঁক (মিমি)<input id="ua_cg" type="number" step="0.5" min="0" max="15" value="9"></label>
 <label>অপশন বিন্যাস<select id="ua_ol"><option value="auto" selected>স্বয়ংক্রিয় (অপশনের সাইজ অনুযায়ী ১/২/৪ কলাম)</option><option value="i">এক সারিতে (প্রবাহ)</option><option value="1">১ কলাম (নিচে নিচে)</option><option value="2">২ কলাম</option><option value="4">৪ কলাম (এক সারি)</option></select></label>
 <label>অপশন লেবেল<select id="ua_lb"><option value="en" selected>A. B. C. D.</option><option value="bn">ক. খ. গ. ঘ.</option><option value="bp">(ক) (খ) (গ) (ঘ)</option><option value="pa">(a) (b) (c) (d)</option></select></label>
@@ -1983,6 +1984,10 @@ else c.stem+=(c.stem?' ':'')+l;
 blank=false}
 return Q.filter(q=>q.stem||q.ops.length)}
 function bnLab(i){return 'ABCD'[i]}
+/* অপশন: আসল প্রস্থ মেপে ৪ → ২ → ১ কলাম; তবু বড় সমীকরণ হলে ছোট করে ঘরে বসানো */
+function uaFitOpt(d){d.querySelectorAll('.uq .op').forEach(o=>{if(o.classList.contains('ci'))return;const sp=[...o.children];
+if((gv('ua_ol')||'auto')=='auto'){const ok=n=>{o.className='op c'+n+' nw';return sp.every(x=>x.scrollWidth<=x.clientWidth+1)};if(!ok(4)&&!ok(2))o.className='op c1'}});
+d.querySelectorAll('.katex,mjx-container').forEach(m=>{m.style.fontSize='';const box=m.closest('.op>span,.uw .t,.uq>div');if(!box)return;const w=m.getBoundingClientRect().width,W=box.getBoundingClientRect().width;if(w>W&&W>0){const f=parseFloat(getComputedStyle(m).fontSize);m.style.fontSize=(f*Math.max(.6,W/w*.97)).toFixed(2)+'px'}})}
 function mcqHtml(q,no){const mx=Math.max(0,...q.ops.map(o=>visLen(o))),nc=+gv('ua_col')||2,k=2/nc,ol=gv('ua_ol')||'auto',c=ol=='i'?'ci':ol=='1'?'c1':ol=='2'?'c2':ol=='4'?'c4':(mx<=11*k?'c4':mx<=30*k?'c2':'c1');
 return `<div class="uq"><div>${numFmt(no)} ${mh(q.stem)}</div><div class="op ${c}">${q.ops.map((o,i)=>`<span>${optLab(i)} ${mh(o)}</span>`).join('')}</div></div>`}
 function wBlocks(t){const L=String(t).replace(/\r/g,'').split('\n').map(x=>x.replace(/[\u00a0\u200b\u2060\ufeff]/g,' ').replace(/[ \t]+/g,' ').replace(/\s+$/,'')),NU=/^\s*[\d০-৯]+\s*[.)।]\s*\S/;
@@ -2093,7 +2098,7 @@ if(wr.length)wr.forEach(([s,bs],si)=>bs.forEach((b,k)=>{units.push({h:(si==0&&k=
 let FSO=0,LNO=0;const pgs=[];
 const paginate=()=>{pgs.forEach(p=>p.remove());pgs.length=0;let pn=0,page=null,body=null,first=true;
 const mk=(isFirst,col)=>{page=document.createElement('div');page.className='upg';page.innerHTML=(isFirst?header(set):'')+'<div class="ub'+(col==1?' one':'')+'"></div><div class="upn">'+bn(++pn)+'</div>';wrap.appendChild(page);pgs.push(page);body=page.querySelector('.ub');body.col=col;page.style.fontSize=(FSO||+gv('ua_fs')||13.5)+'px';page.style.lineHeight=(LNO||+gv('ua_ln')||1.35);if(FFM[gv('ua_ff')])page.style.fontFamily=FFM[gv('ua_ff')];
-const nc=col==1?1:(+gv('ua_col')||2),gap=(gv('ua_cg')===''?9:+gv('ua_cg'));body.style.columns='auto';body.style.display='flex';body.style.gap=gap+'mm';body.style.overflow='hidden';body.innerHTML='';body.cols=[];body.ci=0;
+const nc=col==1?(+gv('ua_wcol')||1):(+gv('ua_col')||2),gap=(gv('ua_cg')===''?9:+gv('ua_cg'));body.style.columns='auto';body.style.display='flex';body.style.gap=gap+'mm';body.style.overflow='hidden';body.innerHTML='';body.cols=[];body.ci=0;
 for(let i=0;i<nc;i++){const c=document.createElement('div');c.className='uc';c.style.cssText='flex:1 1 0;min-width:0;height:100%;overflow:hidden';body.appendChild(c);body.cols.push(c)}
 const used=page.querySelector('.uh')?page.querySelector('.uh').offsetHeight:0;
 const cs=getComputedStyle(page),inner=page.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);body.style.height=Math.max(100,inner-used-(isFirst?14:0)-28)+'px'};
@@ -2101,7 +2106,7 @@ const cs=getComputedStyle(page),inner=page.clientHeight-parseFloat(cs.paddingTop
 const fits=(c,d)=>{const cr=c.getBoundingClientRect(),dr=d.getBoundingClientRect();return dr.bottom<=cr.bottom+.75};
 units.forEach(u=>{if(!page||(u.newPage)||body.col!=u.col){mk(first,u.col);first=false}
 const d=document.createElement('div');d.className='u';d.innerHTML=u.h;
-for(let guard=0;guard<500;guard++){const c=body.cols[body.ci];c.appendChild(d);if(fits(c,d)||c.children.length==1)break;c.removeChild(d);if(body.ci+1<body.cols.length)body.ci++;else{mk(false,u.col)}}});
+for(let guard=0;guard<500;guard++){const c=body.cols[body.ci];c.appendChild(d);uaFitOpt(d);if(fits(c,d)||c.children.length==1)break;c.removeChild(d);if(body.ci+1<body.cols.length)body.ci++;else{mk(false,u.col)}}});
 if(!page){mk(true,2);body.innerHTML='<p>কোনো প্রশ্ন দেওয়া হয়নি।</p>'}};
 const QPP=+gv('ua_qpp')||0,NP=QPP?0:(+gv('ua_np')||0);
 if(QPP){let k=0;units.forEach(u=>{if(u.col!=2)return;if(k>0&&k%QPP==0)u.newPage=true;k++})}
