@@ -34,7 +34,7 @@ table.srt{border-collapse:collapse;width:100%;font-size:13px}table.srt th,table.
 .srr .im{width:25mm;border:1px solid #000;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:.75em;color:#555;text-align:center}
 .srr .im img{width:100%;height:100%;object-fit:cover}
 .srr .cap{font-size:.75em;text-align:center;margin-top:-1mm}
-.srs{margin-bottom:1mm}.srt{background:#000;color:#fff;font-weight:700;padding:0 1.5mm;font-size:.9em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.srs{margin-bottom:1mm}div.srt{background:#000;color:#fff;font-weight:700;padding:0 1.5mm;font-size:.9em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .srg{display:grid;grid-template-columns:repeat(3,1fr);gap:0 2.5mm}
 .srg .c{border-bottom:.4px dotted #666;padding:.15mm 0;min-width:0;overflow-wrap:anywhere}.srg .c.s3{grid-column:1/-1}.srg .c.s2{grid-column:span 2}
 .srg .c span{color:#444;font-size:.82em;display:block;line-height:1.05}.srg .c b{font-weight:700;display:block;min-height:1.1em}
@@ -533,7 +533,7 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&iv)
 <div class="bar"><button type="button" id="mk_sa">সব বাছাই</button><button type="button" id="mk_sn">কিছু না</button><span id="mk_cnt"></span></div>
 <div style="overflow-x:auto"><table class="srt" id="mk_tb"></table></div></fieldset>
 <fieldset><legend>৩. অন্য / হাতে নম্বর যোগ (লিখিত, CQ, ইঞ্জিনিয়ারিং ও অন্য স্ক্যানারের পরীক্ষা ইত্যাদি)</legend>
-<div class="g3"><label>পরীক্ষার নাম<input id="me_n"></label><label>তারিখ<input id="me_d" type="date"></label><label>বিষয় (ঐচ্ছিক)<input id="me_s"></label><label>পূর্ণমান<input id="me_f" type="number" step="any"></label><label>প্রাপ্ত নম্বর<input id="me_g" type="number" step="any"></label><label>সঠিক (ঐচ্ছিক)<input id="me_c" type="number"></label><label>ভুল (ঐচ্ছিক)<input id="me_w" type="number"></label><label>ফাঁকা (ঐচ্ছিক)<input id="me_b" type="number"></label></div>
+<div class="g3"><label>পরীক্ষার নাম<input id="me_n"></label><label>তারিখ<input id="me_d" type="date"></label><label>বিষয়<select id="me_s"></select></label><label>পত্র<select id="me_pt"></select></label><label>পূর্ণমান<input id="me_f" type="number" step="any"></label><label>প্রাপ্ত নম্বর<input id="me_g" type="number" step="any"></label><label>সঠিক (ঐচ্ছিক)<input id="me_c" type="number"></label><label>ভুল (ঐচ্ছিক)<input id="me_w" type="number"></label><label>ফাঁকা (ঐচ্ছিক)<input id="me_b" type="number"></label></div>
 <div class="bar"><button type="button" id="me_add">+ এই রোলে যোগ করো</button></div></fieldset>
 <fieldset><legend>৪. মার্কশিট বিকল্প</legend>
 <div class="g3"><label>শিরোনাম<input id="mk_title" value="একত্রিত মার্কশিট ও পারফরম্যান্স বিশ্লেষণ"></label><label>পাস নম্বর (%)<input id="mk_pass" type="number" value="40"></label></div>
@@ -3208,11 +3208,11 @@ const SG=[[874,86,996,174],[859,849,1010,911],[869,1179,1022,1243]];names.si=cro
 return{ser,roll,subs,names}}
 function cqScan(src,o){o=o||{};const G=toGray(src,o.maxDim||2000),bin=binarize(G),C=comps(bin,G.w,G.h),quad=findQuad(C,G.w,G.h);if(!quad)return{ok:false,err:'চারটি কোণার কালো বর্গ পাওয়া যায়নি — পুরো OMR পৃষ্ঠা, সমান আলোয়, ছবিতে আনুন'};
 const d=cqDecode(G,quad);if(!d)return{ok:false,err:'শিটের অবস্থান শনাক্ত হয়নি'};return Object.assign({ok:true},d)}
-function cqTot(r){let w=0,m=0,bad=0;r.subs.forEach(x=>{['w','m'].forEach(k=>{const v=x[k];if(v==='?')bad++;else if(v!=='')(k=='w'?(w+=+v):(m+=+v))})});return{w,m,t:w+m,bad}}
+function cqTot(r){let w=0,m=0,bad=0;r.subs.forEach(x=>{['w','m'].forEach(k=>{const v=x[k];if(v==='?')bad++;else if(v!=='')(k=='w'?(w+=+v):(m+=+v))})});const z=v=>Math.round(v*100)/100;return{w:z(w),m:z(m),t:z(w+m),bad}}
 function cqAdd(d,name){const dup=CQR.findIndex(x=>x.ser==d.ser&&d.ser.indexOf('?')<0&&x.roll==d.roll);const r={id:'Q'+Date.now().toString(36)+Math.random().toString(36).slice(2,4),t:Date.now(),ser:d.ser,roll:d.roll,subs:d.subs,names:d.names,file:name||''};if(dup>=0)CQR[dup]=r;else CQR.push(r);cqSave();cqRender();return dup>=0}
 function cqRender(){const o=$('#cq_res');if(!o)return;if(!CQR.length){o.innerHTML='<p class="note">এখনো কোনো শিট স্ক্যান হয়নি।</p>';return}
 o.innerHTML=`<div style="overflow-x:auto"><table class="v" style="font-size:12px"><tr><th>#</th><th>সিরিয়াল</th><th>রোল</th><th>Candidate / Father / Mother</th>${CQ_SUBS.map(s=>`<th>${esc(s)}<br><small>W | M</small></th>`).join('')}<th>Written</th><th>MCQ</th><th>মোট</th><th></th></tr>${CQR.map((r,i)=>{const t=cqTot(r);return`<tr><td>${bn(i+1)}</td><td><input data-cq="ser:${r.id}" value="${esc(r.ser)}" style="width:68px"></td><td><input data-cq="roll:${r.id}" value="${esc(r.roll)}" style="width:70px"></td><td style="min-width:190px"><img src="${r.names.c}" style="width:190px;display:block;border:1px solid #ccc"><img src="${r.names.f}" style="width:190px;display:block;border:1px solid #ccc;margin-top:2px"><img src="${r.names.m}" style="width:190px;display:block;border:1px solid #ccc;margin-top:2px"></td>${r.subs.map((x,k)=>`<td style="white-space:nowrap"><input data-cq="w${k}:${r.id}" value="${esc(x.w)}" style="width:34px${x.w=='?'?';background:#fdd':''}"> <input data-cq="m${k}:${r.id}" value="${esc(x.m)}" style="width:34px${x.m=='?'?';background:#fdd':''}"></td>`).join('')}<td><b>${bn(t.w)}</b></td><td><b>${bn(t.m)}</b></td><td><b>${bn(t.t)}</b>${t.bad?'<br><span style="color:#b00">'+bn(t.bad)+' ঘর যাচাই করুন</span>':''}</td><td><button type="button" data-cqd="${r.id}">✕</button></td></tr>`}).join('')}</table></div>`;
-o.querySelectorAll('[data-cq]').forEach(i=>i.onchange=()=>{const[k,id]=i.dataset.cq.split(':'),r=CQR.find(x=>x.id==id);if(!r)return;const v=en(i.value.trim());if(k=='ser')r.ser=v;else if(k=='roll')r.roll=v;else{const n=+k.slice(1);r.subs[n][k[0]]=/^\d{0,3}$/.test(v)?v:'?'}cqSave();cqRender()});
+o.querySelectorAll('[data-cq]').forEach(i=>i.onchange=()=>{const[k,id]=i.dataset.cq.split(':'),r=CQR.find(x=>x.id==id);if(!r)return;const v=en(i.value.trim());if(k=='ser')r.ser=v;else if(k=='roll')r.roll=v;else{const n=+k.slice(1);r.subs[n][k[0]]=/^(-?\d{1,3}(\.\d{1,2})?)?$/.test(v)?v:'?'}cqSave();cqRender()});
 o.querySelectorAll('[data-cqd]').forEach(b=>b.onclick=()=>{CQR=CQR.filter(x=>x.id!=b.dataset.cqd);cqSave();cqRender()})}
 function cqCsv(){const rows=[['#','সিরিয়াল','রোল',...CQ_SUBS.flatMap(s=>[s+' (Written)',s+' (MCQ)']),'মোট Written','মোট MCQ','সর্বমোট']];CQR.forEach((r,i)=>{const t=cqTot(r);rows.push([i+1,r.ser,r.roll,...r.subs.flatMap(x=>[x.w,x.m]),t.w,t.m,t.t])});const csv='﻿'+rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='cq-result.csv';a.click()}
 (function(){const sec=document.getElementById('m');if(!sec)return;
@@ -3538,7 +3538,8 @@ document.head.insertAdjacentHTML('beforeend',`<style id="rs_css">
 </style>`);
 const CQN=['পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','বাংলা','ইংরেজি'];
 const cqIdx=(nm,b)=>{const n=String(nm||'').toLowerCase();return /phys|পদার্থ/.test(n)?0:/chem|রসায়ন/.test(n)?1:/bio|জীব/.test(n)?2:/math|গণিত/.test(n)?3:/bang|বাংলা/.test(n)?4:/eng|ইংরেজি/.test(n)?5:b};
-const cqOf=s=>s?(CQR.find(x=>x.ser==s.ser&&x.roll==s.roll)||(s.ser&&String(s.ser).indexOf('?')<0?CQR.find(x=>x.ser==s.ser):null)||null):null;
+const cqOf=s=>{if(!s)return null;const R=v=>String(v||'').replace(/\s/g,''),ok=v=>/^\d+$/.test(R(v)),ex=CQR.find(x=>x.ser==s.ser&&R(x.roll)==R(s.roll));if(ex)return ex;
+if(!s.ser||String(s.ser).indexOf('?')>=0)return null;const c=CQR.filter(x=>x.ser==s.ser);return c.length==1&&SCN.filter(x=>x.ser==s.ser).length==1&&(!ok(s.roll)||!ok(c[0].roll))?c[0]:null};
 function rsList(){const L=[],used=new Set();SCN.forEach(s=>{const c=cqOf(s);if(c)used.add(c.id);L.push({s,c})});CQR.forEach(c=>{if(!used.has(c.id))L.push({s:null,c})});return L}
 function rsCalc(it){const{s,c}=it,g=s?gradeScan(s):null,names=g?g.K.subj:subjects(),wf=+(($('#rs_wf')||{}).value)||0;
 const rows=names.map((nm,b)=>{const ci=cqIdx(nm,b),cs=c&&c.subs[ci]?c.subs[ci]:null,wv=cs?cs.w:'',S=g?g.sub[b]:null,na=!!(S&&S.x>0),w=(wv===''||wv==null||wv==='?')?null:+wv,m=S&&!na?S.sc:null;
@@ -3664,6 +3665,7 @@ if(fileId){await api('https://www.googleapis.com/upload/drive/v3/files/'+fileId+
 else{const bd='xb'+ts,meta=JSON.stringify({name:FN,parents:['appDataFolder']});const mp=`--${bd}\r\nContent-Type: application/json\r\n\r\n${meta}\r\n--${bd}\r\nContent-Type: application/json\r\n\r\n${body}\r\n--${bd}--`;const r=await api('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+bd},body:mp});fileId=(await r.json()).id}try{const mr=await api('https://www.googleapis.com/drive/v3/files/'+fileId+'?fields=modifiedTime');lastMod=(await mr.json()).modifiedTime}catch(_){}
 origSet.call(localStorage,'__gts',String(ts));origSet.call(localStorage,'__gdirty','');dirty=false;status('☁ Drive-এ সেভ হয়েছে','লগআউট')}catch(e){console.error(e);status('⚠ সিঙ্ক ব্যর্থ: '+String(e.message).slice(0,140),'লগআউট');if(!/^40[13]/.test(e.message))setTimeout(()=>{if(tok)push()},15000)}busy=false}
 function mergeVal(a,b,pc){/* a=লোকাল, b=ক্লাউড → ইউনিয়ন (কিছুই মোছা হয় না) */try{const x=JSON.parse(a),y=JSON.parse(b);if(Array.isArray(x)&&Array.isArray(y)){const seen=new Set(x.map(i=>JSON.stringify(i)));return JSON.stringify(x.concat(y.filter(i=>!seen.has(JSON.stringify(i)))))}
+if(x&&y&&x.st&&y.st&&Array.isArray(x.ex)&&Array.isArray(y.ex)){/* sr_sync: ভার্সিটি রেকর্ড id ধরে, নতুনটি থাকবে */const m=new Map((pc?y:x).ex.map(r=>[r.id,r]));(pc?x:y).ex.forEach(r=>{if(String(r.id).indexOf('uadm|')!==0)return;const o=m.get(r.id);if(o?(r.u||0)>(o.u||0):!pc)m.set(r.id,r)});return JSON.stringify({st:pc?Object.assign({},x.st,y.st):Object.assign({},y.st,x.st),ex:[...m.values()]})}
 if(x&&y&&typeof x=='object'&&typeof y=='object'&&!Array.isArray(x)&&!Array.isArray(y)){const o=Object.assign({},y);for(const k of Object.keys(x)){o[k]=(k in y&&x[k]&&y[k]&&typeof x[k]=='object'&&typeof y[k]=='object'&&!Array.isArray(x[k])&&!Array.isArray(y[k]))?Object.assign({},y[k],pc?{}:x[k],pc?y[k]:{}):(pc&&k in y?y[k]:x[k])}return JSON.stringify(o)}}catch(_){}return pc?b:a}
 async function pull(){await findFile();if(!fileId){pulled=true;await push();return}const r=await api('https://www.googleapis.com/drive/v3/files/'+fileId+'?alt=media');const j=await r.json();const lts=+localStorage.getItem('__gts')||0,ldirty=localStorage.getItem('__gdirty')==='1',cd=j.data||{};let changed=false,need=false;
 const pc=j.ts>lts&&!ldirty;/* ক্লাউড নতুন হলে সাধারণ মানে ক্লাউড জেতে; তালিকা/রেজিস্টার সবসময় ইউনিয়ন */
@@ -4526,6 +4528,73 @@ new MutationObserver(function(){apply(false)}).observe(sel,{childList:true});
 html,body,body *,input,select,textarea,button{font-family:"EF-TNR","EF-Kalpurush","Kalpurush","Times New Roman",serif!important}
 .omr *,.m5pg *,.mdsheet *{font-family:"EF-TNR","EF-Kalpurush","Kalpurush","Times New Roman",serif!important}
 </style><script>(function(){function f(){try{document.querySelectorAll('img[data-L]').forEach(function(i){i.src=L[+i.dataset.l]})}catch(e){}}f()})();</script>
+<style id="rx-css">
+html body table.srt{--bg:#fff;--fg:#111827;--bd:#e5e7eb;--mu:#6b7280;background:#fff!important;color:#111827!important;border:1px solid #e5e7eb;color-scheme:light}
+html body table.srt tr,html body table.srt th,html body table.srt td{background:#fff!important;color:#111827!important;border:0!important;border-bottom:1px solid #eef0f3!important}
+html body table.srt th{color:#6b7280!important;font-size:12px;font-weight:700;white-space:nowrap}
+html body table.srt td{padding:8px 10px;vertical-align:middle}
+html body table.srt th{padding:9px 10px}
+html body table.srt tr:hover td,html body table.srt tr:has(input:checked) td{background:#f8fafc!important}
+html body table.srt input[type=checkbox]{width:18px;height:18px;accent-color:#111827;cursor:pointer}
+html body table.srt button{background:#fff!important;color:#111827!important;border:1px solid #e5e7eb!important;padding:3px 10px!important;min-height:30px!important;font-size:12px!important}
+.rxs{font-size:11.5px;opacity:.7;white-space:pre-line}
+.rxbar,.rxtabs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+html body .rxbar button,html body .rxtabs button{border:1px solid #d1d5db!important;background:#fff!important;color:#111827!important;border-radius:99px!important;padding:5px 14px!important;min-height:32px!important;font-size:13px!important;cursor:pointer}
+html body .rxbar button.on,html body .rxtabs button.on{background:#f2a900!important;color:#111!important;border-color:#f2a900!important;font-weight:700!important}
+.rxov{position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;padding:14px}
+.rxbox{background:#fff;color:#111827;color-scheme:light;border-radius:16px;padding:18px;width:min(520px,100%);max-height:92vh;overflow:auto}
+.rxbox label{display:block;font-size:12px;margin:8px 0 0}
+html body .rxbox input,html body .rxbox select,html body .rxbox textarea{width:100%;box-sizing:border-box;background:#fff!important;color:#111827!important;border:1px solid #d1d5db!important;border-radius:8px;padding:7px 9px}
+html body .rxbox button{background:#fff!important;color:#111827!important;border:1px solid #d1d5db!important;border-radius:99px;padding:7px 16px}
+html body .rxbox button.p{background:#111827!important;color:#fff!important}
+</style>
+<script>/* ===== সাজানোর বাটন, রেকর্ড এডিট, অধ্যায়/বিষয়বস্তু ট্যাব ===== */
+(function(){
+const S={},bnD='০১২৩৪৫৬৭৮৯',nm=v=>String(v||'').replace(/[০-৯]/g,d=>bnD.indexOf(d));
+const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEYS=[['ts','তারিখ'],['sub','বিষয়'],['pt','পত্র'],['dept','বিভাগ'],['ch','অধ্যায়ের নাম']];
+const st=k=>S[k]||(S[k]={k:['ts'],d:1});
+window.__sortR=(id,list,stu)=>{const o=st(id),val=(r,k)=>k=='dept'?r.dept||(stu&&stu.grp)||'':r[k]||'';
+ return list.slice().sort((a,b)=>{for(const k of o.k){const x=val(a,k),y=val(b,k);let c;if(k=='ts')c=(x||0)-(y||0);else if(!x||!y){if(!x&&!y)continue;return x?-1:1}else c=nm(x).localeCompare(nm(y),'bn',{numeric:true});if(c)return c*o.d}return(a.ts||0)-(b.ts||0)})};
+window.__sortBar=(before,id,redraw)=>{let h=before.previousElementSibling;if(!h||!h.classList.contains('rxbar')){h=document.createElement('div');h.className='rxbar no-print';before.before(h)}
+ const draw=()=>{const o=st(id);h.innerHTML='<b style="font-size:12px">ক্রম সাজান:</b>'+KEYS.map(([k,l])=>{const i=o.k.indexOf(k);return`<button type="button" data-s="${k}" class="${i<0?'':'on'}">${o.k.length>1&&i>=0?(i+1)+'. ':''}${l}</button>`}).join('')+`<button type="button" data-dir="1">${o.d>0?'↑ ঊর্ধ্বক্রম':'↓ অধঃক্রম'}</button>`};
+ h.onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=st(id);if(b.dataset.dir)o.d=-o.d;else{const k=b.dataset.s,i=o.k.indexOf(k);if(i>=0)o.k.splice(i,1);else{if(k!='ts')o.k=o.k.filter(x=>x!='ts');else o.k=[];o.k.push(k)}if(!o.k.length)o.k=['ts']}draw();redraw()};draw()};
+/* যে কলামের সব ঘর ফাঁকা, সেটি লুকানো */
+window.__trim=t=>{const R=[...t.rows];if(R.length<2||R[1].cells.length<2)return;[...R[0].cells].forEach((_,i)=>{if(i&&R.slice(1).every(r=>r.cells[i]&&r.cells[i].textContent.trim()=='—'))R.forEach(r=>r.cells[i].hidden=true)})};
+window.__editR=(r,done)=>{if(!r)return;const d=r.ts?new Date(r.ts):null,p=n=>String(n).padStart(2,'0'),ds=d?d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()):'';
+ const F=[['exam','পরীক্ষার নাম',r.exam],['sub','বিষয়',r.sub],['pt','পত্র',r.pt],['dept','বিভাগ',r.dept],['ch','অধ্যায়ের নাম',r.ch],['detail','বিস্তারিত বিষয়বস্তু',r.detail],['date','তারিখ',ds],['score','প্রাপ্ত নম্বর',r.score],['full','পূর্ণমান',r.full]];
+ const v=document.createElement('div');v.className='rxov no-print';
+ v.innerHTML='<div class="rxbox"><b>পরীক্ষার ফলাফল এডিট</b>'+F.map(([k,l,x])=>`<label>${l}${k=='detail'?`<textarea data-f="${k}" rows="3">${esc(x)}</textarea>`:`<input data-f="${k}" type="${k=='date'?'date':k=='score'||k=='full'?'number':'text'}" step="any" value="${esc(x)}">`}</label>`).join('')+'<div class="rxbar"><button type="button" class="p" data-b="ok">✔ সংরক্ষণ</button><button type="button" data-b="no">বাতিল</button><button type="button" data-b="rs">মূল তথ্যে ফেরাও</button></div></div>';
+ document.body.appendChild(v);
+ v.onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;if(b.dataset.b!='no'){let O={};try{O=JSON.parse(localStorage.getItem('rx_ov'))||{}}catch(_){}
+   if(b.dataset.b=='rs')delete O[r.id];else{const o=O[r.id]||{};F.forEach(([k,l,x])=>{const n=v.querySelector(`[data-f="${k}"]`).value;if(n==String(x==null?'':x))return;if(k=='date'){if(n)o.ts=new Date(n+'T00:00').getTime()}else if(k=='score'||k=='full'){if(n!=='')o[k]=+n}else o[k]=n});O[r.id]=o}
+   try{localStorage.setItem('rx_ov',JSON.stringify(O))}catch(_){alert('সংরক্ষণ করা যায়নি');return}}v.remove();done()}};
+/* দুই ট্যাব: অধ্যায়ের নাম | বিস্তারিত বিষয়বস্তু */
+window.__chTabs=(pane,detId,selected)=>{const bar=document.createElement('div');bar.className='rxtabs';bar.innerHTML='<button type="button" class="on" data-p="0">📖 অধ্যায়ের নাম</button><button type="button" data-p="1">📝 বিস্তারিত বিষয়বস্তু</button>';
+ const det=document.createElement('div');det.hidden=true;det.innerHTML=`<button type="button" class="rxins">＋ বাছাই করা অধ্যায়গুলো বসান</button><textarea id="${detId}" rows="5" style="width:100%;box-sizing:border-box;margin-top:6px" placeholder="কোন অধ্যায়ের কোন কোন টপিক থেকে পরীক্ষা, তা লিখুন"></textarea>`;
+ const hint=document.createElement('p');hint.className='note rxhint';hint.textContent='বিষয় ও পত্র বাছলে এইচএসসির অধ্যায়গুলো এখানে আসবে। তালিকা না থাকলে নিজে লিখুন।';
+ pane.before(bar);pane.after(det);pane.prepend(hint);
+ const sync=()=>hint.hidden=!!pane.querySelector('[data-k]');new MutationObserver(sync).observe(pane,{childList:true,subtree:true});sync();
+ bar.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;[...bar.children].forEach(x=>x.classList.toggle('on',x==b));pane.hidden=b.dataset.p=='1';det.hidden=!pane.hidden};
+ det.querySelector('.rxins').onclick=()=>{const t=det.querySelector('textarea'),a=selected().filter(x=>!t.value.includes(x));if(!a.length){if(!selected().length)alert('আগে “অধ্যায়ের নাম” ট্যাবে অধ্যায় বাছুন');return}t.value=(t.value.trim()?t.value.trim()+'\n':'')+a.map(x=>x+': ').join('\n');t.focus()}};
+let meChk=()=>[];
+window.__meX=()=>{const g=i=>{const e=document.getElementById(i);return e?e.value.trim():''};return{pt:g('me_pt'),detail:g('me_det'),chs:meChk()}};
+document.addEventListener('DOMContentLoaded',init);if(document.readyState!='loading')setTimeout(init,0);
+let ran=0;function init(){const $=i=>document.getElementById(i);if(ran||!window.__CH||!$('mx_chs')||!$('me_s'))return;ran=1;
+ /* মার্কশিট প্রস্তুত ফর্ম */
+ const pane=document.createElement('div');$('mx_chs').before(pane);pane.append($('mx_chs'),$('mx_chx').closest('label'));
+ __chTabs(pane,'mx_det',()=>[...$('mx_chs').querySelectorAll('[data-k]:checked')].map(c=>c.parentNode.textContent.trim()));
+ /* হাতে নম্বর যোগ ফর্ম */
+ const C=window.__CH,subs=['পদার্থবিজ্ঞান','রসায়ন','উচ্চতর গণিত','গণিত','জীববিজ্ঞান','ICT','ইংরেজি','বাংলা','সাধারণ জ্ঞান'];
+ $('me_s').innerHTML='<option value="">— বিষয় বাছুন —</option>'+subs.map(x=>`<option>${x}</option>`).join('');
+ $('me_pt').innerHTML='<option value="">সব / প্রযোজ্য নয়</option><option>১ম পত্র</option><option>২য় পত্র</option>';
+ const mp=document.createElement('div'),list=document.createElement('div');mp.appendChild(list);$('me_s').closest('.g3').after(mp);
+ __chTabs(mp,'me_det',()=>meChk());
+ meChk=()=>[...list.querySelectorAll('input:checked')].map(c=>c.value);
+ const draw=()=>{const s=$('me_s').value,pt=$('me_pt').value,d=C[s]||[];list.innerHTML=d.map((a,pi)=>{if(d.length>1&&pt&&pi!=(pt.startsWith('২')?1:0))return'';const pre=d.length>1?(pi?'২য়':'১ম')+' পত্র · ':'';return`<b style="font-size:12px">${s} ${pre.replace(' · ','')}</b><div class="mpchk">${a.map((n,i)=>{const t=pre+'অধ্যায় '+String(i+1).replace(/\d/g,x=>bnD[x])+' ('+n+')';return`<label><input type="checkbox" data-k="1" value="${esc(t)}"> ${esc(t.slice(pre.length))}</label>`}).join('')}</div>`}).join('')};
+ $('me_s').onchange=$('me_pt').onchange=draw}
+})();
+</script>
 <script>/* ===== শিক্ষার্থী তথ্য ফরম + একত্রিত মার্কশিট ===== */
 (function(){
 'use strict';
@@ -4657,7 +4726,7 @@ function fromQs(src,id,roll,exam,ts,ans,key,pm,neg,extra){
  for(let i=0;i<n;i++){const a=ans[i]==null?-1:ans[i],k=key[i],r=statusOf(a,k);if(r=='C')c++;else if(r=='W')w++;else if(r=='M')m++;else if(r=='B')b++;qs.push({no:i+1,a,k,r})}
  return mkRec(Object.assign({id,src,roll,exam,ts,n,c,w,b,m,pm,neg,score:+(c*pm-w*neg).toFixed(2),negLoss:+(w*neg).toFixed(2),qs,hasQ:true},extra||{}))}
 function mext(K){const m=(K&&K.meta)||{},o={};
- if(m.etype)o.etype=m.etype;if(m.std)o.std=m.std;if(m.dept)o.dept=m.dept;if(m.pt)o.pt=m.pt;if(m.sub)o.sub=m.sub;if(m.chs&&m.chs.length)o.ch=m.chs.join('; ');
+ if(m.etype)o.etype=m.etype;if(m.std)o.std=m.std;if(m.dept)o.dept=m.dept;if(m.pt)o.pt=m.pt;if(m.sub)o.sub=m.sub;if(m.chs&&m.chs.length)o.ch=m.chs.join('; ');if(m.detail)o.detail=m.detail;
  if(!o.sub||!o.pt){const n=window.__normSub?__normSub(K&&K.sub,K&&K.exam,K&&K.test):null;if(n){if(!o.sub&&n.sub)o.sub=n.sub;if(!o.pt&&n.pt)o.pt=n.pt}}
  if(!o.pt&&K&&K.pt)o.pt=K.pt;if(!o.ch&&K&&K.ch)o.ch=String(K.ch);return o}
 function allRecords(){
@@ -4670,7 +4739,8 @@ function allRecords(){
  try{const REG=lsGet('n2reg',{}),SC=lsGet('n2scn',[]);SC.forEach(s=>{const K=REG[s.ser];const roll=nr(s.reg);if(!roll||roll.includes('?'))return;if(!K){R.push(mkRec({id:'n2:'+s.id,src:'১০–২০ MCQ স্ক্যানার',roll,exam:'(উত্তরমালা পাওয়া যায়নি)',ts:s.t,n:0,c:0,w:0,score:0,full:0,nokey:true,hasQ:false}));return}
   const key=(K.ans||[]).slice(0,K.n||K.ans.length);R.push(fromQs('১০–২০ MCQ স্ক্যানার','n2:'+s.id,roll,K.exam||K.test||'MCQ পরীক্ষা',s.t,s.ans||[],key,K.pm||1,K.neg!=null?K.neg:.25,Object.assign({sub:K.sub,ch:K.ch,set:K.lab,ser:s.ser},mext(K))))})}catch(_){}
  try{const D=lsGet('mg',{}),st=D.st||[];(D.res||[]).forEach((r,i)=>{const s=st.find(x=>x.id==r.sid);if(!s||!s.roll)return;const full=(r.subs||[]).reduce((a,x)=>a+(+x.f||0),0);R.push(mkRec({id:'mg:'+i,src:'ম্যানেজমেন্ট ফলাফল',roll:nr(s.roll),exam:r.exam||'পরীক্ষা',ts:0,n:0,c:0,w:0,score:+r.total||0,full,subs:r.subs,gpa:r.gpa,ser:'MG-'+(i+1),hasQ:false}))})}catch(_){}
- EX.forEach(x=>{const full=+x.full||0,g=+x.got||0;R.push(mkRec({id:'ex:'+x.id,src:'হাতে যোগ',roll:nr(x.roll),exam:x.exam,ts:x.date?new Date(x.date).getTime():x.t,sub:x.sub,n:(+x.c||0)+(+x.w||0)+(+x.b||0),c:+x.c||0,w:+x.w||0,b:+x.b||0,score:g,full,manual:x.id,set:x.set,cat:x.cat,etype:x.etype,ser:x.serial||('M-'+String(x.id).slice(-5).toUpperCase()),passm:x.passm,negLoss:+x.negl||0,hasQ:(x.c!==''&&x.c!=null&&x.w!==''&&x.w!=null),pt:x.pt,ch:(x.chs||[]).join('; '),std:x.std,parts:x.parts,partPass:x.partPass,absent:x.absent,remark:x.remark,grace:x.grace,dur:x.dur,subs:x.subs,dept:x.dept}))});
+ EX.forEach(x=>{const full=+x.full||0,g=+x.got||0;R.push(mkRec({id:'ex:'+x.id,src:'হাতে যোগ',roll:nr(x.roll),exam:x.exam,ts:x.date?new Date(x.date).getTime():x.t,sub:x.sub,n:(+x.c||0)+(+x.w||0)+(+x.b||0),c:+x.c||0,w:+x.w||0,b:+x.b||0,score:g,full,manual:x.id,set:x.set,cat:x.cat,etype:x.etype,detail:x.detail,dept:x.dept,ser:x.serial||('M-'+String(x.id).slice(-5).toUpperCase()),passm:x.passm,negLoss:+x.negl||0,hasQ:(x.c!==''&&x.c!=null&&x.w!==''&&x.w!=null),pt:x.pt,ch:(x.chs||[]).join('; '),std:x.std,parts:x.parts,partPass:x.partPass,absent:x.absent,remark:x.remark,grace:x.grace,dur:x.dur,subs:x.subs,dept:x.dept}))});
+ const OV=lsGet('rx_ov',{});R.forEach(r=>{const o=OV[r.id];if(o){Object.assign(r,o);r.pct=r.full?r.score/r.full*100:0;r.edited=1}});
  R.forEach(r=>{if(r.manual&&r.sub&&String(r.sub).includes(','))return;const n=window.__normSub?__normSub(r.sub||''):null;if(n&&n.sub&&!(r.sub||'').includes(' / '))r.sub=n.sub;if(!r.sub&&window.__normSub){const m=__normSub(r.exam);if(m&&m.sub)r.sub=m.sub;if(!r.pt&&m&&m.pt)r.pt=m.pt}});
  /* অবস্থান: একই পরীক্ষার নামে সব রোলের মধ্যে */
  const grp={};R.filter(r=>!r.nokey).forEach(r=>{(grp[r.exam]=grp[r.exam]||[]).push(r)});
@@ -4680,9 +4750,9 @@ const dstr=ts=>ts?new Date(ts).toLocaleDateString('en-GB'):'—';
 let CUR={roll:'',recs:[]};
 function refreshRolls(){const s=new Set(Object.keys(ST));try{allRecords().forEach(r=>r.roll&&s.add(r.roll))}catch(_){}Q('#mk_rolls').innerHTML=[...s].sort((a,b)=>String(a).localeCompare(String(b),'en',{numeric:true})).map(r=>`<option value="${esc(r)}">${esc((ST[r]&&(ST[r].nameBn||ST[r].nameEn))||'')}</option>`).join('')}
 function findRolls(){
- const roll=nr(Q('#mk_roll').value);if(!roll)return;CUR.roll=roll;CUR.recs=allRecords().filter(r=>r.roll==roll).sort((a,b)=>(a.ts||0)-(b.ts||0));
+ const roll=nr(Q('#mk_roll').value);if(!roll)return;CUR.roll=roll;const off=new Set(CUR.shown==roll?QA('#mk_tb [data-r]:not(:checked)').map(c=>CUR.recs[+c.dataset.r].id):[]);CUR.shown=roll;CUR.recs=__sortR('mk',allRecords().filter(r=>r.roll==roll),ST[roll]);__sortBar(Q('#mk_tb').parentNode,'mk',findRolls);
  const st=ST[roll];Q('#mk_who').textContent=st?'👤 '+(st.nameBn||st.nameEn)+(st.cls?' · '+st.cls:''):'(এই রোলের তথ্য ফরমে নেই — শুধু রোল দিয়ে মার্কশিট হবে)';
- Q('#mk_tb').innerHTML='<tr><th></th><th>তারিখ</th><th>পরীক্ষা</th><th>উৎস</th><th>প্রশ্ন</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>নম্বর</th><th>পূর্ণমান</th><th>ফলাফল</th><th></th></tr>'+(CUR.recs.length?CUR.recs.map((r,i)=>`<tr><td><input type="checkbox" data-r="${i}" ${r.nokey?'disabled':'checked'}></td><td>${dstr(r.ts)}</td><td>${esc(r.exam)}${r.sub?' — '+esc(r.sub):''}</td><td>${r.src}</td><td>${r.hasQ?r.n:'—'}</td><td>${r.hasQ?r.c:'—'}</td><td>${r.hasQ?r.w:'—'}</td><td>${r.hasQ?r.b+r.m:'—'}</td><td>${r.nokey?'—':f2(r.score)}</td><td>${r.nokey?'—':f2(r.full)}</td><td>${r.nokey?'—':(v=>v.abs?'অনুপস্থিত':v.ok?'পাস':'<b>ফেল</b>')(verdict(r,+(Q('#mk_pass')||{}).value||40))}</td><td>${r.manual?`<button type="button" data-a="dx:${r.manual}">✕</button>`:''}</td></tr>`).join(''):'<tr><td colspan="12">এই রোলে কোনো পরীক্ষা পাওয়া যায়নি। (OMR স্ক্যানে রোল পড়া হয়েছে কিনা দেখুন, অথবা নিচে হাতে যোগ করুন)</td></tr>');
+ Q('#mk_tb').innerHTML='<tr><th></th><th>তারিখ</th><th>পরীক্ষা</th><th>উৎস</th><th>প্রশ্ন</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>নম্বর</th><th>পূর্ণমান</th><th>ফলাফল</th><th></th></tr>'+(CUR.recs.length?CUR.recs.map((r,i)=>`<tr><td><input type="checkbox" data-r="${i}" ${r.nokey?'disabled':off.has(r.id)?'':'checked'}></td><td>${dstr(r.ts)}</td><td>${esc(r.exam)}${r.sub?' — '+esc(r.sub):''}${r.pt?' · '+esc(r.pt):''}${r.ch?'<div class="rxs">'+esc(r.ch)+'</div>':''}${r.detail?'<div class="rxs">'+esc(r.detail)+'</div>':''}</td><td>${r.src}</td><td>${r.hasQ?r.n:'—'}</td><td>${r.hasQ?r.c:'—'}</td><td>${r.hasQ?r.w:'—'}</td><td>${r.hasQ?r.b+r.m:'—'}</td><td>${r.nokey?'—':f2(r.score)}</td><td>${r.nokey?'—':f2(r.full)}</td><td>${r.nokey?'—':(v=>v.abs?'অনুপস্থিত':v.ok?'পাস':'<b>ফেল</b>')(verdict(r,+(Q('#mk_pass')||{}).value||40))}</td><td style="white-space:nowrap">${r.nokey?'':`<button type="button" data-rx="${esc(r.id)}">✏ এডিট</button>`}${r.manual?` <button type="button" data-a="dx:${r.manual}">✕</button>`:''}</td></tr>`).join(''):'<tr><td colspan="12">এই রোলে কোনো পরীক্ষা পাওয়া যায়নি। (OMR স্ক্যানে রোল পড়া হয়েছে কিনা দেখুন, অথবা নিচে হাতে যোগ করুন)</td></tr>');
  cnt()}
 function cnt(){Q('#mk_cnt').textContent=bn(QA('#mk_tb [data-r]:checked').length)+'টি পরীক্ষা বাছাই করা আছে'}
 function picked(){return QA('#mk_tb [data-r]:checked').map(c=>CUR.recs[+c.dataset.r])}
@@ -4764,18 +4834,19 @@ Q('#sr_csv').onclick=()=>{const a=Object.values(ST),h=ALLK.map(f=>f.k),c=v=>'"'+
 Q('#sr_imp').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());let n=0;for(const k in d.students||{}){await putSt(d.students[k]);n++}for(const x of d.exams||[])await putEx(x);renderList();msg('✔ '+n+' জন ফেরত এসেছে')}catch(_){msg('ফাইল পড়া যায়নি',1)}ev.target.value=''};
 Q('#mk_find').onclick=findRolls;Q('#mk_roll').addEventListener('keydown',ev=>{if(ev.key=='Enter')findRolls()});
 Q('#mk_tb').addEventListener('change',cnt);
+Q('#mk_tb').addEventListener('click',ev=>{const b=ev.target.closest('[data-rx]');if(b)__editR(CUR.recs.find(r=>r.id==b.dataset.rx),findRolls)});
 Q('#mk_tb').addEventListener('click',async ev=>{const b=ev.target.closest('[data-a]');if(b&&b.dataset.a.startsWith('dx:')&&confirm('এই হাতে-যোগ করা পরীক্ষা মুছবেন?')){await delEx(b.dataset.a.slice(3));findRolls()}});
 Q('#mk_sa').onclick=()=>{QA('#mk_tb [data-r]:not(:disabled)').forEach(c=>c.checked=true);cnt()};Q('#mk_sn').onclick=()=>{QA('#mk_tb [data-r]').forEach(c=>c.checked=false);cnt()};
 Q('#me_add').onclick=async()=>{const roll=nr(Q('#mk_roll').value);if(!roll)return alert('আগে রোল দিন');const n=Q('#me_n').value.trim();if(!n||Q('#me_f').value===''||Q('#me_g').value==='')return alert('পরীক্ষার নাম, পূর্ণমান ও প্রাপ্ত নম্বর দিন');
- await putEx({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),roll,exam:n,date:Q('#me_d').value,sub:Q('#me_s').value.trim(),full:+Q('#me_f').value,got:+Q('#me_g').value,c:Q('#me_c').value,w:Q('#me_w').value,b:Q('#me_b').value,t:Date.now()});['me_n','me_d','me_s','me_f','me_g','me_c','me_w','me_b'].forEach(i=>Q('#'+i).value='');findRolls()};
+ await putEx({id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),roll,exam:n,date:Q('#me_d').value,sub:Q('#me_s').value,...__meX(),full:+Q('#me_f').value,got:+Q('#me_g').value,c:Q('#me_c').value,w:Q('#me_w').value,b:Q('#me_b').value,t:Date.now()});['me_n','me_d','me_s','me_pt','me_f','me_g','me_c','me_w','me_b','me_det'].forEach(i=>Q('#'+i).value='');Q('#me_s').dispatchEvent(new Event('change'));findRolls()};
 Q('#mk_go').onclick=makeSheet;
 Q('#mk_pr').onclick=async()=>{if(!Q('#srout .mkdoc'))await makeSheet();if(Q('#srout .mkdoc'))window.print()};
 window.addEventListener('beforeprint',()=>{if(document.body.dataset.mode=='sr'){const p=Q('#pg');if(p)p.textContent=pageCss}});
 
-function exm(r){const R=allRecords().filter(x=>x.roll==r).sort((x,y)=>(x.ts||0)-(y.ts||0));
+function exm(r){const R=allRecords().filter(x=>x.roll==r);
  if(!R.length)return'<h4>পরীক্ষার ফলাফল</h4><p>এই রোলে এখনো কোনো পরীক্ষার তথ্য নেই।</p>';
  const T=analyze(R.filter(x=>!x.nokey)).T;
- return`<h4>পরীক্ষার ফলাফল (${bn(R.length)}টি পরীক্ষা)</h4><div style="overflow-x:auto"><table class="srt"><tr><th>তারিখ</th><th>পরীক্ষা</th><th>বিষয়</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>প্রাপ্ত নম্বর</th><th>পূর্ণমান</th><th>%</th><th>গ্রেড</th><th>অবস্থান</th></tr>${R.map(x=>`<tr><td>${dstr(x.ts)}</td><td>${esc(x.exam)}<br><small>${x.src}</small></td><td>${esc(x.sub||'—')}</td><td>${x.hasQ?x.c:'—'}</td><td>${x.hasQ?x.w:'—'}</td><td>${x.hasQ?x.b+x.m:'—'}</td><td>${x.nokey?'—':f2(x.score)}</td><td>${x.nokey?'—':f2(x.full)}</td><td>${x.nokey?'—':f2(Math.round(x.pct*10)/10)}</td><td>${x.nokey?'—':grade(x.pct)}</td><td>${x.rank?x.rank+'/'+x.of:'—'}</td></tr>`).join('')}<tr><th colspan="6">মোট</th><th>${f2(T.sc)}</th><th>${f2(T.fu)}</th><th>${f2(Math.round(T.pct*10)/10)}</th><th>${grade(T.pct)}</th><th></th></tr></table></div>`}
+ return`<h4>পরীক্ষার ফলাফল (${bn(R.length)}টি পরীক্ষা)</h4><p><b>মোট: ${bn(f2(T.sc))} / ${bn(f2(T.fu))}</b> · ${bn(f2(Math.round(T.pct*10)/10))}% · গ্রেড ${grade(T.pct)}</p>`}
 function sqShow(){const r=nr(Q('#sq_q').value),o=Q('#sq_res');if(!r)return;const st=ST[r];
  if(!st){o.innerHTML='<p>রোল '+esc(r)+' পাওয়া যায়নি। <button type="button" id="sq_new">এই রোলে নতুন ফরম খুলুন</button></p>';Q('#sq_new').onclick=()=>{openTab('sr');fillForm({});setv('roll',r)};return}
  const sec=G.map(([t,fs])=>{const c=fs.filter(f=>!f.np&&f.t!='same').map(f=>{let v=f.v?f.v.map(k=>st[k]).filter(Boolean).join(', '):(f.t=='date'?dfmt(st[f.k]):st[f.k]);return v?`<div><span>${esc(f.l.replace(' *',''))}</span>${esc(v)}</div>`:''}).join('');return c?`<h4>${t}</h4><div class="kv">${c}</div>`:''}).join('');
@@ -4853,11 +4924,12 @@ const saveCfg=()=>{try{localStorage.setItem('mp_cfg',JSON.stringify(cfg))}catch(
 const saveImg=()=>{try{localStorage.setItem('mp_img',JSON.stringify(IMG))}catch(_){alert('ছবি সংরক্ষণের জায়গা শেষ — ছোট ছবি দিন।')}};
 const imgOf=(k,i)=>IMG[k]||(i!=null?X.lg(i):'');
 /* ---------- রেকর্ড বাছাই তালিকা (সার্চ + টিক) ---------- */
+let PKN=0;
 function picker(host,roll,catSel){
  const recs=X.all().filter(r=>r.roll==roll).sort((a,b)=>(a.ts||0)-(b.ts||0));
  host._recs=recs;host._sel=host._sel||new Set();host._cat=catSel||'';
  const subs=[...new Set(recs.map(r=>r.sub).filter(Boolean))];
- host.innerHTML=`<div class="bar"><input class="pk_q" placeholder="🔎 সিরিয়াল / বিষয় / অধ্যায় / সেট / পরীক্ষার নাম" style="flex:1;min-width:220px"><select class="pk_c"><option value="">সব ধরন</option>${CATS.map(c=>`<option${c==host._cat?' selected':''}>${c}</option>`).join('')}</select><select class="pk_t"><option value="">সব পরীক্ষা (দৈনিক/সাপ্তাহিক…)</option>${ETYPES.map(c=>`<option>${c}</option>`).join('')}</select><select class="pk_s"><option value="">সব বিষয়</option>${subs.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select class="pk_r"><option value="">পাস + ফেল</option><option value="p">শুধু পাস</option><option value="f">শুধু ফেল</option><option value="a">অনুপস্থিত</option></select><button type="button" class="pk_a">সব বাছাই</button><button type="button" class="pk_n">কিছু না</button><span class="pk_k" style="font-weight:700"></span></div><div class="pk_chips"></div><div style="overflow-x:auto"><table class="srt pk_tb pkb"></table></div>`;
+ host.innerHTML=`<div class="bar"><input class="pk_q" placeholder="🔎 সিরিয়াল / বিষয় / অধ্যায় / সেট / পরীক্ষার নাম" style="flex:1;min-width:220px"><select class="pk_c"><option value="">সব ধরন</option>${CATS.map(c=>`<option${c==host._cat?' selected':''}>${c}</option>`).join('')}</select><select class="pk_t"><option value="">সব পরীক্ষা (দৈনিক/সাপ্তাহিক…)</option>${ETYPES.map(c=>`<option>${c}</option>`).join('')}</select><select class="pk_s"><option value="">সব বিষয়</option>${subs.map(c=>`<option>${esc(c)}</option>`).join('')}</select><select class="pk_r"><option value="">পাস + ফেল</option><option value="p">শুধু পাস</option><option value="f">শুধু ফেল</option><option value="a">অনুপস্থিত</option></select><button type="button" class="pk_a">সব বাছাই</button><button type="button" class="pk_n">কিছু না</button><span class="pk_k" style="font-weight:700"></span></div><div class="pk_chips"></div><div class="pk_w" style="overflow-x:auto"><table class="srt pk_tb pkb"></table></div>`;
  const dp=()=>+cfg.pass||33;
  const dOf=r=>r.dept||((X.ST()[roll]||{}).grp)||'';
  const GR=[['sub','বিষয় / Subject',r=>[r.sub]],['pt','পত্র',r=>[r.pt]],['dept','বিভাগ',r=>[dOf(r)]],['etype','পরীক্ষার ধরন',r=>[r.etype]],['ch','অধ্যায়',r=>String(r.ch||'').split('; ')]];
@@ -4866,18 +4938,21 @@ function picker(host,roll,catSel){
  const draw=()=>{const q=nr(host.querySelector('.pk_q').value).toLowerCase(),c=host.querySelector('.pk_c').value,t=host.querySelector('.pk_t').value,s=host.querySelector('.pk_s').value,f=host.querySelector('.pk_r').value;
   const rows=recs.map((r,i)=>[r,i,X.verdict(r,dp())]).filter(([r,i,v])=>{if(c&&catOf(r)!=c)return false;for(const [k,l,fn] of GR){const S=host._f[k];if(S.size&&!fn(r).some(x=>S.has(String(x||'').trim())))return false}if(t&&!((r.etype||'')==t||String(r.exam).includes(t)))return false;if(s&&r.sub!=s)return false;
    if(f){if(r.nokey)return false;if(f=='p'&&!v.ok)return false;if(f=='f'&&(v.ok||v.abs))return false;if(f=='a'&&!v.abs)return false}
-   if(q){const h=nr([r.ser,r.set,r.sub,r.pt,r.ch,r.exam,r.etype,r.std,catOf(r),dstr(r.ts),r.src].join(' ')).toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))}return true});
-  host.querySelector('.pk_tb').innerHTML='<tr><th></th><th>সিরিয়াল</th><th>সেট</th><th>বিষয় / পত্র</th><th>অধ্যায়</th><th>পরীক্ষা</th><th>ধরন</th><th>তারিখ</th><th>সঠিক</th><th>ভুল</th><th>স্কিপ</th><th>লিখিত</th><th>MCQ</th><th>প্রাপ্ত / পূর্ণ</th><th>%</th><th>পাস মার্ক</th><th>ফলাফল</th><th></th></tr>'+(rows.length?rows.map(([r,i,v])=>`<tr><td><input type="checkbox" data-i="${i}" ${r.nokey?'disabled':''} ${host._sel.has(r.id)?'checked':''}></td><td>${esc(r.ser||'—')}</td><td>${esc(r.set||'—')}</td><td>${esc(r.sub||'—')}${r.pt?'<div class="pkw">'+esc(r.pt)+'</div>':''}</td><td class="pkw" style="max-width:220px">${esc(r.ch||'—')}</td><td>${esc(r.exam)}${r.etype?' <small>('+esc(r.etype)+')</small>':''}${r.std?'<div class="pkw">'+esc(r.std)+'</div>':''}</td><td>${esc(catOf(r))}</td><td>${bn(dstr(r.ts))}</td><td>${r.hasQ?bn(r.c):'—'}</td><td>${r.hasQ?bn(r.w):'—'}</td><td>${r.hasQ?bn(r.b+r.m):'—'}</td><td>${r.parts&&r.parts.w?bn(f2(+r.parts.w.got||0))+'/'+bn(f2(+r.parts.w.full||0)):'—'}</td><td>${r.parts&&r.parts.m?bn(f2(+r.parts.m.got||0))+'/'+bn(f2(+r.parts.m.full||0)):'—'}</td><td>${bn(f2(r.score))} / ${bn(f2(r.full))}</td><td>${r.full?bn(f2(r1(r.pct)))+'%':'—'}</td><td>${r.nokey?'—':bn(f2(r1(v.pm)))}</td><td>${r.nokey?'—':`<span class="pkv${v.ok||v.abs?'':' f'}">${v.abs?'অনুপস্থিত':v.ok?'পাস':'ফেল'}</span>${v.why&&v.why.length&&!v.abs?'<div class="pkw">'+v.why.map(esc).join('<br>')+'</div>':''}`}</td><td>${r.manual?`<button type="button" data-ed="${esc(r.manual)}">✏ এডিট</button> <button type="button" data-dx="${esc(r.manual)}">মুছুন</button>`:''}</td></tr>`).join(''):'<tr><td colspan="18">এই রোলে কোনো পরীক্ষা পাওয়া যায়নি</td></tr>');
+   if(q){const h=nr([r.detail,r.ser,r.set,r.sub,r.pt,r.ch,r.exam,r.etype,r.std,catOf(r),dstr(r.ts),r.src].join(' ')).toLowerCase();return q.split(/\s+/).every(w=>h.includes(w))}return true});
+  const ord=__sortR(host._sk,recs,X.ST()[roll]);rows.sort((a,b)=>ord.indexOf(a[0])-ord.indexOf(b[0]));
+  host.querySelector('.pk_tb').innerHTML='<tr><th></th><th>সিরিয়াল</th><th>সেট</th><th>বিষয় / পত্র</th><th>অধ্যায়</th><th>পরীক্ষা</th><th>ধরন</th><th>তারিখ</th><th>সঠিক</th><th>ভুল</th><th>স্কিপ</th><th>লিখিত</th><th>MCQ</th><th>প্রাপ্ত / পূর্ণ</th><th>%</th><th>পাস মার্ক</th><th>ফলাফল</th><th></th></tr>'+(rows.length?rows.map(([r,i,v])=>`<tr><td><input type="checkbox" data-i="${i}" ${r.nokey?'disabled':''} ${host._sel.has(r.id)?'checked':''}></td><td>${esc(r.ser||'—')}</td><td>${esc(r.set||'—')}</td><td>${esc(r.sub||'—')}${r.pt?'<div class="pkw">'+esc(r.pt)+'</div>':''}</td><td class="pkw" style="max-width:220px">${esc(r.ch||'—')}${r.detail?'<div class="rxs">'+esc(r.detail)+'</div>':''}</td><td>${esc(r.exam)}${r.etype?' <small>('+esc(r.etype)+')</small>':''}${r.std?'<div class="pkw">'+esc(r.std)+'</div>':''}</td><td>${esc(catOf(r))}</td><td>${bn(dstr(r.ts))}</td><td>${r.hasQ?bn(r.c):'—'}</td><td>${r.hasQ?bn(r.w):'—'}</td><td>${r.hasQ?bn(r.b+r.m):'—'}</td><td>${r.parts&&r.parts.w?bn(f2(+r.parts.w.got||0))+'/'+bn(f2(+r.parts.w.full||0)):'—'}</td><td>${r.parts&&r.parts.m?bn(f2(+r.parts.m.got||0))+'/'+bn(f2(+r.parts.m.full||0)):'—'}</td><td>${bn(f2(r.score))} / ${bn(f2(r.full))}</td><td>${r.full?bn(f2(r1(r.pct)))+'%':'—'}</td><td>${r.nokey?'—':bn(f2(r1(v.pm)))}</td><td>${r.nokey?'—':`<span class="pkv${v.ok||v.abs?'':' f'}">${v.abs?'অনুপস্থিত':v.ok?'পাস':'ফেল'}</span>${v.why&&v.why.length&&!v.abs?'<div class="pkw">'+v.why.map(esc).join('<br>')+'</div>':''}`}</td><td style="white-space:nowrap">${r.manual?`<button type="button" data-ed="${esc(r.manual)}">✏ এডিট</button> <button type="button" data-dx="${esc(r.manual)}">মুছুন</button>`:r.nokey?'':`<button type="button" data-rx="${esc(r.id)}">✏ এডিট</button>`}</td></tr>`).join(''):'<tr><td colspan="18">এই রোলে কোনো পরীক্ষা পাওয়া যায়নি</td></tr>');
+  __trim(host.querySelector('.pk_tb'));
   host.querySelector('.pk_k').textContent=bn(host._sel.size)+'টি বাছাই'};
+ host._sk=host._sk||('pk'+(++PKN));__sortBar(host.querySelector('.pk_w'),host._sk,()=>draw());
  host._draw=()=>{chips();draw()};chips();draw();
  host.querySelector('.pk_chips').addEventListener('click',ev=>{const b=ev.target.closest('[data-g]');if(b){const S=host._f[b.dataset.g];S.has(b.dataset.v)?S.delete(b.dataset.v):S.add(b.dataset.v);chips();draw();return}if(ev.target.closest('.pk_x')){Object.values(host._f).forEach(s=>s.clear());chips();draw()}});
  ['.pk_c','.pk_t','.pk_s','.pk_r'].forEach(k=>host.querySelector(k).onchange=draw);host.querySelector('.pk_q').oninput=draw;
  host.querySelector('.pk_a').onclick=()=>{host.querySelectorAll('.pk_tb [data-i]:not(:disabled)').forEach(c=>host._sel.add(recs[+c.dataset.i].id));draw()};
  host.querySelector('.pk_n').onclick=()=>{host._sel.clear();draw()};
  host.querySelector('.pk_tb').addEventListener('change',ev=>{const c=ev.target.closest('[data-i]');if(!c)return;const id=recs[+c.dataset.i].id;c.checked?host._sel.add(id):host._sel.delete(id);host.querySelector('.pk_k').textContent=bn(host._sel.size)+'টি বাছাই'});
- host.querySelector('.pk_tb').addEventListener('click',async ev=>{const e=ev.target.closest('[data-ed]');if(e){window.__mxEdit&&window.__mxEdit(e.dataset.ed);return}
+ host.querySelector('.pk_tb').addEventListener('click',async ev=>{const x=ev.target.closest('[data-rx]');if(x){__editR(recs.find(r=>r.id==x.dataset.rx),()=>picker(host,roll,host._cat));return}const e=ev.target.closest('[data-ed]');if(e){window.__mxEdit&&window.__mxEdit(e.dataset.ed);return}
   const b=ev.target.closest('[data-dx]');if(b&&confirm('এই হাতে-যোগ করা পরীক্ষা মুছবেন?')){host._sel.delete('ex:'+b.dataset.dx);await X.delEx(b.dataset.dx);picker(host,roll,host._cat)}})}
-const chosen=host=>(host._recs||[]).filter(r=>host._sel.has(r.id));
+const chosen=host=>__sortR(host._sk,host._recs||[],X.ST()[nr((host._recs&&host._recs[0]||{}).roll||'')]).filter(r=>host._sel.has(r.id));
 /* ---------- মার্কশিট তৈরি (নমুনা ফরম্যাট) ---------- */
 async function sha1(s){try{return(await sha(s)).slice(0,12).toUpperCase()}catch(_){return Date.now().toString(36).toUpperCase()}}
 async function compose(roll,R,style){
@@ -4888,7 +4963,7 @@ async function compose(roll,R,style){
  rows.forEach(r=>{if(r.parts){if(r.parts.w){T.hasW=true;T.wg+=+r.parts.w.got||0;T.wf+=+r.parts.w.full||0}if(r.parts.m){T.hasM=true;T.mg+=+r.parts.m.got||0;T.mf+=+r.parts.m.full||0}}T.full+=r.full;T.got+=r.score;T.pm+=r.pm;T.pcts+=r.pct;T.gps+=r.gpv;T.neg+=r.negLoss||0;if(r.hasQ){T.hasQ=true;T.q+=r.n;T.c+=r.c;T.w+=r.w;T.b+=r.skip}});
  const n=rows.length,avgPct=T.full?T.got/T.full*100:0,avgGP=T.gps/n,nFail=rows.filter(r=>!r.ok&&!r.abs).length,nAbs=rows.filter(r=>r.abs).length,nPass=rows.filter(r=>r.ok).length,pass=avgPct>=OVP;
  const colOn=COLS.filter(c=>cfg.cols[c[0]]);
- const cell=(k,r,i)=>{switch(k){case'sl':return bn(i+1);case'date':return bn(dstr(r.ts));case'exam':return`<td class="l">${esc(r.exam)}${r.etype?' <small>('+esc(r.etype)+')</small>':''}</td>`;case'sub':return esc(r.sub||'—');case'cat':return esc(catOf(r));case'set':return esc(r.set||'—');case'ser':return esc(r.ser||'—');
+ const cell=(k,r,i)=>{switch(k){case'sl':return bn(i+1);case'date':return bn(dstr(r.ts));case'exam':return`<td class="l">${esc(r.exam)}${r.etype?' <small>('+esc(r.etype)+')</small>':''}${r.detail?'<br><small>'+esc(r.detail)+'</small>':''}</td>`;case'sub':return esc(r.sub||'—');case'cat':return esc(catOf(r));case'set':return esc(r.set||'—');case'ser':return esc(r.ser||'—');
   case'pt':return esc(r.pt||'—');case'ch':return r.ch?`<td class="l">${esc(r.ch)}</td>`:'—';case'std':return esc(r.std||'—');case'wm':return r.parts&&r.parts.w?bn(f2(+r.parts.w.got||0))+'/'+bn(f2(+r.parts.w.full||0)):'—';case'mm':return r.parts&&r.parts.m?bn(f2(+r.parts.m.got||0))+'/'+bn(f2(+r.parts.m.full||0)):'—';case'res':return r.abs?'অনুপস্থিত':r.ok?'<b>পাস</b>':'<b><u>ফেল</u></b>';case'q':return r.hasQ?bn(r.n):'—';case'c':return r.hasQ?bn(r.c):'—';case'w':return r.hasQ?bn(r.w):'—';case'b':return r.hasQ?bn(r.skip):'—';case'neg':return r.hasQ?bn(f2(r.negLoss||0)):'—';case'full':return bn(f2(r.full));case'pm':return bn(f2(r1(r.pm)));case'got':return`<b>${bn(f2(r.score))}</b>`;case'pct':return bn(f2(r1(r.pct)))+'%';case'lg':return r.g;case'gp':return bn(r.gpv.toFixed(2));case'hi':return r.hi===undefined?'—':bn(f2(r.hi));case'rk':return r.rank?bn(r.rank)+'/'+bn(r.of):'—'}return''};
  const td=(k,r,i)=>{const v=cell(k,r,i);return v.startsWith('<td')?v:`<td>${v}</td>`};
  const lead=colOn.filter(c=>LEAD.includes(c[0])).length;
@@ -5042,7 +5117,7 @@ const MX=(()=>{
   if(e.target.id=='mx_qc'){qbGrid(Math.min(40,+$('mx_qn').value||0));live()}});
  layout();onSub();live();
  function resetMarks(){['mx_wg','mx_mc','mx_mw','mx_mb','mx_mg','mx_gr','mx_rem'].forEach(i=>{$(i).value='';delete $(i).dataset.man});$('mx_att').value='';QA('#mx_qb input').forEach(e=>e.value='');$('mx_ser').value='';delete $('mx_wg').dataset.man}
- function resetAll(){all().forEach(e=>{if(e.type=='checkbox'){if(e.id!='mx_keep'&&e.id!='mx_pp')e.checked=false}else if(e.tagName=='SELECT')e.selectedIndex=0;else e.value=''});chk=new Set();$('mx_mpm').value='1';$('mx_mneg').value='0.25';$('mx_pp').checked=true;$('mp_ec').value=state.cat||CATS[0];QA('#mx .mxa').forEach(e=>delete e.dataset.man);$('mx_qb').innerHTML='';layout();onSub();live()}
+ function resetAll(){all().forEach(e=>{if(e.type=='checkbox'){if(e.id!='mx_keep'&&e.id!='mx_pp')e.checked=false}else if(e.tagName=='SELECT')e.selectedIndex=0;else e.value=''});chk=new Set();$('mx_det').value='';$('mx_mpm').value='1';$('mx_mneg').value='0.25';$('mx_pp').checked=true;$('mp_ec').value=state.cat||CATS[0];QA('#mx .mxa').forEach(e=>delete e.dataset.man);$('mx_qb').innerHTML='';layout();onSub();live()}
  function setEdit(id,old){edit=id;editOld=old;$('mp_add').textContent=id?'✔ আপডেট করো':'+ এই পরীক্ষা যোগ করো';$('mx_cancel').hidden=!id;sec.classList.toggle('mxedit',!!id)}
  function fill(x){setEdit(x.id,x);const sv=(i,v)=>{$(i).value=v==null?'':v};
   sv('mx_et',x.etype);sv('mx_std',x.std);sv('mx_dept',x.dept);sv('mx_en',x.exam);sv('mx_ed',x.date);sv('mx_dur',x.dur);sv('mx_set',x.set);sv('mx_ser',x.serial);sv('mx_att',x.absent?'1':'');
@@ -5054,7 +5129,7 @@ const MX=(()=>{
   if(P.w){sv('mx_wt',P.w.type);sv('mx_wf',P.w.full);sv('mx_wp',P.w.pass);sv('mx_wpp',P.w.ppc);sv('mx_wg',P.w.got);$('mx_wg').dataset.man='1';if(P.w.qb&&P.w.qb.length){$('mx_qn').value=P.w.qb.length;qbGrid(P.w.qb.length,P.w.qb)}}
   if(P.m){sv('mx_mn',P.m.n);sv('mx_mpm',P.m.pm);sv('mx_mneg',P.m.neg);sv('mx_mc',P.m.c);sv('mx_mw',P.m.w);sv('mx_mb',P.m.b);sv('mx_mp',P.m.pass);sv('mx_mpp',P.m.ppc);sv('mx_mf',P.m.full);sv('mx_mg',P.m.got);const a=mcq();if(a.full!==P.m.full)$('mx_mf').dataset.man='1';if(a.got!==P.m.got)$('mx_mg').dataset.man='1'}
   if(!x.parts){/* পুরনো রেকর্ড: শুধু মোট */$('mp_ec').value=x.cat||CATS[2];layout();sv('mx_wf',x.full);sv('mx_wg',x.got);$('mx_wg').dataset.man='1';sv('mx_wp',x.passm);if(x.c!==''&&x.c!=null){$('mp_ec').value=CATS[1];layout();sv('mx_mc',x.c);sv('mx_mw',x.w);sv('mx_mb',x.b);sv('mx_mf',x.full);sv('mx_mg',x.got);$('mx_mf').dataset.man='1';$('mx_mg').dataset.man='1';sv('mx_mp',x.passm)}}
-  sv('mx_gr',x.grace);sv('mx_tp',x.passm&&P.w&&P.m?x.passm:'');$('mx_pp').checked=!!x.partPass||!(P.w&&P.m);sv('mx_rem',x.remark);renderChs();live();sec.scrollIntoView({behavior:'smooth',block:'start'})}
+  sv('mx_det',x.detail);sv('mx_gr',x.grace);sv('mx_tp',x.passm&&P.w&&P.m?x.passm:'');$('mx_pp').checked=!!x.partPass||!(P.w&&P.m);sv('mx_rem',x.remark);renderChs();live();sec.scrollIntoView({behavior:'smooth',block:'start'})}
  async function save(){const roll=nr($('mp_roll').value),m=$('mp_msg');
   if(!roll){alert('আগে রোল দিন');return false}
   const et=$('mx_et').value,en=$('mx_en').value.trim();if(!et&&!en){alert('পরীক্ষার ধরন বা নাম দিন');return false}
@@ -5062,7 +5137,7 @@ const MX=(()=>{
   const r=read();if(!r.any){alert('প্রশ্নের ধরন বাছুন');return false}
   if(!r.absent){for(const k in r.parts){const p=r.parts[k],l=k=='w'?'লিখিত / সৃজনশীল':'MCQ';if(p.full==null){alert(l+' অংশের পূর্ণমান দিন');return false}if(p.got==null){alert(l+' অংশের প্রাপ্ত নম্বর দিন (MCQ-তে সঠিক/ভুল দিলেও হবে)');return false}if(p.got>p.full+1e-9&&!confirm(l+': প্রাপ্ত নম্বর পূর্ণমানের বেশি। তবু রাখবেন?'))return false}}
   const subs=subsSel(),mq=r.parts.m,a=mcq();let ser=$('mx_ser').value.trim();const used=new Set(X.EX().filter(x=>x.id!=edit).map(x=>x.serial));if(!ser){do{ser=String(Math.floor(100000+Math.random()*900000))}while(used.has(ser))}
-  const rec={id:edit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),roll,exam:en||et,etype:et,std:$('mx_std').value,dept:$('mx_dept').value,cat:r.cat,date:$('mx_ed').value,dur:$('mx_dur').value,sub:subs.join(', '),subs,pt:$('mx_pt').value,chk:[...chk],chx:$('mx_chx').value.split(/[,،।\n]/).map(x=>x.trim()).filter(Boolean),chs:chLabels(),set:$('mx_set').value.trim(),serial:ser,absent:r.absent,full:r.full,got:r.got,passm:r.passm,partPass:r.partPass,grace:r.grace||'',remark:$('mx_rem').value.trim(),parts:r.parts,
+  const rec={id:edit||Date.now().toString(36)+Math.random().toString(36).slice(2,5),roll,exam:en||et,etype:et,std:$('mx_std').value,dept:$('mx_dept').value,cat:r.cat,date:$('mx_ed').value,dur:$('mx_dur').value,sub:subs.join(', '),subs,pt:$('mx_pt').value,chk:[...chk],detail:($('mx_det')||{}).value||'',chx:$('mx_chx').value.split(/[,،।\n]/).map(x=>x.trim()).filter(Boolean),chs:chLabels(),set:$('mx_set').value.trim(),serial:ser,absent:r.absent,full:r.full,got:r.got,passm:r.passm,partPass:r.partPass,grace:r.grace||'',remark:$('mx_rem').value.trim(),parts:r.parts,
    c:mq&&mq.c!=null?mq.c:'',w:mq&&mq.c!=null?(mq.w||0):'',b:mq&&mq.b!=null?mq.b:'',negl:mq&&mq.c!=null?R2((mq.w||0)*(mq.neg||0)):0,t:editOld?editOld.t:Date.now(),u:Date.now()};
   if(r.absent){rec.got=0}
   await X.putEx(rec);const was=!!edit;
@@ -5093,9 +5168,9 @@ syncInputs();
  d.addEventListener('click',e=>{const b=e.target.closest('[data-sr]');if(b){Q('#sq_q').value=b.dataset.sr;Q('#sq_go').click()}})})();
 window.__sqHook=(roll,o)=>{
  const w=document.createElement('div');w.className='mpx';
- w.innerHTML='<div class="bar"><button class="p" type="button" data-x="res">📋 শিক্ষার্থীর রেজাল্ট দেখুন</button><button type="button" data-x="mp">📝 মার্কশিট প্রস্তুত</button></div><div class="mpxp" hidden><div class="pkh"></div><div class="bar"><button class="p" type="button" data-x="mk">📄 বাছাই করা পরীক্ষা দিয়ে রেজাল্ট শিট</button><button type="button" data-x="pr">🖨 প্রিন্ট / PDF</button><span class="mpxm" style="font-weight:700"></span></div></div>';
+ w.innerHTML='<div class="bar"><button class="p" type="button" data-x="res">📋 শিক্ষার্থীর রেজাল্ট দেখুন</button><button type="button" data-x="mp">📝 মার্কশিট প্রস্তুত</button></div><div class="mpxp"><div class="pkh"></div><div class="bar"><button class="p" type="button" data-x="mk">📄 বাছাই করা পরীক্ষা দিয়ে রেজাল্ট শিট</button><button type="button" data-x="pr">🖨 প্রিন্ট / PDF</button><span class="mpxm" style="font-weight:700"></span></div></div>';
  const first=o.querySelector('.bar');first?first.after(w):o.prepend(w);
- const host=w.querySelector('.pkh');
+ const host=w.querySelector('.pkh');picker(host,roll,'');
  w.addEventListener('click',async ev=>{const b=ev.target.closest('[data-x]');if(!b)return;const k=b.dataset.x;
   if(k=='res'){const p=w.querySelector('.mpxp');p.hidden=!p.hidden;if(!p.hidden&&!host.firstChild)picker(host,roll,'')}
   else if(k=='mp')openMp(roll);
@@ -5122,14 +5197,14 @@ function build(px,anchor){if(document.getElementById(px+'_xbox')||!anchor)return
 <label>বিভাগ<select id="${px}_xdept"><option value="">— বাছুন —</option>${o(window.__DEPT)}</select></label>
 <label>বিষয় (বাংলা / English)<select id="${px}_xsub"><option value="">— বাছুন —</option>${o(SUBS.map(s=>[s,__bil(s)]))}</select></label>
 <label>পত্র<select id="${px}_xpt">${o(PTS)}</select></label></div>
-<div id="${px}_xch"></div><label style="display:block;margin-top:4px">নিজে অধ্যায়/টপিক (কমা দিয়ে)<input id="${px}_xcx" style="width:100%"></label>`;
- anchor.after(box);
+<div class="rxp"><div id="${px}_xch"></div><label style="display:block;margin-top:4px">নিজে অধ্যায়/টপিক (কমা দিয়ে)<input id="${px}_xcx" style="width:100%"></label></div>`;
+ anchor.after(box);__chTabs(box.querySelector('.rxp'),px+'_xdet',()=>[...box.querySelectorAll('[data-k]:checked')].map(c=>c.parentNode.textContent.trim()));
  const draw=()=>{const h=box.querySelector('#'+px+'_xch');h.innerHTML='';const s=$('#'+px+'_xsub').value;papers(s,$('#'+px+'_xpt').value).forEach(pi=>{const d=CHD[s][pi],det=document.createElement('details');det.open=true;det.innerHTML=`<summary>${esc(s)}${CHD[s].length>1?' — '+bnd(pi+1)+'ম পত্র':''} অধ্যায় (একাধিক বাছা যাবে)</summary><div style="display:flex;flex-wrap:wrap;gap:3px 12px">${d.map((nm,i)=>`<label style="flex-direction:row;gap:4px;align-items:center;font-size:12px"><input type="checkbox" data-k="${esc(s)}|${pi}|${i+1}"${ST[px].has(s+'|'+pi+'|'+(i+1))?' checked':''}> ${bnd(i+1)}. ${esc(nm)}</label>`).join('')}</div>`;h.appendChild(det)})};
  box.addEventListener('change',e=>{const t=e.target;if(t.dataset.k){t.checked?ST[px].add(t.dataset.k):ST[px].delete(t.dataset.k)}else if(t.id==px+'_xsub'||t.id==px+'_xpt')draw()});draw()}
 window.__meta=function(px){const g=id=>{const e=document.getElementById(px+id);return e?e.value.trim():''},sub=g('_xsub'),chs=[];
  if(sub)papers(sub,g('_xpt')).forEach(pi=>CHD[sub][pi].forEach((nm,i)=>{if(ST[px]&&ST[px].has(sub+'|'+pi+'|'+(i+1)))chs.push((CHD[sub].length>1?bnd(pi+1)+'ম পত্র · ':'')+'অধ্যায় '+bnd(i+1)+' ('+nm+')')}));
  g('_xcx').split(/[,،।]/).map(x=>x.trim()).filter(Boolean).forEach(x=>chs.push(x));
- return{etype:g('_xet'),std:g('_xstd'),dept:g('_xdept'),sub:sub,pt:g('_xpt'),chs:chs}};
+ return{detail:g('_xdet'),etype:g('_xet'),std:g('_xstd'),dept:g('_xdept'),sub:sub,pt:g('_xpt'),chs:chs}};
 function tryBuild(){let n=0;[['md','#md_ch'],['m5','#m5_ch'],['n2','#n2_ch']].forEach(([px,sel])=>{const e=$(sel);if(e){const l=e.closest('label');if(l){build(px,l);n++}}});return n}
 let tries=0;const iv=setInterval(()=>{tryBuild();tries++},1500);
 })();
@@ -5321,20 +5396,37 @@ function mkRec(roll,exam,ser,subs,ex){ex=ex||{};const E=evalSubs(subs,CFG.pass),
 function gather(){const RS=window.__uoRS;if(!RS)return{recs:[],bad:[]};const map={},bad=[],KEYS=RS.KEYS(),wfa=+(($('#rs_wf')||{}).value)||0,num=v=>(v===''||v==null||isNaN(+v))?null:+v;
  RS.list().forEach(it=>{const s=it.s,c=it.c,ser=String((s&&s.ser)||(c&&c.ser)||''),roll=nr(String((s&&s.roll)||(c&&c.roll)||'')).replace(/\s/g,'');
   if(!/^\d+$/.test(roll)){bad.push((roll||'রোল নেই')+' · সিরিয়াল '+(ser||'?'));return}
-  const K=KEYS[(s&&(s.use||s.ser))||ser]||null,exam=(CFG.et||'').trim()||(K&&K.exam)||'ভার্সিটি অ্যাডমিশন টেস্ট',key=roll+'|'+exam;
-  const m=map[key]=map[key]||{roll,exam,ser,subs:Array.from({length:6},()=>({w:{},m:{}})),ex:{}},R=RS.calc(it);
+  const K=KEYS[(s&&(s.use||s.ser))||ser]||null,prev=K?[]:uaRecs().filter(x=>x.roll==roll&&x.serial==ser),exam=(CFG.et||'').trim()||(K&&K.exam)||(prev.length==1&&prev[0].exam)||'ভার্সিটি অ্যাডমিশন টেস্ট',key=roll+'|'+exam;
+  const m=map[key]=map[key]||{roll,exam,ser,subs:Array.from({length:6},()=>({w:{},m:{}})),ex:{},msrc:{}},R=RS.calc(it);
   R.rows.forEach((r,b)=>{const ci=idx(r.nm,b),mk=K&&K.mk&&K.mk[ci]?K.mk[ci]:{},cs=c&&c.subs&&c.subs[ci]?c.subs[ci]:null,D=m.subs[ci];
    const wFull=num(CFG.wf[ci])||num(mk.w)||wfa||0;if(r.w!=null||wFull){if(r.w!=null)D.w.got=r.w;if(wFull)D.w.full=wFull}
    let mg=null,mf=num(CFG.mf[ci]);
-   if(r.m!=null&&!r.na){mg=r.m;mf=mf||(r.S&&r.S.full)||num(mk.m)||0}
-   else if(cs&&cs.m!==''&&cs.m!=='?'&&cs.m!=null){mg=+cs.m;mf=mf||num(mk.m)||0}
+   if(r.m!=null&&!r.na&&!(r.S&&!r.S.n)){mg=r.m;m.msrc[ci]='scan';mf=mf||(r.S&&r.S.full)||num(mk.m)||0}
+   else if(cs&&cs.m!==''&&cs.m!=='?'&&cs.m!=null){mg=+cs.m;m.msrc[ci]='cq';mf=mf||num(mk.m)||0}
    else mf=r.na?0:(mf||num(mk.m)||0);
    if(mg!=null)D.m.got=mg;if(mf)D.m.full=mf});
   if(c){const n=c.names||{},k=n.ink||[];if(k[2]>.006&&n.s2)m.ex.sigS=n.s2;else if(k[1]>.006&&n.s1)m.ex.sigS=n.s1;if(k[0]>.006&&n.si)m.ex.sigI=n.si;if(n.c)m.ex.nm=n.c}});
- return{recs:Object.values(map).map(m=>mkRec(m.roll,m.exam,m.ser,m.subs,m.ex)),bad}}
+ return{recs:Object.values(map).map(m=>{const r=mkRec(m.roll,m.exam,m.ser,m.subs,m.ex);r.uadm.msrc=m.msrc;return r}),bad}}
+/* ---------- সেভ করা রেকর্ডের সাথে মার্জ ---------- */
+function uaRecs(){const X=SRX();return X&&X.EX?X.EX().filter(x=>x&&x.uadm&&String(x.id).indexOf('uadm|')===0):[]}
+const subsOf=r=>r.uadm.rows.map(x=>({w:{full:x.w.f||'',got:x.w.g==null?'':x.w.g},m:{full:x.m.f||'',got:x.m.g==null?'':x.m.g}}));
+/* নতুন স্ক্যানে ফাঁকা অংশ আগের নম্বর মোছে না; হাতে এডিট সবার উপরে; MCQ OMR-এর দশমিক নম্বর লিখিত শিটের পূর্ণসংখ্যার চেয়ে অগ্রাধিকার পায় */
+function mergeOld(n){const old=uaRecs().find(x=>x.id==n.id);if(!old)return n;const O=subsOf(old),S=subsOf(n),edit=old.uadm.edit||{},om=old.uadm.msrc||{},msrc=Object.assign({},om);
+ S.forEach((s,i)=>['w','m'].forEach(k=>{const a=s[k],b=O[i][k];if(!a.full)a.full=b.full;
+  if(edit[k+i]!==undefined)a.got=edit[k+i];else if(a.got===''||(k=='m'&&om[i]=='scan'&&(n.uadm.msrc||{})[i]=='cq'))a.got=b.got;else if(k=='m')msrc[i]=(n.uadm.msrc||{})[i]}));
+ const r=mkRec(n.roll,n.exam,n.serial||old.serial,S,{sigS:n.uadm.sigS,sigI:n.uadm.sigI,nm:n.uadm.nm,src:n.uadm.src});r.uadm.msrc=msrc;r.uadm.edit=edit;return r}
+/* টেবিল: এখনকার স্ক্যান + আগে সেভ করা (অন্য ডিভাইস থেকে সিঙ্ক হওয়া সহ) সব রেকর্ড */
+let VIEW=[];
+function listRecs(){const m=new Map(uaRecs().map(r=>[r.id,r]));gather().recs.forEach(r=>{if(!m.has(r.id))m.set(r.id,r)});return[...m.values()].sort((a,b)=>(b.u||0)-(a.u||0))}
+async function editCell(inp){const old=VIEW[+inp.dataset.uar_],key=inp.dataset.uae,k=key[0],i=+key.slice(1),X=SRX();if(!old||!X||!X.putEx)return;
+ const v=inp.value.trim().replace(/[০-৯]/g,d=>BD.indexOf(d)).replace(',','.');
+ if(v!==''&&!/^-?(\d+(\.\d*)?|\.\d+)$/.test(v)){alert('শুধু সংখ্যা দিন (দশমিক চলবে)');render();return}
+ const S=subsOf(old),full=+S[i][k].full||0;if(v!==''&&full&&+v>full){alert('প্রাপ্ত নম্বর পূর্ণমান ('+full+')-এর বেশি হতে পারে না');render();return}
+ S[i][k].got=v===''?'':R2(+v);const edit=Object.assign({},old.uadm.edit),msrc=Object.assign({},old.uadm.msrc);if(v===''){delete edit[key];if(k=='m')delete msrc[i]}else edit[key]=S[i][k].got;
+ const r=mkRec(old.roll,old.exam,old.serial,S,{src:old.uadm.src});r.uadm.edit=edit;r.uadm.msrc=msrc;await X.putEx(r);try{window.__gmark&&window.__gmark()}catch(_){}render()}
 let LAST=lg('uadm_last',{});
 async function save(quiet){const X=SRX();if(!X||!X.putEx){if(!quiet)alert('ডেটাবেস মডিউল পাওয়া যায়নি');return}
- const{recs,bad}=gather();let n=0;for(const r of recs){const sig=JSON.stringify([r.got,r.full,r.uadm.rows.map(x=>[x.w.g,x.w.f,x.m.g,x.m.f]),!!r.uadm.sigS,!!r.uadm.sigI,r.serial]);if(LAST[r.id]===sig)continue;try{await X.putEx(r);LAST[r.id]=sig;n++}catch(_){}}
+ const{recs,bad}=gather();let n=0;for(const r of recs){const sig=JSON.stringify([r.got,r.full,r.uadm.rows.map(x=>[x.w.g,x.w.f,x.m.g,x.m.f]),!!r.uadm.sigS,!!r.uadm.sigI,r.serial]);if(LAST[r.id]===sig)continue;try{await X.putEx(mergeOld(r));LAST[r.id]=sig;n++}catch(_){}}
  ls('uadm_last',LAST);const m=$('#ua_msg');if(m)m.innerHTML=(n?'✅ <b>'+bn(n)+'টি</b> রেজাল্ট ডেটাবেসে সেভ/মার্জ হয়েছে। ':(quiet?'':'নতুন কোনো পরিবর্তন নেই। '))+(bad.length?'<span style="color:#b00">রোল পড়া যায়নি (হাতে ঠিক করুন): '+bad.map(esc).join('; ')+'</span>':'');
  try{window.__gmark&&window.__gmark()}catch(_){}render();return recs}
 /* ---------- মার্কশিট (PDF) ---------- */
@@ -5356,11 +5448,12 @@ function show(html,print){const RS=window.__uoRS;if(!RS)return;const pg=$('#pg')
 /* ---------- ইউআই: স্ক্যান ট্যাবের ভিতরে ---------- */
 const up5=$('#up5');
 function cellTxt(x){if(!x.f)return'—';if(x.g==null)return'<small>বাকি</small>';return`<small class="${x.st=='fail'?'no':'ok'}">${f2(x.g)}/${f2(x.f)} ${x.gr}${x.st=='fail'?' ✘':' ✔'}</small>`}
-function render(){const o=$('#ua_tb');if(!o)return;const{recs}=gather();if(!recs.length){o.innerHTML='<p class="note">স্ক্যান করা শিট এলে এখানে মার্জ হয়ে দেখাবে।</p>';return}
- o.innerHTML='<table class="uo-tb"><tr><th>রোল</th><th>পরীক্ষা</th>'+NAMES.map(n=>`<th>${n}<br><small>লিখিত | MCQ</small></th>`).join('')+'<th>মোট</th><th>ফলাফল</th><th></th></tr>'+recs.map((r,i)=>{const U=r.uadm;return`<tr><td>${esc(r.roll)}</td><td>${esc(r.exam)}</td>${U.rows.map(x=>`<td>${cellTxt(x.w)}${cellTxt(x.m)}</td>`).join('')}<td>${f2(r.got)}/${f2(r.full)}<small>${pc(U.tp)} · ${U.gr||'—'}</small></td><td class="${U.st=='fail'?'no':U.st=='pass'?'ok':''}">${U.st=='fail'?'ফেল':U.st=='pass'?'পাস':'অসম্পূর্ণ'}</td><td><button type="button" data-uap="${i}">PDF</button></td></tr>`}).join('')+'</table>'}
+function render(){const o=$('#ua_tb');if(!o)return;VIEW=listRecs();if(!VIEW.length){o.innerHTML='<p class="note">স্ক্যান করা শিট এলে এখানে মার্জ হয়ে দেখাবে।</p>';return}
+ const inp=(x,n,key,lab)=>`<input data-uae="${key}" data-uar_="${n}" value="${x.g==null?'':x.g}" placeholder="${lab}" title="${lab}${x.f?' (পূর্ণমান '+x.f+')':''}" inputmode="decimal" style="width:48px${x.st=='fail'?';color:#b00':''}">`;
+ o.innerHTML='<table class="uo-tb"><tr><th>রোল</th><th>পরীক্ষা</th>'+NAMES.map(n=>`<th>${n}<br><small>লিখিত | MCQ</small></th>`).join('')+'<th>মোট</th><th>ফলাফল</th><th></th></tr>'+VIEW.map((r,i)=>{const U=r.uadm;return`<tr><td>${esc(r.roll)}</td><td>${esc(r.exam)}</td>${U.rows.map((x,j)=>`<td style="white-space:nowrap">${inp(x.w,i,'w'+j,'লিখিত')} ${inp(x.m,i,'m'+j,'MCQ')}</td>`).join('')}<td>${f2(r.got)}/${f2(r.full)}<small>${pc(U.tp)} · ${U.gr||'—'}</small></td><td class="${U.st=='fail'?'no':U.st=='pass'?'ok':''}">${U.st=='fail'?'ফেল':U.st=='pass'?'পাস':'অসম্পূর্ণ'}</td><td><button type="button" data-uap="${i}">PDF</button></td></tr>`}).join('')+'</table>'}
 if(up5){
  up5.insertAdjacentHTML('afterbegin',`<fieldset id="ua_db"><legend>🎓 ভার্সিটি অ্যাডমিশন — রেজাল্ট ডেটাবেস (৬ বিষয় × লিখিত + MCQ)</legend>
-<p class="note">নিচের স্মার্ট স্ক্যানে MCQ OMR ও লিখিত OMR (প্রথম পৃষ্ঠা) দুটোই দিন — <b>রোল + সিরিয়াল</b> ধরে নিজে মার্জ হয়ে শিক্ষার্থীর ডেটাবেসে পরীক্ষার শিরোনামের নিচে ৬ বিষয়ের লিখিত ও MCQ নম্বর সেভ হবে। লিখিত OMR-এ MCQ বৃত্ত ভরাট না থাকলে MCQ স্ক্যান থেকে আসবে; MCQ স্ক্যান পরে করলেও আগের লিখিত নম্বর অক্ষত থেকে মার্জ হবে। নিরীক্ষকের স্বাক্ষর ক্রপ হয়ে সেভ হয় ও PDF-এ বসে।</p>
+<p class="note">নিচের স্মার্ট স্ক্যানে MCQ OMR ও লিখিত OMR (প্রথম পৃষ্ঠা) দুটোই দিন — <b>রোল + সিরিয়াল</b> ধরে নিজে মার্জ হয়ে শিক্ষার্থীর ডেটাবেসে পরীক্ষার শিরোনামের নিচে ৬ বিষয়ের লিখিত ও MCQ নম্বর সেভ হবে। লিখিত OMR-এ MCQ বৃত্ত ভরাট না থাকলে MCQ স্ক্যান থেকে আসবে; MCQ স্ক্যান পরে করলেও আগের লিখিত নম্বর অক্ষত থেকে মার্জ হবে। নিচের টেবিলের যেকোনো ঘরে দশমিকসহ নম্বর এডিট করা যায়; হাতে দেওয়া নম্বর পরের স্ক্যানে বদলায় না (ঘর ফাঁকা করলে আবার স্ক্যান থেকে নেওয়া যাবে)। নিরীক্ষকের স্বাক্ষর ক্রপ হয়ে সেভ হয় ও PDF-এ বসে।</p>
 <div class="g"><label>পরীক্ষার শিরোনাম (ফাঁকা = প্রশ্নপত্র তৈরির সময় দেওয়া নাম)<input id="ua_et" placeholder="ভার্সিটি অ্যাডমিশন টেস্ট ১"></label><label>পাস শতকরা (প্রতিটি বিষয়ের লিখিত ও MCQ আলাদা)<input id="ua_ps" type="number" min="0" max="100" step="1"></label></div>
 <details><summary>প্রতি বিষয়ের পূর্ণমান (ফাঁকা = প্রশ্নপত্র/স্ক্যান থেকে স্বয়ংক্রিয়)</summary><table class="uo-tb"><tr><th>বিষয়</th><th>লিখিত পূর্ণমান</th><th>MCQ পূর্ণমান</th></tr>${NAMES.map((n,i)=>`<tr><td>${n}</td><td><input type="number" min="0" step="any" data-uaf="w${i}" style="width:80px"></td><td><input type="number" min="0" step="any" data-uaf="m${i}" style="width:80px"></td></tr>`).join('')}</table></details>
 <div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="ua_au"> স্ক্যানের সাথে সাথে স্বয়ংক্রিয় সেভ/মার্জ</label><button type="button" class="p" id="ua_sv">💾 ডেটাবেসে সেভ / মার্জ করো</button><button type="button" id="ua_pa">🖨 সবার ফলাফল শিট PDF</button></div><div id="ua_msg" class="note"></div><div id="ua_tb" style="overflow-x:auto"></div></fieldset>`);
@@ -5368,7 +5461,8 @@ if(up5){
  let tm=0;const sched=()=>{if(!CFG.auto)return;clearTimeout(tm);tm=setTimeout(()=>save(true),1500)};
  up5.addEventListener('input',e=>{const t=e.target;if(t.id=='ua_et')CFG.et=t.value;else if(t.id=='ua_ps')CFG.pass=+t.value||75;else if(t.dataset.uaf){const k=t.dataset.uaf;CFG[k[0]=='w'?'wf':'mf'][+k.slice(1)]=t.value}else if(t.id=='rs_wf'){}else return;saveCfg();render();sched()});
  up5.addEventListener('change',e=>{if(e.target.id=='ua_au'){CFG.auto=e.target.checked?1:0;saveCfg();sched()}});
- up5.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ua_sv')save(false);else if(b.id=='ua_pa'){const r=await save(true)||gather().recs;if(!r.length)return alert('আগে স্ক্যান করুন');show(r.map(sheet).join(''),true)}else if(b.dataset.uap!==undefined){const{recs}=gather(),r=recs[+b.dataset.uap];if(r){await save(true);show(sheet(r),false)}}});
+ up5.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='ua_sv')save(false);else if(b.id=='ua_pa'){await save(true);const r=listRecs();if(!r.length)return alert('আগে স্ক্যান করুন');show(r.map(sheet).join(''),true)}else if(b.dataset.uap!==undefined){const id=(VIEW[+b.dataset.uap]||{}).id;await save(true);const r=listRecs().find(x=>x.id==id);if(r)show(sheet(r),false)}});
+ up5.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.uae)editCell(e.target)});
  ['#cq_res','#us_res'].forEach(s=>{const el=$(s);if(el)new MutationObserver(()=>{render();sched()}).observe(el,{childList:true})});
  document.addEventListener('click',e=>{const us=e.target.closest('#ul2 [data-us]');if(us&&us.dataset.us=='5')setTimeout(render,50)});render()}
 /* ---------- হাতে নম্বর এন্ট্রি (মার্কশিট প্রস্তুত ট্যাবে) ---------- */
