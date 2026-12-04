@@ -6832,7 +6832,10 @@ function read(cv){const k=Math.min(1,1800/Math.max(cv.width,cv.height)),w=Math.r
   const sc=ref*5+tm;if(sc>best){best=sc;H=T}}
  if(!H||best<3.5)throw new Error('এটি EFSDSC ৫০-প্রশ্নের OMR বলে মিলছে না, অথবা ছবি অস্পষ্ট');
  const bub=(X,Y)=>stat(H,X,Y,9,paperAt(H,X,Y));
- const one=a=>{const f=a.map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]);if(f[0][0]<.5)return-1;if(f[1]&&f[1][0]>=.5&&f[1][0]>f[0][0]*.7)return-2;return f[0][1]};
+ /* খালি বৃত্তের স্বাভাবিক কালির মাত্রা এই ছবি থেকেই মেপে সীমা ঠিক করা (মোটা/ফ্যাকাশে প্রিন্ট সামলাতে) */
+ const base=[];for(const q of['a1','a2'])G[q][1].forEach(Y=>G[q][0].forEach(X=>base.push(bub(X,Y))));base.sort((a,b)=>a-b);if(base[base.length*.4|0]>.62)throw new Error('ছবি বা প্রিন্ট অতিরিক্ত গাঢ়/ঝাপসা — আবার পরিষ্কার ছবি তুলুন বা নতুন করে প্রিন্ট করুন');
+ const TH=Math.min(.82,Math.max(.5,base[base.length*.4|0]+.2));
+ const one=a=>{const f=a.map((v,i)=>[v,i]).sort((p,q)=>q[0]-p[0]);if(f[0][0]<TH)return-1;if(f[1]&&f[1][0]>=TH&&f[1][0]>f[0][0]*.7)return-2;return f[0][1]};
  const num=gr=>gr[0].map(X=>{const v=one(gr[1].map(Y=>bub(X,Y)));return v<0?'?':v}).join('');
  const ans=[];for(const q of['a1','a2'])G[q][1].forEach(Y=>ans.push(one(G[q][0].map(X=>bub(X,Y)))));
  const sub=G.sub[0].map((X,c)=>{const v=one((c?G.sub[1]:G.sub[1].slice(0,4)).map(Y=>bub(X,Y)));return v<0?'?':v}).join('');
