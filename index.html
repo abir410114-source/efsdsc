@@ -276,6 +276,27 @@ table.rt{width:100%;border-collapse:collapse;font-size:.92em}table.rt th,table.r
 .qimg{text-align:right;margin-top:.8mm}.qimg img{display:inline-block;object-fit:contain;object-position:right bottom;margin-left:1.5mm;vertical-align:bottom}
 .qfig{text-align:center;margin:.8mm 0}.qfig img{display:block;margin:0 auto;max-width:100%;object-fit:contain}
 .qq .qimg,.qq .qfig{break-inside:avoid}
+</style><style id="qfix_css">
+/* প্রশ্নপত্রের হেডার: সাদা-কালো কার্ভ বর্ডার বক্স, কোনো শেড নেই */
+.qh2{border:1.4px solid #000!important;border-radius:4mm;padding:1.8mm 3mm 2mm;background:#fff!important;box-shadow:none!important;box-sizing:border-box}
+.qp>.qh:not(.c),.mdq>.qh:not(.c){border:1.4px solid #000!important;border-radius:4mm;padding:1.8mm 3mm;background:#fff!important;box-shadow:none!important;box-sizing:border-box}
+.qsheet .qq img,.mdsheet .qq img{max-width:100%}
+/* প্রশ্নপত্র-সংক্রান্ত সেটিংস: সাদা, মিনিমাল */
+#h,#i,#j,#l{background:#fff!important;color:#111;--bg:#fff;--fg:#111;--mu:#777;--bd:#e6e6e6}
+#h fieldset,#i fieldset,#j fieldset,#l fieldset{border:0!important;border-top:1px solid #eee!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;padding:16px 2px 10px!important;margin:0 0 6px!important}
+#h legend,#i legend,#j legend,#l legend{font-weight:600;font-size:15px;color:#111;padding:0 10px 0 0;background:#fff}
+#h fieldset fieldset,#i fieldset fieldset,#j fieldset fieldset,#l fieldset fieldset{border-top:1px dashed #e8e8e8!important;margin-top:10px!important}
+#h label,#i label,#j label,#l label{color:#777;font-size:12px;letter-spacing:.01em}
+#h input:not([type=checkbox]):not([type=radio]):not([type=file]),#h select,#i input:not([type=checkbox]):not([type=radio]):not([type=file]),#i select,#j input:not([type=checkbox]):not([type=radio]):not([type=file]),#j select,#l input:not([type=checkbox]):not([type=radio]):not([type=file]),#l select{background:#fff!important;color:#111!important;border:0!important;border-bottom:1px solid #ddd!important;border-radius:0!important;box-shadow:none!important;padding:6px 2px!important;outline:0}
+#h input:focus,#h select:focus,#i input:focus,#i select:focus,#j input:focus,#j select:focus,#l input:focus,#l select:focus,#h textarea:focus,#i textarea:focus,#j textarea:focus,#l textarea:focus{border-color:#111!important;outline:0}
+#h textarea,#i textarea,#j textarea,#l textarea{background:#fff!important;color:#111!important;border:1px solid #e6e6e6!important;border-radius:10px!important;box-shadow:none!important;padding:10px!important}
+#h button,#i button,#j button,#l button{background:#fff!important;color:#111!important;border:1px solid #d4d4d4!important;border-radius:999px!important;padding:6px 14px!important;box-shadow:none!important;font-size:13px}
+#h button:hover,#i button:hover,#j button:hover,#l button:hover{border-color:#111!important}
+#h button.p,#i button.p,#j button.p,#l button.p{background:#111!important;color:#fff!important;border-color:#111!important}
+#h .note,#i .note,#j .note,#l .note{color:#888}
+#h details,#i details,#j details,#l details{border:0!important;background:#fff!important}
+#h table,#i table,#j table,#l table{border-collapse:collapse}#h th,#i th,#j th,#l th{background:#fff!important;color:#111;border-bottom:1px solid #111!important}#h td,#i td,#j td,#l td{border-bottom:1px solid #eee!important}
+.aikb{margin:8px 0 12px}.aikb .aipaste textarea{width:100%;box-sizing:border-box}
 </style><style>html{scroll-behavior:smooth}section{animation:efsIn .28s ease both}@keyframes efsIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}button,input,select,textarea,.w nav button{transition:background-color .18s,color .18s,border-color .18s,box-shadow .18s,transform .12s}button:active{transform:scale(.97)}@media print{section{animation:none!important}}
 /* ===== মেডিকেল প্রস্তুতি (OMR-যুক্ত প্রশ্নপত্র) ===== */
 .mdrow{display:flex;height:100%}
@@ -1132,16 +1153,19 @@ document.addEventListener('input',e=>{if(e.target.id=='qp_np'&&e.target.value)$(
 async function qpSerials(n,seed){const out=[];if(vq('qp_sm')=='custom'){const s=parseInt(vq('qp_ss'));if(!(s>=100000&&s+n-1<=999999)){alert('কাস্টম সিরিয়াল ৬ ডিজিটের (১০০০০০–৯৯৯৯৯৯) হতে হবে এবং '+n+'টি পেপারের জন্য পর্যাপ্ত জায়গা থাকতে হবে');return null}for(let i=0;i<n;i++)out.push(String(s+i));return out}
 const used=new Set();for(let i=0;i<n;i++){const h=await sha(seed+'|'+i);let v=parseInt(h.slice(0,8),16)%900000+100000;while(used.has(v))v=v>=999999?100000:v+1;used.add(v);out.push(String(v))}return out}
 function qpFit(){const G={},FS=[];document.querySelectorAll('#mout .qsheet').forEach(s=>{(G[s.dataset.pi||'x']=G[s.dataset.pi||'x']||[]).push(s)});
-Object.values(G).forEach(ss=>{const cols=ss.flatMap(s=>[...s.querySelectorAll('.qcol')]),nodes=cols.flatMap(c=>[...c.children]),realloc=(+ss[0].dataset.np||0)>0,over=c=>c.scrollHeight>c.clientHeight+1;
+Object.values(G).forEach(ss=>{const cols=ss.flatMap(s=>[...s.querySelectorAll('.qcol')]),nodes=cols.flatMap(c=>[...c.children]),RA={v:(+ss[0].dataset.np||0)>0},over=c=>c.scrollHeight>c.clientHeight+1;
 const setF=f=>ss.forEach(s=>{s.querySelector('.qcols').style.fontSize=f.toFixed(2)+'pt'});
 const place=()=>{cols[0].append(...nodes);window.autoOpt&&autoOpt(cols[0]);cols.forEach(c=>c.replaceChildren());let ci=0;for(const n of nodes){cols[ci].append(n);if(over(cols[ci])){if(cols[ci].children.length<2)return false;n.remove();if(++ci>=cols.length)return false;cols[ci].append(n);if(over(cols[ci]))return false}}return true};
-const test=f=>{setF(f);if(realloc)return place();window.autoOpt&&ss.forEach(s=>autoOpt(s));return !cols.some(over)};
-let lo=3,hi=40;if(test(lo)){for(let k=0;k<14;k++){const m=(lo+hi)/2;if(test(m))lo=m;else hi=m}}test(lo);
+const test=f=>{setF(f);if(RA.v)return place();window.autoOpt&&ss.forEach(s=>autoOpt(s));return !cols.some(over)};
+cols.forEach(c=>{c.style.display='';c.style.flexDirection='';c.style.justifyContent=''});nodes.forEach(x=>{x.style.flex=''});
+let lo=3,hi=40;if(!RA.v&&!test(lo))RA.v=true;
+if(test(lo)){for(let k=0;k<14;k++){const m=(lo+hi)/2;if(test(m))lo=m;else hi=m}}else{lo=1.5}
+test(lo);{let gg=0;while(!RA.v&&cols.some(over)&&lo>1.2&&gg++<60){lo-=.1;test(lo)}}
 /* কলামের নিচে ফাঁকা না রাখতে প্রশ্নগুলোর মাঝের গ্যাপ সমানভাবে ছড়িয়ে দেওয়া */
 let lastIdx=-1;cols.forEach((c,i)=>{if(c.children.length)lastIdx=i});
 cols.forEach((c,i)=>{if(c.children.length<2)return;const h=[...c.children].reduce((a,x)=>a+x.offsetHeight,0);if(i<lastIdx||h>c.clientHeight*.8){c.style.display='flex';c.style.flexDirection='column';c.style.justifyContent='space-between';[...c.children].forEach(x=>x.style.flex='none')}});
 ss.forEach(s=>s.dataset.qf=lo.toFixed(1));FS.push(lo)});
-const sm=document.querySelector('#mout .note');if(sm&&FS.length)sm.textContent+=' · ফন্ট '+Math.min(...FS).toFixed(1)+'pt'+(Math.max(...FS)-Math.min(...FS)>.1?' – '+Math.max(...FS).toFixed(1)+'pt':'')}
+const sm=document.querySelector('#mout .note');let clip=0;document.querySelectorAll('#mout .qsheet .qcol').forEach(c=>{const b=c.getBoundingClientRect().bottom;[...c.children].forEach(x=>{if(x.getBoundingClientRect().bottom>b+1.5)clip++})});if(sm&&clip&&!/কাটা/.test(sm.textContent))sm.textContent+=' · ⚠ '+clip+'টি প্রশ্ন কাটা পড়েছে (ছবি বড়?)';if(sm&&FS.length&&!/ফন্ট/.test(sm.textContent))sm.textContent+=' · ফন্ট '+Math.min(...FS).toFixed(1)+'pt'+(Math.max(...FS)-Math.min(...FS)>.1?' – '+Math.max(...FS).toFixed(1)+'pt':'')}
 async function qpRender(Sets){paper();const copies=Math.max(1,+vq('qp_cp')||1),col=+vq('qp_col')||2,per0=Math.max(1,+vq('qp_pp')||25),ol=vq('qp_ol'),lbs=QLB[vq('qp_lb')],nm=vq('qp_nm'),ff=FFM[vq('qp_ff')]||FFM.mix,fs=+vq('qp_fs')||9,lh=+vq('qp_lh')||12,lnh=+vq('qp_ln')||1.25,lgm=vq('qp_lg'),title=vq('qp_title')||vq('qp_exam')||'প্রশ্নপত্র',ses=vq('qp_ses'),now=nowS?nowS():new Date().toLocaleString('en-GB');
 const papers=[];Sets.forEach(S=>{for(let c=0;c<copies;c++)papers.push(S)});const sn=await qpSerials(papers.length,Sets[0].id+'|'+vq('qp_exam'));if(!sn)return;try{qpSaveKeys(papers,sn)}catch(_){}
 const logos=(lgm!='none'&&CUSTLG.qp)?custImg('qp',lh):lgm=='none'?'':lgm=='all'?`<img src="${L[0]}"><img src="${L[1]}"><img src="${L[2]}">`:`<img src="${L[0]}">`,info=[vq('qp_cls'),vq('qp_sub'),vq('qp_time')&&'সময়: '+vq('qp_time'),vq('qp_mk')&&'পূর্ণমান: '+vq('qp_mk'),vq('qp_cen')&&'কেন্দ্র: '+vq('qp_cen'),vq('qp_sh')&&'শিফট: '+vq('qp_sh')].filter(Boolean).join(' · ');
@@ -1155,8 +1179,35 @@ jobs.push([pi,p,ser,S.lab,code])}}
 const sum=`<div class="note no-print">${Sets.length} সেট × ${copies} কপি = ${papers.length}টি পেপার · ${sheets} পৃষ্ঠা · প্রতি পেপারে ${papers[0].qs.length}টি প্রশ্ন · সিরিয়াল ${sn[0]}${sn.length>1?' – '+sn[sn.length-1]:''}</div>`;
 $('#mout').innerHTML=sum+html;
 jobs.forEach(([pi,p,ser,lab,code])=>{try{new QRCode($('#qr'+pi+'_'+p),{text:['EFSDSC','QP',ser,lab,vq('qp_exam'),ses,code].join('|'),width:100,height:100,correctLevel:QRCode.CorrectLevel.M})}catch(_){}if(p==0)try{JsBarcode('#qb'+pi,ser,{format:'CODE128',displayValue:false,margin:0,height:28})}catch(_){}if(p==0)try{new QRCode($('#qh'+pi),{text:['EFSDSC','QP',ser,lab,vq('qp_exam'),vq('qp_code'),code].join('|'),width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
-await mjx($('#mout'));qpFit();$('#mout').scrollIntoView({behavior:'smooth'})}
+await mjx($('#mout'));await imgsReady($('#mout'));qpFit();window.__qpRefit=()=>{try{qpFit()}catch(_){}};document.querySelectorAll('#mout .qsheet img').forEach(i=>i.addEventListener('load',()=>setTimeout(window.__qpRefit,50),{once:true}));setTimeout(window.__qpRefit,900);if(!window.__qpPB){window.__qpPB=1;window.addEventListener('beforeprint',()=>{if(document.querySelector('#mout .qsheet')&&window.__qpRefit)window.__qpRefit()})}$('#mout').scrollIntoView({behavior:'smooth'})}
 QA.qpP=k=>{const S=k=='all'?QS:QS.filter(x=>x.lab==k);if(S.length)qpRender(S)};
+window.imgsReady=async function(el){const im=[...el.querySelectorAll('img')].filter(i=>!(i.complete&&i.naturalWidth));await Promise.all(im.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,5000)}).then(()=>i.decode?i.decode().catch(()=>{}):0)));try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(_){}};
+/* ===== AI উত্তরমালা টুলস (মাস্টার প্রশ্নের বক্সে) ===== */
+(function(){const BNL='কখগঘঙ',trd=x=>String(x).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),idxOf=ch=>{const m='কখগঘঙ'.indexOf(ch);return m>=0?m:'ABCDE'.indexOf(ch.toUpperCase())};
+const PROMPT=(Q,ids)=>'নিচের MCQ প্রশ্নগুলোর সঠিক উত্তর দাও। শুধু প্রতি লাইনে "নং-অপশন" আকারে লেখো (যেমন: 1-ক, 2-গ), কোনো ব্যাখ্যা বা অতিরিক্ত লেখা নয়। গণিত/LaTeX ($…$) বুঝে সমাধান করো। অপশন: ক খ গ ঘ।\n\n'+ids.map(i=>(i+1)+'. '+Q[i].t+'\n'+Q[i].o.map((o,j)=>BNL[j]+'. '+o).join('\n')).join('\n\n');
+function parseAns(t){const m={};let r;const re=/([0-9০-৯]+)\s*[-:.)=\u2013]\s*\(?([কখগঘঙA-Ea-e])(?![\u0980-\u09FFA-Za-z])/g;while(r=re.exec(t))m[+trd(r[1])-1]=idxOf(r[2]);if(!Object.keys(m).length)[...t.replace(/[^কখগঘঙA-Ea-e]/g,'')].forEach((c,i)=>m[i]=idxOf(c));return m}
+function applyAns(text,map){const qRe=/^\s*[0-9০-৯]+[.)।]\s*\S/,aRe=/^(?:উত্তর|Ans(?:wer)?)\s*[:：\-]\s*\(?[কখগঘঙA-Ea-e]/i;let qi=-1,cur=[];const out=[];const flush=()=>{if(qi>=0&&map[qi]!=null){let k=cur.length;while(k>0&&!cur[k-1].trim())k--;cur.splice(k,0,'উত্তর: '+BNL[map[qi]])}out.push(...cur);cur=[]};
+text.split('\n').forEach(l=>{const s=l.trim();if(s&&qRe.test(l)){flush();qi++;cur.push(l);return}if(qi>=0&&s&&aRe.test(s)&&map[qi]!=null)return;cur.push(l)});flush();return out.join('\n')}
+async function run(ta,o,mode){const Q=parseQ(ta.value),mc=Q.map((q,i)=>i).filter(i=>!Q[i].w);if(!mc.length){o.textContent='MCQ প্রশ্ন পাওয়া যায়নি।';return}
+const ids=mode=='miss'?mc.filter(i=>Q[i].a<0):mc;if(!ids.length){o.textContent='সব প্রশ্নে উত্তর আছে। সব নতুন করে মেলাতে ② চাপুন।';return}
+let sm=null;try{sm=await claude.use('sample')}catch(_){}if(!sm){o.textContent='AI সুবিধা এই ভিউতে নেই — ③ দিয়ে প্রম্পট কপি করে ChatGPT/Gemini-তে দিন, তারপর ④ দিয়ে উত্তর বসান।';return}
+const map={},ch=[];for(let i=0;i<ids.length;i+=30)ch.push(ids.slice(i,i+30));
+for(let c=0;c<ch.length;c++){o.textContent='AI সমাধান করছে… ('+(c+1)+'/'+ch.length+')';try{const r=await sm(PROMPT(Q,ch[c]),{cache:false}),m=parseAns(r.text);Object.keys(m).forEach(k=>{if(ch[c].includes(+k)&&m[k]>=0&&m[k]<Q[k].o.length)map[k]=m[k]})}catch(x){o.textContent='AI ব্যর্থ ('+((x&&x.code)||'error')+')';return}}
+done(ta,o,Q,ids,map)}
+function done(ta,o,Q,ids,map){const got=Object.keys(map).length;if(!got){o.textContent='কোনো উত্তর বোঝা যায়নি। আবার চেষ্টা করুন।';return}const chg=[];Object.keys(map).forEach(k=>{if(Q[k].a>=0&&Q[k].a!=map[k])chg.push((+k+1)+': '+BNL[Q[k].a]+'→'+BNL[map[k]])});
+ta.dataset.prev=ta.value;ta.value=applyAns(ta.value,map);ta.dispatchEvent(new Event('input',{bubbles:true}));
+o.textContent='✔ '+got+'টি প্রশ্নের উত্তর বসানো হয়েছে'+(ids.length>got?' ('+(ids.length-got)+'টি পাওয়া যায়নি)':'')+(chg.length?'\nবদলানো উত্তর (দেখে নিন): '+chg.join(', '):'')+'\nছবি-নির্ভর প্রশ্নে AI ভুল করতে পারে — একবার দেখে নিন। ভুল হলে ⑤ দিয়ে আগের অবস্থায় ফিরুন।'}
+function build(tid){const ta=document.getElementById(tid);if(!ta||ta.dataset.aik)return;ta.dataset.aik=1;const box=document.createElement('div');box.className='aikb';
+box.innerHTML='<div class="note">উত্তরমালা স্বয়ংক্রিয়ভাবে বসান (প্রশ্নের নিচে “উত্তর: …” লাইন নিজে যুক্ত হবে)</div><div class="bar"><button type="button" data-a="miss">① বাকি উত্তর AI দিয়ে বের করো</button><button type="button" data-a="all">② সব উত্তর AI দিয়ে নতুন করে মেলাও</button><button type="button" data-a="ext">③ অন্য AI-র জন্য প্রম্পট কপি</button><button type="button" data-a="paste">④ AI-র উত্তর পেস্ট করে বসাও</button><button type="button" data-a="undo">⑤ আগের অবস্থা</button></div><div class="aipaste" hidden><textarea rows="3" placeholder="1-ক 2-গ 3-খ … অথবা ABCDABCD… অথবা প্রতি লাইনে 1. ক"></textarea><div class="bar"><button type="button" data-a="apply">বসাও</button></div></div><div class="aiout note" style="white-space:pre-wrap"></div>';
+(ta.closest('label')||ta).insertAdjacentElement('afterend',box);const o=box.querySelector('.aiout'),pa=box.querySelector('.aipaste');
+box.addEventListener('click',async ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+if(a=='miss'||a=='all')return run(ta,o,a);
+if(a=='ext'){const Q=parseQ(ta.value),ids=Q.map((q,i)=>i).filter(i=>!Q[i].w);if(!ids.length){o.textContent='MCQ প্রশ্ন নেই।';return}const p=PROMPT(Q,ids);try{await navigator.clipboard.writeText(p);o.textContent='প্রম্পট কপি হয়েছে। ChatGPT/Gemini-তে পেস্ট করুন, উত্তর পেলে ④ দিয়ে এখানে বসান।'}catch(_){o.textContent=p}return}
+if(a=='paste'){pa.hidden=!pa.hidden;return}
+if(a=='apply'){const Q=parseQ(ta.value),m=parseAns(pa.querySelector('textarea').value),map={},ids=[];Object.keys(m).forEach(k=>{if(Q[k]&&!Q[k].w&&m[k]>=0&&m[k]<Q[k].o.length){map[k]=m[k];ids.push(+k)}});done(ta,o,Q,ids,map);return}
+if(a=='undo'){if(ta.dataset.prev!=null&&ta.dataset.prev!==''){ta.value=ta.dataset.prev;ta.dataset.prev='';ta.dispatchEvent(new Event('input',{bubbles:true}));o.textContent='আগের অবস্থায় ফেরানো হয়েছে।'}else o.textContent='ফেরানোর মতো কিছু নেই।'}})}
+const go=()=>['qp_text','md_text'].forEach(build);go();document.addEventListener('DOMContentLoaded',go);setTimeout(go,1500)})();
+
 
 /* ===== LaTeX equation support ===== */
 async function mjx(el){for(let i=0;i<40&&!(window.MathJax&&typeof MathJax.typesetPromise=='function');i++)await new Promise(r=>setTimeout(r,200));if(!(window.MathJax&&typeof MathJax.typesetPromise=='function'))return false;try{if(MathJax.startup&&MathJax.startup.promise)await MathJax.startup.promise;await MathJax.typesetPromise([el]);return true}catch(_){return false}}
@@ -1692,7 +1743,7 @@ $q('#mout').innerHTML=TOOLBAR+`<div class="note no-print">${Sets.length} সে�
 document.querySelectorAll('#mout [data-qr]').forEach(d=>{try{new QRCode(d,{text:d.dataset.qr,width:120,height:120,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
 document.querySelectorAll('#mout .bcw').forEach(d=>{const s=d.querySelector('svg');try{JsBarcode(s,d.dataset.bc,{format:'CODE128',displayValue:false,margin:0,height:40});const w=parseFloat(s.getAttribute('width')),h=parseFloat(s.getAttribute('height'));s.setAttribute('viewBox','0 0 '+w+' '+h);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','none');s.setAttribute('style','width:100%;height:100%;display:block')}catch(_){}});
 for(let pi=0;pi<papers.length;pi++)for(let p=0;p<2;p++){const el=$q('#mq'+pi+'_'+p);if(el)try{new QRCode(el,{text:['EFSDSC','MDQP',sn[pi],papers[pi].lab,vq('md_exam'),p+1].join('|'),width:100,height:100,correctLevel:QRCode.CorrectLevel.M})}catch(_){}}
-await mjx($q('#mout'));mdFit();scRender();$q('#mout').scrollIntoView({behavior:'smooth'})}
+await mjx($q('#mout'));await imgsReady($q('#mout'));mdFit();setTimeout(()=>{try{mdFit()}catch(_){}},900);scRender();$q('#mout').scrollIntoView({behavior:'smooth'})}
 window.__md={geo,omrHTML,insHTML,REG:()=>REG,mdRender,parseM,get sets(){return MDS},setSets:s=>{MDS=s},setQ:q=>{MDQ=q}};
 
 
@@ -3980,7 +4031,7 @@ const p1=mkPage(true),p2=mkPage(false);out.appendChild(p1);out.appendChild(p2);
 /* প্রশ্ন নোড (ধাপে ধাপে স্থাপন, সমীকরণ বসার পর মাপা) */
 const stage=document.createElement('div');stage.style.cssText=`position:absolute;left:-9999px;top:0;width:${(PW-2*left)/col}mm`;document.body.appendChild(stage);
 const items=P.qs.map((q,i)=>{const d=document.createElement('div');d.className='qq';d.innerHTML=`${qiTop?qiTop(q,'md'):''}<span class="qn">${nmFmt(nm,i+1)}.</span> ${qfm(e(qatm(q.t)))}<div class="qo ${ol=='auto'?'oauto':'o'+ol}">${q.o.map((o,k)=>`<span>${lbs[k]} ${qfm(e(qatm(o)))}</span>`).join('')}</div>${qiBot?qiBot(q,'md'):''}`;return d});
-items.forEach(d=>stage.appendChild(d));try{await mjx(stage)}catch(_){}
+items.forEach(d=>stage.appendChild(d));try{await mjx(stage)}catch(_){}try{await imgsReady(stage)}catch(_){}
 const bodies=[p1.querySelector('.m5body'),p2.querySelector('.m5body')];
 bodies.forEach((b,k)=>{const pg=b.parentNode,r=pg.getBoundingClientRect(),br=b.getBoundingClientRect(),pb=parseFloat(getComputedStyle(pg).paddingBottom);b.style.height=Math.max(60,r.bottom-pb-br.top)+'px';b.style.gap='0';b.style.columnGap=gap+'mm'});
 const layout=fs=>{let ok=true;const fsz=fs+'pt';bodies.forEach(b=>{b.style.fontSize=fsz;b.innerHTML='';b.cols=[];for(let c=0;c<col;c++){const d=document.createElement('div');d.className='c';d.style.margin='0 '+(gap/2)+'mm';b.appendChild(d);b.cols.push(d)}b.ci=0});
@@ -4234,7 +4285,7 @@ const p1=mkPage(true),p2=mkPage(false);out.appendChild(p1);out.appendChild(p2);
 /* প্রশ্ন নোড (ধাপে ধাপে স্থাপন, সমীকরণ বসার পর মাপা) */
 const stage=document.createElement('div');stage.style.cssText=`position:absolute;left:-9999px;top:0;width:${MW/col}mm`;document.body.appendChild(stage);
 const items=P.qs.map((q,i)=>{const d=document.createElement('div');d.className='qq';d.innerHTML=`${qiTop?qiTop(q,'md'):''}<span class="qn">${nmFmt(nm,i+1)}.</span> ${qfm(e(qatm(q.t)))}<div class="qo ${ol=='auto'?'oauto':'o'+ol}">${q.o.map((o,k)=>`<span>${lbs[k]} ${qfm(e(qatm(o)))}</span>`).join('')}</div>${qiBot?qiBot(q,'md'):''}`;return d});
-items.forEach(d=>stage.appendChild(d));try{await mjx(stage)}catch(_){}
+items.forEach(d=>stage.appendChild(d));try{await mjx(stage)}catch(_){}try{await imgsReady(stage)}catch(_){}
 const bodies=[p1.querySelector('.n2body'),p2.querySelector('.n2body')];
 bodies.forEach((b,k)=>{const pg=b.parentNode,r=pg.getBoundingClientRect(),br=b.getBoundingClientRect(),pb=parseFloat(getComputedStyle(pg).paddingBottom);b.style.height=Math.max(60,r.bottom-pb-br.top)+'px';b.style.gap='0';b.style.columnGap=gap+'mm'});
 const layout=fs=>{let ok=true;const fsz=fs+'pt';bodies.forEach(b=>{b.style.fontSize=fsz;b.innerHTML='';b.cols=[];for(let c=0;c<col;c++){const d=document.createElement('div');d.className='c';d.style.margin='0 '+(gap/2)+'mm';b.appendChild(d);b.cols.push(d)}b.ci=0});
@@ -7130,15 +7181,31 @@ math{font-size:1.05em}
 .mhq-prev .mhq-paper{box-shadow:0 2px 10px rgba(0,0,0,.4);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(281mm - 2px),#e53935 calc(281mm - 2px),#e53935 281mm);background-origin:content-box}
 #mhq-host{width:min(1100px,100%);margin-top:12px;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box;color:#111}
 #mhq-ov{position:fixed!important;inset:0!important;padding:2.5vh 2.5vw!important;overflow:hidden!important;display:block!important;background:rgba(15,23,42,.35)!important;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%)}
-#mhq-win{position:absolute;inset:2.5vh 2.5vw;background:#f4f6f8;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:14px}
-#mhq-win #mhq-box{width:auto;max-width:none;border-radius:12px;background:#fff;padding:14px}
-#mhq-win #mhq-host{width:auto;max-width:none;margin-top:12px;border-radius:12px}
-#mhq-win .mhq-bar:first-child{position:sticky;top:-14px;background:#fff;z-index:3;padding:6px 0;margin-top:-6px}
-#mhq-pvc{background:#8a8f98;border-radius:12px;padding:12px;overflow:auto}
-#mhq-pvc>.pv{display:block!important;margin:0 auto}
-#mhq-pvc .sheet{margin:0 auto 12px!important;box-shadow:0 3px 14px rgba(0,0,0,.35);background:#fff}
+#mhq-win{position:absolute;inset:3vh 3vw;background:#eef1f5;border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.5);overflow:hidden;display:flex;flex-direction:column;padding:0;animation:mhqIn .38s cubic-bezier(.2,.9,.3,1.15) both;font-family:'Kalpurush','SolaimanLipi','Noto Sans Bengali',serif}
+@keyframes mhqIn{from{opacity:0;transform:translateY(24px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes mhqBg{from{opacity:0}to{opacity:1}}#mhq-ov{animation:mhqBg .25s ease both}
+#mhq-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(90deg,#0d47a1,#1565c0);color:#fff;flex:none}
+#mhq-top .t{font-weight:700;font-size:16px;margin-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:32vw}
+#mhq-top .tabs{display:flex;gap:4px;background:rgba(255,255,255,.15);padding:3px;border-radius:10px}
+#mhq-top .tabs button{border:0;background:transparent;color:#fff;padding:7px 12px;border-radius:8px;cursor:pointer;font-size:14px;font-family:inherit}
+#mhq-top .tabs button.on{background:#fff;color:#0d47a1;font-weight:700}
+#mhq-top .sp{flex:1}
+#mhq-top .zb{display:flex;align-items:center;gap:4px;font-size:13px}
+#mhq-top .zb button,#mhq-top .x,#mhq-top .pr{border:0;background:rgba(255,255,255,.2);color:#fff;min-width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:15px;font-family:inherit;padding:0 8px}
+#mhq-top .pr{background:#2e7d32}#mhq-top .x{background:#c62828}
+#mhq-panes{flex:1;min-height:0;position:relative}
+.mhq-pane{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;padding:14px;display:none}
+.mhq-pane.on{display:block;animation:mhqF .25s ease both}@keyframes mhqF{from{opacity:0}to{opacity:1}}
+#mhq-pp{background:#6b7280;padding:16px}
+#mhq-pvc{background:none;padding:0;overflow:visible;border-radius:0}
+#mhq-pvc>.pv{display:block!important;margin:0 auto;width:max-content;transform-origin:top left}
+#mhq-pvc .sheet{margin:0 auto 16px!important;box-shadow:0 4px 18px rgba(0,0,0,.45);background:#fff}
+#mhq-pvc .mhq-empty{color:#fff;text-align:center;padding:60px 10px;font-size:16px}
+#mhq-win #mhq-box{width:auto;max-width:1100px;margin:0 auto;border-radius:12px;background:#fff;padding:14px}
+#mhq-win #mhq-box>.mhq-bar:first-child{display:none}
+#mhq-win #mhq-host{width:auto;max-width:1150px;margin:0 auto;border-radius:12px}
 body.mhq-lock{overflow:hidden}
-@media (max-width:700px){#mhq-ov{padding:0!important}#mhq-win{inset:6px;border-radius:14px;padding:8px}}
+@media (max-width:700px){#mhq-win{inset:6px;border-radius:14px}#mhq-top .t{display:none}#mhq-top .tabs button{padding:6px 8px;font-size:13px}}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -7388,7 +7455,7 @@ function saveAll(S){const s6=S.ser;const mq=S.Q.filter(q=>q.type==='mcq');
   const K=getJ('uo_keys',{});K[s6]=Object.assign({pm:1,neg:0,ch:Array(6).fill('')},K[s6]||{},{ser:s6,ans,n:mq.length,exam:S.title||'MCQ পরীক্ষা',subj:[S.title||'বিষয়'],src:'mhq'});
   setJ('uo_keys',K);try{window.__uoKeys&&window.__uoKeys()}catch(_){}
   const P=getJ('mhq_papers',{});P[s6]={title:S.title,h:S.h,tab:S.tab,Q:S.Q,toks:S.toks.map(t=>t.t==='i'?{t:'i',id:t.id,s:''}:t),t:Date.now()};return setJ('mhq_papers',P)}
-function fillSerial(ta,ser){let el=ta;for(let d=0;d<10&&el;d++){el=el.parentElement;if(!el)break;const sm=el.querySelector('select[id$="_sm"]');const si=[...el.querySelectorAll('input')].find(i=>/_ser$|_serial$|_sn$|_sno$/.test(i.id));if(sm||si){if(sm){sm.value='custom';sm.dispatchEvent(new Event('change',{bubbles:true}))}const si2=si||[...el.querySelectorAll('input')].find(i=>/সিরিয়াল/.test((i.closest('label')||{}).textContent||''));if(si2){si2.value=ser;si2.dispatchEvent(new Event('input',{bubbles:true}))}return}}}
+function fillSerial(ta,ser){let el=ta;for(let d=0;d<10&&el;d++){el=el.parentElement;if(!el)break;const sm=el.querySelector('select[id$="_sm"]');const si=[...el.querySelectorAll('input')].find(i=>/_ser$|_serial$|_sn$|_sno$|_ss$/.test(i.id));if(sm||si){if(sm){sm.value='custom';sm.dispatchEvent(new Event('change',{bubbles:true}))}const si2=si||[...el.querySelectorAll('input')].find(i=>/সিরিয়াল/.test((i.closest('label')||{}).textContent||''));if(si2){si2.value=ser;si2.dispatchEvent(new Event('input',{bubbles:true}))}return}}}
 
 /* ---------- printable docs: question paper & answer sheet ---------- */
 function rIm(s,toks){return rich(s.replace(/(\d+)/g,(m,i)=>{const t=toks[+i];return t&&t.t==='i'?''+t.id+'':m}),toks).replace(/(\d+)/g,(_,id)=>`<img src="${IMG[id]||''}">`)}
@@ -7420,23 +7487,39 @@ function printDoc(html,title){const w=window.open('','_blank');if(!w)return aler
 
 /* ---------- UI ---------- */
 let S=null,TA=null;
-function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML='<div id="mhq-win"><div id="mhq-box"></div><div id="mhq-host"><div id="mhq-pvc"></div></div></div>';document.body.classList.add('mhq-lock');document.body.appendChild(ov);ov.querySelector('#mhq-box').addEventListener('click',onClick);ov.querySelector('#mhq-box').addEventListener('change',onChange);ov.querySelector('#mhq-host').addEventListener('click',onHostClick,true);return ov.querySelector('#mhq-box')}
+function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML=`<div id="mhq-win"><div id="mhq-top"><span class="t">📄 প্রশ্নপত্র</span><div class="tabs"><button data-tb="pp" class="on">👁️ প্রিভিউ</button><button data-tb="po">⚙️ প্রশ্নপত্রের অপশন</button><button data-tb="pa">✅ উত্তর ও AI</button></div><span id="mhq-pc" style="font-size:13px;opacity:.9"></span><span class="sp"></span>
+  <span class="zb"><button data-z="-">−</button><span id="mhq-zl">ফিট</span><button data-z="+">+</button><button data-z="f" title="পাতার মাপে">⤢</button></span><button class="pr" data-z="p">🖨️ প্রিন্ট</button><button class="x" data-z="x">✕</button></div>
+  <div id="mhq-panes"><div class="mhq-pane on" id="mhq-pp"><div id="mhq-pvc"><div class="mhq-empty">⏳ প্রশ্নপত্র তৈরি হচ্ছে…</div></div></div><div class="mhq-pane" id="mhq-po"><div id="mhq-host"></div></div><div class="mhq-pane" id="mhq-pa"><div id="mhq-box"></div></div></div></div>`;document.body.classList.add('mhq-lock');
+  ov.querySelector('#mhq-top').addEventListener('click',onTop);document.body.appendChild(ov);ov.querySelector('#mhq-box').addEventListener('click',onClick);ov.querySelector('#mhq-box').addEventListener('change',onChange);ov.querySelector('#mhq-panes').addEventListener('click',onHostClick,true);return ov.querySelector('#mhq-box')}
+let ZM=0;/* 0 = fit width */
+function applyZoom(){const c=document.getElementById('mhq-pvc'),pane=document.getElementById('mhq-pp');if(!c||!pane)return;const W=pane.clientWidth-32;if(W<=50)return;
+  c.querySelectorAll(':scope>.pv').forEach(v=>{v.style.zoom=1;const w=v.scrollWidth||W;const z=ZM||Math.min(1,W/w);v.style.zoom=z;const l=document.getElementById('mhq-zl');if(l)l.textContent=Math.round(z*100)+'%'})}
+addEventListener('resize',()=>{clearTimeout(applyZoom.t);applyZoom.t=setTimeout(applyZoom,150)});
+function showPane(k){document.querySelectorAll('#mhq-top [data-tb]').forEach(b=>b.classList.toggle('on',b.dataset.tb===k));document.querySelectorAll('.mhq-pane').forEach(p=>p.classList.toggle('on',p.id==='mhq-'+k));if(k==='pp')setTimeout(applyZoom,30)}
+function onTop(e){const b=e.target.closest('button');if(!b)return;if(b.dataset.tb)return showPane(b.dataset.tb);const z=b.dataset.z;if(!z)return;
+  const cur=()=>{const v=document.querySelector('#mhq-pvc>.pv');return v?+v.style.zoom||1:1};
+  if(z==='x'){closeAll();return}if(z==='f'){ZM=0}else if(z==='+'){ZM=Math.min(2.5,cur()+0.1)}else if(z==='-'){ZM=Math.max(0.25,cur()-0.1)}
+  else if(z==='p'){const o=PVB.find(x=>/প্রিন্ট|print/i.test(x.textContent+' '+(x.id||'')))||PVB.find(x=>/PDF/i.test(x.textContent));if(o){saveAll(S);closeAll();setTimeout(()=>o.click(),150)}else{saveAll(S);closeAll();setTimeout(()=>print(),200)}return}
+  applyZoom()}
 /* ---- tab's own format inside the upload window ---- */
 let SEC=null,SECPH=null,rgT=null,busy=false;
-function hostTab(){restoreTab();if(!TA)return;let sec=TA.closest('section')||TA.closest('.tab,.pane,[data-tab]');if(!sec)return;const host=document.getElementById('mhq-host');if(!host)return;
+function hostTab(){restoreTab();startPoll();if(!TA)return;let sec=TA.closest('section')||TA.closest('.tab,.pane,[data-tab]');if(!sec)return;const host=document.getElementById('mhq-host');if(!host)return;
   SEC=sec;SECPH=document.createComment('mhq');sec.before(SECPH);SEC._d=sec.style.display;SEC._h=sec.hidden;host.appendChild(sec);sec.hidden=false;sec.style.display='block';
   sec.addEventListener('input',secIn,true);sec.addEventListener('change',secIn,true)}
 function restoreTab(){if(SEC&&SECPH&&SECPH.parentNode){SEC.removeEventListener('input',secIn,true);SEC.removeEventListener('change',secIn,true);SECPH.replaceWith(SEC);SEC.style.display=SEC._d||'';SEC.hidden=!!SEC._h}SEC=null;SECPH=null}
-function closeAll(){restoreTab();const o=document.getElementById('mhq-ov');if(o)o.remove();document.body.classList.remove('mhq-lock')}
+let POLL=null;function startPoll(){clearInterval(POLL);let sig='';POLL=setInterval(()=>{if(!document.getElementById('mhq-ov')){clearInterval(POLL);return}if(busy)return;
+  const pv=[...document.querySelectorAll('.pv')].filter(x=>!x.closest('#mhq-ov'));const ns=pv.map(x=>x.innerHTML.length).join(',');if(ns===sig)return;
+  const ch=pv.filter(x=>x._mq!==x.innerHTML.length&&x.children.length&&x.id!=='bu_pv');sig=ns;if(ch.length){mirror.chg=ch;mirror();pv.forEach(x=>x._mq=x.innerHTML.length)}},900)}
+function closeAll(){clearInterval(POLL);restoreTab();const o=document.getElementById('mhq-ov');if(o)o.remove();document.body.classList.remove('mhq-lock')}
 function secIn(e){if(busy||!e.isTrusted)return;if(e.target&&e.target.type==='file')return;clearTimeout(rgT);rgT=setTimeout(()=>regen(true),700)}
 function fillTab(){if(!TA)return;TA.value=toTabText(S,TA);TA.dispatchEvent(new Event('input',{bubbles:true}));TA.dispatchEvent(new Event('change',{bubbles:true}));fillSerial(TA,S.ser)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let PVO=[],PVB=[];
-function mirror(){const c=document.getElementById('mhq-pvc');if(!c)return;const all=[...document.querySelectorAll('.pv')].filter(x=>!x.closest('#mhq-ov')&&x.children.length&&!x.hidden);PVO=all.filter(x=>getComputedStyle(x).display!=='none');const ch=all.filter(x=>x._mq!==x.innerHTML.length);if(ch.length){mirror.chg=ch}PVO=mirror.chg||mirror.last||PVO;mirror.last=PVO;
+function mirror(){const c=document.getElementById('mhq-pvc');if(!c)return;const all=[...document.querySelectorAll('.pv')].filter(x=>!x.closest('#mhq-ov')&&x.children.length&&!x.hidden);PVO=all.filter(x=>getComputedStyle(x).display!=='none');const ch=all.filter(x=>x._mq!==x.innerHTML.length);if(ch.length){mirror.chg=ch}PVO=mirror.chg||mirror.last||PVO;{const pid=TA&&({qp_text:'mout',md_text:'mout',m5_text:'m5out',n2_text:'n2out'}[TA.id]||(TA.dataset.ua?'uout':''));const pe=pid&&document.getElementById(pid);if(pe&&pe.children.length)PVO=[pe];else PVO=PVO.filter(x=>x.id!=='bu_pv'||TA&&TA.id==='en_text'&&false)}mirror.last=PVO;
   c.innerHTML='';PVB=[];PVO.forEach(x=>{const k=x.cloneNode(true);k.removeAttribute('id');k.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));k.contentEditable='false';c.appendChild(k);PVB.push(...x.querySelectorAll('button,a'))});
   try{if(/\$|\\\(/.test(c.textContent)&&window.MathJax&&MathJax.typesetPromise){c.querySelectorAll('mjx-container').length<1&&MathJax.typesetPromise([c]).catch(()=>{})}}catch(_){}
-  if(PVO.length)c.insertAdjacentHTML('afterbegin','<div class="mhq-note mhq-ok" style="margin:0 0 8px">👁️ প্রিভিউ — হুবহু যেভাবে প্রিন্ট হবে। নিচে এই ট্যাবের সব অপশন; বদলালেই প্রিভিউ নিজে বদলাবে।</div>')}
-function qSheets(){const c=document.getElementById('mhq-pvc');if(!c)return 0;return[...c.querySelectorAll('.sheet')].filter(x=>x.offsetParent!==null&&!/omr/i.test(x.className)&&!x.querySelector('[class*="omr"],[class*="OMR"],[id*="omr"]')).length}
+  if(!PVO.length)c.innerHTML='<div class="mhq-empty">⏳ প্রশ্নপত্র তৈরি হচ্ছে…</div>';const pc=document.getElementById('mhq-pc');if(pc){const n=c.querySelectorAll('.sheet').length;pc.textContent=n?`মোট ${bn(n)} পাতা`:''}applyZoom()}
+function qSheets(){const c=document.getElementById('mhq-pvc');if(!c)return 0;return[...c.querySelectorAll('.sheet')].filter(x=>!/omr/i.test(x.className)&&!x.querySelector('[class*="omr"],[class*="OMR"],[id*="omr"]')).length}
 const RUN={qp_text:['[data-q="qpGen"]','[data-q="qpP:A"]'],md_text:['[data-m="mdGen"]','[data-m="mdP:A"]'],m5_text:['[data-m5a="gen"]'],n2_text:['[data-n2a="gen"]'],en_text:['[data-q="enGen"],[data-e="enGen"]','[data-q="enP:A"],[data-e="enP:A"]']};
 async function runTab(){try{document.querySelectorAll('.pv').forEach(x=>x._mq=x.innerHTML.length);mirror.chg=null;const L=RUN[TA.id]||(TA.dataset.ua?['#ua_go']:null);let did=false;if(L){for(const sel of L){const b=document.querySelector(sel);if(b){b.click();did=true;await wait(800)}}}if(!did){const b=genBtn(TA);if(b){b.click();did=true;await wait(800)}}fixTokens();await wait(150);mirror();let l=-1;for(let i=0;i<12;i++){await wait(250);const t=PVO.reduce((a,x)=>a+x.innerHTML.length,0);if(t===l)break;l=t}fixTokens();mirror();return did}catch(e){console.error(e);return false}}
 async function regen(fit){if(!TA||busy)return;busy=true;try{const b={click:()=>runTab()};if(!await runTab())return;
@@ -7446,7 +7529,7 @@ async function regen(fit){if(!TA||busy)return;busy=true;try{const b={click:()=>r
   const pi=document.getElementById('mhq-pi');if(pi){const q=qSheets();pi.textContent=q?`প্রশ্নপত্র ${bn(q)} পৃষ্ঠা · ফন্ট ${bn(fsEl?fsEl.value:'')}pt${n?(q<=n?' ✅':' ⚠️ আরও ছোট করা সম্ভব হয়নি'):''}`:''}
   try{adoptSer(SEC||document.body)}catch(_){} }finally{busy=false}}
 function onHostClick(e){const b=e.target.closest('button,a');if(!b)return;const c=document.getElementById('mhq-pvc');
-  if(c&&c.contains(b)){e.preventDefault();e.stopImmediatePropagation();const i=[...c.querySelectorAll('button,a')].filter(x=>!x.closest('.mhq-note')).indexOf(b);const o=PVB[i];if(!o)return;
+  if(c&&c.contains(b)){e.preventDefault();e.stopImmediatePropagation();const i=[...c.querySelectorAll('button,a')].indexOf(b);const o=PVB[i];if(!o)return;
     if(/প্রিন্ট|PDF|print/i.test(o.textContent+' '+(o.id||''))){saveAll(S);closeAll();setTimeout(()=>o.click(),150)}else{o.click();setTimeout(()=>{fixTokens();mirror()},700)}return}
   if(!SEC)return;if(/প্রিন্ট|PDF|print/i.test(b.textContent+' '+(b.id||''))){e.preventDefault();e.stopImmediatePropagation();saveAll(S);closeAll();setTimeout(()=>b.click(),150)}}
 function view(){const box=document.getElementById('mhq-box');if(!box)return;const cfg=aiCfg();
