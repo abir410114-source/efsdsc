@@ -1037,10 +1037,10 @@ const QDEMO=`1. বাংলাদেশের রাজধানী কোন�
 const mb=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuf=(a,r)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const LOCKALL=/(সবগুলো|সবকটি|কোনোটিই নয়|কোনোটি নয়|all of the above|none of the above)/i,ROMAN=/^(i{1,3}|iv|vi{0,3})\s*(,|ও|এবং|and|&|$)/i;
-function parseQ(t){const qs=[];let c=null;const idx=ch=>{const m='কখগঘঙ'.indexOf(ch);return m>=0?m:'ABCDE'.indexOf(ch.toUpperCase())};
+function parseQ(t){t=String(t).split('\n').map(l=>/^\s*(?:\(?[কখগঘA-Da-d][.)।]\s*){2,}$/.test(l)?l.trim().split(/\s*(?=\(?[কখগঘA-Da-d][.)।])/).join('\n'):l).join('\n');const qs=[];let c=null;const idx=ch=>{const m='কখগঘঙ'.indexOf(ch);return m>=0?m:'ABCDE'.indexOf(ch.toUpperCase())};
 t.split('\n').forEach(l=>{const s=l.trim();if(!s)return;let m;
 if(m=s.match(/^(?:উত্তর|Ans(?:wer)?)\s*[:：\-]\s*\(?([কখগঘঙA-Ea-e])\)?/i)){if(c)c.a=idx(m[1]);return}
-if(c&&(m=s.match(/^\(?([কখগঘঙA-Ea-e])[.)।]\s*(.+)$/))&&c.o.length<5&&idx(m[1])==c.o.length){c.o.push(m[2].trim());return}
+if(c&&(m=s.match(/^\(?([কখগঘঙA-Ea-e])[.)।]\s*(.*)$/))&&c.o.length<5&&idx(m[1])==c.o.length){c.o.push(m[2].replace(/\u2063/g,'').trim());return}
 if(m=s.match(/^([0-9০-৯]+)[.)।]\s*(.+)$/)){c={t:m[2].trim(),o:[],a:-1};qs.push(c);return}
 if(c){if(c.o.length)c.o[c.o.length-1]+=' '+s;else c.t+=' '+s}});
 return qs.map((q,i)=>({...q,i,w:q.o.length<2}))}
@@ -1247,7 +1247,7 @@ const strong=w=>/\\[a-zA-Z]+|[{}^_]/.test(w),weak=w=>/^[A-Za-z0-9=+\-*\/<>|()\[\
 for(let k=0;k<idx.length;k++){if(used[k]||!strong(parts[idx[k]]))continue;let a=k,b=k;while(a>0&&!used[a-1]&&weak(parts[idx[a-1]])&&/^ +$/.test(parts[idx[a]-1]||''))a--;while(b<idx.length-1&&(weak(parts[idx[b+1]])||strong(parts[idx[b+1]]))&&/^ +$/.test(parts[idx[b+1]-1]||''))b++;for(let t=a;t<=b;t++)used[t]=true;runs.push([a,b])}
 runs.reverse().forEach(([a,b])=>{const f=idx[a],l=idx[b];let tx=parts.slice(f,l+1).join(''),tail='';const mt=tx.match(/[.,;:?!।]+$/);if(mt){tail=mt[0];tx=tx.slice(0,-tail.length)}parts.splice(f,l-f+1,'$'+tx+'$'+tail)});return parts.join('')}
 function smartEq(t,ph){return t.split('\n').map(line=>{const m=line.match(LBL),pre=m?m[1]:'',rest=m?line.slice(pre.length):line;return pre+rest.split(DLM).map((seg,i)=>i%2?seg:(ph==1?_sciSeg(_chemSeg(seg)):_texSeg(seg))).join('')}).join('\n')}
-function normQ(t,conv){t=String(t).replace(/\r/g,'').replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`\n]+)`/g,'$1').replace(/[\u200b\u2060\ufeff]/g,'');t=joinMath(t);if(conv===false)return t;try{t=smartCanon(t)}catch(e){}try{t=smartEq(t,1)}catch(e){}t=convMath(t);try{t=smartEq(t,2)}catch(e){}return t}
+function normQ(t,conv){t=String(t).replace(/\r/g,'').split('\n').map(l=>/^\s*(?:\(?[কখগঘA-Da-d][.)।]\s*){2,}$/.test(l)?l.trim().split(/\s*(?=\(?[কখগঘA-Da-d][.)।])/).join('\n'):l).map(l=>l.replace(/^(\s*\(?[কখগঘA-Da-d][.)।])\s*$/,'$1 \u2063')).join('\n').replace(/\*\*(.+?)\*\*/g,'$1').replace(/`([^`\n]+)`/g,'$1').replace(/[\u200b\u2060\ufeff]/g,'');t=joinMath(t);if(conv===false)return t;try{t=smartCanon(t)}catch(e){}try{t=smartEq(t,1)}catch(e){}t=convMath(t);try{t=smartEq(t,2)}catch(e){}return t}
 
 const _pq=parseQ;parseQ=t=>{const c=document.getElementById('qp_cv');return _pq(normQ(t,c?c.checked:true))};
 function htmlToTex(h){const d=new DOMParser().parseFromString(h,'text/html'),tx=el=>{const a=el.querySelector('annotation[encoding="application/x-tex"]');return a?a.textContent.trim():(el.getAttribute&&el.getAttribute('data-latex'))||el.textContent.trim()};
@@ -1808,7 +1808,7 @@ if(g.slice(0,2)=='$$')tex=g.slice(2,-2);else if(g[0]=='$'){tex=g.slice(1,-1);dis
 o+=texH(tex,disp,g)});
 return fmTags(o)}
 /* স্বাভাবিকীকরণ: অপশন/মার্ক ঠিক রেখে সমীকরণ রূপান্তর */
-function normU(t,mcq){t=String(t==null?'':t).replace(/\r/g,'').replace(/[\u00a0\u200b\u2060\ufeff]/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n');
+function normU(t,mcq){t=String(t==null?'':t).replace(/\r/g,'').split('\n').map(l=>/^\s*(?:\(?[কখগঘA-Da-d][.)।]\s*){2,}$/.test(l)?l.trim().split(/\s*(?=\(?[কখগঘA-Da-d][.)।])/).join('\n'):l).map(l=>l.replace(/^(\s*\(?[কখগঘA-Da-d][.)।])\s*$/,'$1 \u2063')).join('\n').replace(/[\u00a0\u200b\u2060\ufeff]/g,' ').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{3,}/g,'\n\n');
 if(!HAVEQ)return t;
 if(mcq)t=t.split('\n').map(l=>{if((/(^|\s)\(?[Aa][.)]\s/.test(l)&&/\s\(?[Bb][.)]\s/.test(l))||(/(^|\s)ক[.)]\s/.test(l)&&/\sখ[.)]\s/.test(l)))l=l.replace(/\s+(?=\(?(?:[A-Da-d]|[কখগঘ])[.)]\s)/g,'\n');return l}).join('\n');
 const tails=[];
@@ -1976,7 +1976,7 @@ let m;
 if(m=l.match(/^(?:সঠিক\s*|correct\s*)?(?:উত্তর|Ans(?:wer)?)\s*[:：\-–]?\s*\(?([A-Da-dকখগঘ])\)?(?:[.)\s].*)?$/i)){if(c){c.ans=ix(m[1])}blank=false;continue}
 if(/^(?:ব্যাখ্যা|Explanation|Solution|সমাধান|Hint)\s*[:：]/i.test(l)){skip=true;blank=false;continue}
 if(skip&&!/^[\d০-৯]+\s*[.)।]\s*\S/.test(l)){continue}
-if((m=l.match(/^\(?([A-Da-dকখগঘ])[.)।]\s*(.*)$/))&&c&&(c.stem||c.ops.length)&&ix(m[1])==c.ops.length&&c.ops.length<4){let tx=m[2].trim();if(/\*\s*$/.test(tx)){c.ans=c.ops.length;tx=tx.replace(/\s*\*\s*$/,'')}c.ops.push(tx);blank=false;continue}
+if((m=l.match(/^\(?([A-Da-dকখগঘ])[.)।]\s*(.*)$/))&&c&&(c.stem||c.ops.length)&&ix(m[1])==c.ops.length&&c.ops.length<4){let tx=m[2].replace(/\u2063/g,'').trim();if(/\*\s*$/.test(tx)){c.ans=c.ops.length;tx=tx.replace(/\s*\*\s*$/,'')}c.ops.push(tx);blank=false;continue}
 if(m=l.match(/^([\d০-৯]+)\s*[.)।]\s*(.*)$/)){start(m[2],m[1]);blank=false;continue}
 if(!c||(blank&&(c.ops.length||c.ans>=0))||(c.ops.length>=4&&blank)){start(l)}
 else if(c.ops.length){c.ops[c.ops.length-1]+=' '+l.replace(/\s*\*\s*$/,(x)=>{c.ans=c.ops.length-1;return''})}
@@ -5689,7 +5689,7 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>
 const OI=c=>{const k='কখগঘঙ'.indexOf(c);return k>=0?k:'ABCDE'.indexOf(c.toUpperCase())};
 function parse(t){const out=[];let c=null;String(t||'').replace(/\r/g,'').split('\n').forEach(l=>{let s=l.trim();if(!s)return;let m;
 if(m=s.match(/^(?:উত্তর|Ans(?:wer)?)\s*[:：\-]\s*\(?([কখগঘঙA-Ea-e])\)?/i)){if(c)c.a=OI(m[1]);return}
-if(c&&(m=s.match(/^\(?([কখগঘঙA-Ea-e])[.)।]\s*(.+)$/))&&c.o.length<5&&OI(m[1])==c.o.length){let v=m[2].trim();if(/\*$/.test(v)){v=v.replace(/\*+$/,'').trim();c.a=c.o.length}c.o.push(v);return}
+if(c&&(m=s.match(/^\(?([কখগঘঙA-Ea-e])[.)।]\s*(.*)$/))&&c.o.length<5&&OI(m[1])==c.o.length){let v=m[2].trim();if(/\*$/.test(v)){v=v.replace(/\*+$/,'').trim();c.a=c.o.length}c.o.push(v);return}
 if(m=s.match(/^([0-9০-৯]+)[.)।]\s*(.+)$/)){c={t:m[2].trim(),o:[],a:-1};out.push(c);return}
 if(c){if(c.o.length)c.o[c.o.length-1]+=' '+s;else c.t+=' '+s}});
 return out.filter(q=>q.t)}
@@ -6861,6 +6861,148 @@ function show(){const a=RS(),r=$('#bx_res'),an=$('#bx_a');r.hidden=$('#bx_s').hi
  an.innerHTML='<button type="button" id="bx_pdf">PDF সেভ / প্রিন্ট</button><div id="bx_rep">'+analysis(a)+'</div>';
  an.querySelector('#bx_pdf').onclick=()=>{const w=window.open('','_blank');if(!w)return alert('পপ-আপ অনুমতি দিন');w.document.write('<meta charset="utf-8"><style>body{font-family:Kalpurush,sans-serif}table{border-collapse:collapse;width:100%;margin-bottom:8px}td,th{border:1px solid #000;padding:2px 5px;text-align:center}</style><h3>EFSDSC, রাজশাহী — OMR অ্যানালাইসিস</h3>'+an.querySelector('#bx_rep').innerHTML+'<script>onload=()=>print()<\/script>');w.document.close()}}
 window.__bdomr={read,parseAns};
+})();
+
+</script>
+<style id="ef-divider">
+/* কলাম ডিভাইডার: চিকন "EFSDSC Rajshahi •" লেখা */
+body .qcol{border-left:0!important;position:relative}
+body .qcol+.qcol{padding-left:2.6mm!important}
+body .qcol+.qcol::before{content:"EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • EFSDSC Rajshahi • ";position:absolute;left:0;top:0;bottom:0;width:1.9mm;writing-mode:vertical-rl;font:400 4.6pt/1.9mm Arial,Helvetica,sans-serif;letter-spacing:.25pt;color:#444;white-space:nowrap;overflow:hidden;pointer-events:none;-webkit-user-select:none;user-select:none}
+body .ub:not(.one){column-rule:0 none!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%228%22%20height%3D%2270%22%3E%3Ctext%20transform%3D%22translate%285.6%200%29%20rotate%2890%29%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-size%3D%225.6%22%20fill%3D%22%23444%22%20letter-spacing%3D%22.3%22%3EEFSDSC%20Rajshahi%20%E2%80%A2%20%3C/text%3E%3C/svg%3E") 50% 0/2.1mm 18.4mm repeat-y;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body .pt-f{column-rule:0 none!important}
+</style>
+<script>
+/* ===== EF লাইভ মাস্টার প্রিভিউ ও এডিটর (সব MCQ প্রশ্নপত্রে) ===== */
+(function(){
+const $$=(s,r)=>[...(r||document).querySelectorAll(s)];
+const PV='.pv';
+let EDIT=false,saved=null,selImg=null;
+const css=document.createElement('style');
+css.textContent=`
+#efTB{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9999;display:none;flex-wrap:wrap;gap:4px;align-items:center;max-width:96vw;background:#1e293b;color:#fff;padding:6px 8px;border-radius:12px;box-shadow:0 6px 24px #0006;font:13px system-ui,'Noto Sans Bengali',sans-serif}
+#efTB.on{display:flex}#efTB button,#efTB select,#efTB input{font:inherit;padding:4px 8px;border-radius:7px;border:1px solid #475569;background:#334155;color:#fff;cursor:pointer}
+#efTB button.act{background:#16a34a;border-color:#16a34a}#efTB .sep{width:1px;height:22px;background:#475569;margin:0 2px}
+#efTB input[type=number]{width:56px}#efTB .min{background:#0f172a}
+#efTB.mini>*:not(.min){display:none}
+.pv[contenteditable=true]{outline:2px dashed #16a34a;outline-offset:2px}
+.pv[contenteditable=true] img{cursor:pointer}
+.pv img.efimg{max-width:100%;height:auto;vertical-align:middle}
+#efBox{position:fixed;border:1.5px solid #2563eb;pointer-events:none;z-index:9998;display:none}
+#efBox i{position:absolute;width:11px;height:11px;background:#2563eb;border:2px solid #fff;border-radius:2px;pointer-events:auto}
+#efBox i[data-c=nw]{left:-7px;top:-7px;cursor:nwse-resize}#efBox i[data-c=ne]{right:-7px;top:-7px;cursor:nesw-resize}
+#efBox i[data-c=sw]{left:-7px;bottom:-7px;cursor:nesw-resize}#efBox i[data-c=se]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.eflive{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;padding:6px 8px;border:1px dashed #16a34a;border-radius:8px;font-size:13px}
+.eflive label{flex-direction:row!important;gap:5px;align-items:center;display:flex}
+@media print{#efTB,#efBox,.eflive{display:none!important}.pv[contenteditable]{outline:0!important}}`;
+document.head.appendChild(css);
+
+/* ---------- টুলবার ---------- */
+const FONTS=['Noto Sans Bengali','Kalpurush','SolaimanLipi','Nikosh','Arial','Times New Roman','Calibri','Cambria','Georgia','Verdana'];
+const tb=document.createElement('div');tb.id='efTB';
+tb.innerHTML=`<button class="min" data-x="mini" title="ছোট/বড়">☰</button>
+<button data-x="edit">✏️ এডিট: বন্ধ</button><span class="sep"></span>
+<button data-x="bold" title="বোল্ড"><b>B</b></button><button data-x="italic" title="ইটালিক"><i>I</i></button><button data-x="underline" title="আন্ডারলাইন"><u>U</u></button>
+<select data-x="font" title="ফন্ট"></select><input type="number" data-x="size" min="5" max="40" step=".5" value="11" title="ফন্ট সাইজ (pt)"><button data-x="sz">সাইজ</button>
+<span class="sep"></span><button data-x="up" title="অপশন/প্রশ্ন উপরে">⬆</button><button data-x="dn" title="অপশন/প্রশ্ন নিচে">⬇</button>
+<button data-x="img" title="ছবি যোগ">🖼 ছবি</button><button data-x="delimg" title="বাছাই করা ছবি মুছুন">🗑 ছবি</button>
+<button data-x="undo" title="আগের অবস্থা">↶</button><button data-x="redo">↷</button><button data-x="print">🖨 PDF</button>
+<input type="file" accept=".ttf,.otf,.woff,.woff2" hidden data-x="ff"><input type="file" accept="image/*" hidden data-x="fi">`;
+document.body.appendChild(tb);
+const fsel=tb.querySelector('[data-x=font]');
+function fillFonts(){const up=JSON.parse(localStorage.getItem('ef_fonts_list')||'[]');fsel.innerHTML='<option value="">ফন্ট…</option>'+[...FONTS,...up].map(f=>`<option>${f}</option>`).join('')+'<option value="__up">＋ ফন্ট আপলোড…</option>'}
+fillFonts();
+/* আগে আপলোড করা ফন্ট আবার লোড */
+(JSON.parse(localStorage.getItem('ef_fonts_list')||'[]')).forEach(n=>{const d=localStorage.getItem('ef_font_'+n);if(d)new FontFace(n,`url(${d})`).load().then(f=>document.fonts.add(f)).catch(()=>{})});
+
+const inPV=n=>{n=n&&(n.nodeType==1?n:n.parentElement);return n&&n.closest(PV)};
+document.addEventListener('selectionchange',()=>{const s=getSelection();if(s.rangeCount&&inPV(s.anchorNode))saved=s.getRangeAt(0).cloneRange()});
+const restore=()=>{if(!saved)return;const s=getSelection();s.removeAllRanges();s.addRange(saved)};
+tb.addEventListener('mousedown',e=>{if(e.target.tagName=='BUTTON')e.preventDefault()});
+
+function setEdit(on){EDIT=on;$$(PV).forEach(p=>{if(p.children.length)p.contentEditable=on?'true':'false'});
+ const b=tb.querySelector('[data-x=edit]');b.textContent='✏️ এডিট: '+(on?'চালু':'বন্ধ');b.classList.toggle('act',on);if(!on)hideBox();
+ try{document.execCommand('styleWithCSS',false,true)}catch(_){}}
+
+function fontSize(pt){restore();document.execCommand('fontSize',false,'7');$$(PV+' font[size="7"]').forEach(f=>{const sp=document.createElement('span');sp.style.fontSize=pt+'pt';sp.innerHTML=f.innerHTML;f.replaceWith(sp)});
+ $$(PV+' span').forEach(x=>{if(x.style.fontSize=='xxx-large'||x.style.fontSize=='-webkit-xxx-large')x.style.fontSize=pt+'pt'})}
+
+/* অপশন / প্রশ্ন উপরে-নিচে (লেবেল ক খ গ ঘ নিজ জায়গায় থাকে) */
+function move(dir){restore();const s=getSelection();if(!s.rangeCount)return;let n=s.anchorNode;n=n.nodeType==1?n:n.parentElement;if(!inPV(n))return;
+ let it=n.closest('.qo>span,.qo>div,.qq,li,p');if(!it)return;const sib=dir<0?it.previousElementSibling:it.nextElementSibling;if(!sib||(it.matches('.qo>*')&&!sib.parentElement.matches('.qo')))return;
+ const la=it.querySelector(':scope>.ol,:scope>.qn'),lb=sib.querySelector(':scope>.ol,:scope>.qn');
+ if(dir<0)sib.before(it);else sib.after(it);
+ if(la&&lb){const t=la.innerHTML;la.innerHTML=lb.innerHTML;lb.innerHTML=t}
+ else if(it.matches('.qo>*')){/* লেবেল টেক্সটের শুরুতে থাকলে অদলবদল */const rx=/^\s*\(?[কখগঘA-Da-d][.)]\s*/;const ta=it.firstChild,tb2=sib.firstChild;
+  if(ta&&tb2&&ta.nodeType==3&&tb2.nodeType==3){const ma=ta.data.match(rx),mb=tb2.data.match(rx);if(ma&&mb){ta.data=mb[0]+ta.data.slice(ma[0].length);tb2.data=ma[0]+tb2.data.slice(mb[0].length)}}}
+ const r=document.createRange();r.selectNodeContents(it);r.collapse(true);s.removeAllRanges();s.addRange(r)}
+
+/* ছবি বসানো */
+function insertImg(src){restore();const h=`<img class="efimg" src="${src}" style="width:28mm">`;
+ const s=getSelection();if(s.rangeCount&&inPV(s.anchorNode)){document.execCommand('insertHTML',false,h)}else alert('আগে প্রিভিউর যে জায়গায় ছবি বসাবেন সেখানে ক্লিক করুন (এডিট চালু রেখে)')}
+const readImg=(f,cb)=>{const r=new FileReader();r.onload=()=>cb(r.result);r.readAsDataURL(f)};
+document.addEventListener('paste',e=>{const t=e.target;if(!inPV(t)||!EDIT)return;const it=[...(e.clipboardData||{}).items||[]].find(i=>i.type.startsWith('image/'));
+ if(it){e.preventDefault();readImg(it.getAsFile(),insertImg)}},true);
+document.addEventListener('drop',e=>{if(!inPV(e.target)||!EDIT)return;const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('image/'));if(!f)return;e.preventDefault();
+ const r=document.caretRangeFromPoint?document.caretRangeFromPoint(e.clientX,e.clientY):null;if(r){saved=r}readImg(f,insertImg)},true);
+
+/* চার কোণ দিয়ে ছবি ছোট-বড় */
+const box=document.createElement('div');box.id='efBox';box.innerHTML='<i data-c="nw"></i><i data-c="ne"></i><i data-c="sw"></i><i data-c="se"></i>';document.body.appendChild(box);
+function place(){if(!selImg||!selImg.isConnected)return hideBox();const r=selImg.getBoundingClientRect();Object.assign(box.style,{display:'block',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'})}
+function hideBox(){selImg=null;box.style.display='none'}
+document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest(PV+' img');if(im&&EDIT){selImg=im;place()}else if(!e.target.closest('#efBox,#efTB'))hideBox()},true);
+addEventListener('scroll',place,true);addEventListener('resize',place);
+box.addEventListener('pointerdown',e=>{const c=e.target.dataset.c;if(!c||!selImg)return;e.preventDefault();const r0=selImg.getBoundingClientRect(),x0=e.clientX,ar=r0.height/r0.width,
+ pxmm=r0.width/(parseFloat(getComputedStyle(selImg).width)||r0.width);
+ const mv=ev=>{let dx=ev.clientX-x0;if(c=='nw'||c=='sw')dx=-dx;const w=Math.max(12,r0.width+dx);selImg.style.width=(w/pxmm)+'px';selImg.style.height='auto';selImg.style.maxWidth='none';place()};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up)};addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+document.addEventListener('keydown',e=>{if(selImg&&EDIT&&(e.key=='Delete'||e.key=='Backspace')&&!getSelection().toString()){e.preventDefault();selImg.remove();hideBox()}});
+
+tb.addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+ if(x=='mini'){tb.classList.toggle('mini');return}
+ if(x=='edit')return setEdit(!EDIT);
+ if(!EDIT&&!['print','undo','redo'].includes(x)&&b.tagName=='BUTTON'){setEdit(true)}
+ if(['bold','italic','underline','undo','redo'].includes(x)){restore();document.execCommand(x)}
+ else if(x=='sz')fontSize(+tb.querySelector('[data-x=size]').value||11);
+ else if(x=='up')move(-1);else if(x=='dn')move(1);
+ else if(x=='img')tb.querySelector('[data-x=fi]').click();
+ else if(x=='delimg'){if(selImg){selImg.remove();hideBox()}else alert('আগে ছবিতে ক্লিক করুন')}
+ else if(x=='print'){hideBox();const was=EDIT;setEdit(false);setTimeout(()=>{print();if(was)setEdit(true)},50)}});
+fsel.addEventListener('change',()=>{const v=fsel.value;if(v=='__up'){fsel.value='';tb.querySelector('[data-x=ff]').click();return}if(v){if(!EDIT)setEdit(true);restore();document.execCommand('fontName',false,v)}fsel.value=''});
+tb.querySelector('[data-x=fi]').addEventListener('change',e=>{const f=e.target.files[0];if(f)readImg(f,insertImg);e.target.value=''});
+tb.querySelector('[data-x=ff]').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const name=f.name.replace(/\.[^.]+$/,'');
+ readImg(f,d=>{new FontFace(name,`url(${d})`).load().then(ff=>{document.fonts.add(ff);const L=JSON.parse(localStorage.getItem('ef_fonts_list')||'[]');if(!L.includes(name))L.push(name);
+  try{localStorage.setItem('ef_font_'+name,d);localStorage.setItem('ef_fonts_list',JSON.stringify(L))}catch(_){L.includes(name)||0}
+  if(!FONTS.includes(name)&&!L.includes(name))FONTS.push(name);fillFonts();restore();if(!EDIT)setEdit(true);document.execCommand('fontName',false,name);alert('ফন্ট যোগ হয়েছে: '+name)}).catch(()=>alert('ফন্ট লোড হয়নি'))});e.target.value=''});
+
+/* প্রিভিউ থাকলে টুলবার দেখাও; নতুন প্রিভিউ এলে এডিট অবস্থা বজায় */
+const sync=()=>{const has=$$(PV).some(p=>p.children.length&&p.offsetParent!==null);tb.classList.toggle('on',has);if(EDIT)$$(PV).forEach(p=>{if(p.children.length&&p.contentEditable!='true')p.contentEditable='true'})};
+new MutationObserver(()=>{clearTimeout(sync.t);sync.t=setTimeout(sync,250)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','data-mode']});
+
+/* ---------- লাইভ মাস্টার প্রিভিউ: লিখতে লিখতে নিচে প্রশ্নপত্র ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clickSel=async(sel,wait)=>{const b=typeof sel=='function'?sel():document.querySelector(sel);if(b){b.click();await sleep(wait||500);return true}return false};
+const LIVE=[
+ {ta:'#qp_text',run:async()=>{const bd=document.querySelector('[data-q="bdGen"]');if(LAST.qp=='bd'&&bd){await clickSel('[data-q="bdGen"]',900)}else{await clickSel('[data-q="qpGen"]',900);await clickSel('[data-q="qpP:A"]',300)}}},
+ {ta:'#md_text',run:async()=>{await clickSel('[data-m="mdGen"]',900);await clickSel('[data-m="mdP:A"]',300)}},
+ {ta:'#m5_text',run:()=>clickSel('[data-m5a="gen"]')},
+ {ta:'#n2_text',run:()=>clickSel('[data-n2a="gen"]')},
+ {ta:'#ua_m',multi:1,run:()=>clickSel('#ua_go')},
+ {ta:'#ua_w',multi:1,run:()=>clickSel('#ua_go')}];
+const LAST={qp:'qp'};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-q]');if(!b||!e.isTrusted)return;if(b.dataset.q=='bdGen')LAST.qp='bd';else if(b.dataset.q=='qpGen')LAST.qp='qp'},true);
+let busy=false;
+async function runLive(L){if(busy){L.again=1;return}busy=true;const a=window.alert;window.alert=()=>{};const y=scrollY,ae=document.activeElement,ss=ae&&ae.selectionStart,se=ae&&ae.selectionEnd;
+ try{await L.run()}catch(_){}finally{window.alert=a;busy=false;scrollTo(0,y);if(ae&&ae.focus){ae.focus({preventScroll:true});try{ae.setSelectionRange(ss,se)}catch(_){}}}
+ if(EDIT)setEdit(true);if(L.again){L.again=0;runLive(L)}}
+function attach(){LIVE.forEach(L=>{const el=document.querySelector(L.ta);if(!el||el.dataset.efl)return;el.dataset.efl=1;
+ const bar=document.createElement('div');bar.className='eflive no-print';
+ bar.innerHTML=`<label><input type="checkbox" checked> 🔴 লাইভ মাস্টার প্রিভিউ (লিখতে/পেস্ট করতে করতে নিচে প্রশ্নপত্র দেখাবে)</label><button type="button">এখনই প্রিভিউ</button><span class="note">প্রিভিউতে ✏️ এডিট চালু করে লেখা বদলান, B/I/U, ফন্ট, ছবি পেস্ট (Ctrl+V), চার কোণ টেনে ছবি ছোট-বড়, ⬆⬇ দিয়ে অপশন সরান, হেডার/ফুটারও বদলান — তারপর 🖨 PDF।</span>`;
+ (L.multi?el:el.closest('label')||el).after(bar);const cb=bar.querySelector('input');bar.querySelector('button').onclick=()=>runLive(L);
+ const trg=e=>{if(!cb.checked)return;const t=e.target;if(!(t.matches&&t.matches('textarea,input,[contenteditable]')))return;if(!(L.multi?el.contains(t):t==el))return;
+  if(!L.multi&&!el.value.trim())return;clearTimeout(L.t);L.t=setTimeout(()=>runLive(L),1400)};
+ document.addEventListener('input',trg);document.addEventListener('paste',e=>setTimeout(()=>trg(e),50))})}
+attach();new MutationObserver(()=>{clearTimeout(attach.t);attach.t=setTimeout(attach,500)}).observe(document.body,{childList:true,subtree:true});
 })();
 
 </script>
