@@ -7128,7 +7128,8 @@ math{font-size:1.05em}
 .mhq-pb{break-before:page;page-break-before:always;height:0}
 .mhq-prev{max-height:80vh}
 .mhq-prev .mhq-paper{box-shadow:0 2px 10px rgba(0,0,0,.4);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(281mm - 2px),#e53935 calc(281mm - 2px),#e53935 281mm);background-origin:content-box}
-@media print{body>*:not(#mhq-print){display:none!important}}
+#mhq-host{width:min(1100px,100%);margin-top:12px;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box;color:#111}
+#mhq-ov{flex-direction:column;align-items:center}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -7272,8 +7273,8 @@ function fixTokens(){
     const par=n.parentNode;par.replaceChild(f,n);});
   document.querySelectorAll('img.mq-oi:not([data-g])').forEach(img=>{img.dataset.g=1;let el=img;for(let d=0;d<6&&el.parentElement;d++){const p=el.parentElement;const k=[...p.children].filter(c=>c.querySelector&&(c===img||c.querySelector('img.mq-oi')||(c.tagName==='IMG'&&c.classList.contains('mq-oi'))));if(k.length>=2&&p.children.length>=3){p.classList.add('mq-g2');break}el=p}});
 }
-const st2=document.createElement('style');st2.textContent=`img.mq-oi,img.mq-si{filter:grayscale(1) contrast(1.2)}img.mq-oi{height:4.5em!important;max-width:100%;width:auto;object-fit:contain;vertical-align:top}
-img.mq-si{display:block;height:6em;width:auto;max-width:95%;margin:3px 0;object-fit:contain}
+const st2=document.createElement('style');st2.textContent=`img.mq-oi,img.mq-si{filter:grayscale(1) contrast(1.2)}img.mq-oi{height:calc(4.5em * var(--mqk,1))!important;max-width:100%;width:auto;object-fit:contain;vertical-align:top}
+img.mq-si{display:block;height:calc(6em * var(--mqk,1));width:auto;max-width:95%;margin:3px 0;object-fit:contain}
 .mq-g2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px 8px!important}
 #mhq-box table.mq-ak{width:100%;border-collapse:collapse}`;document.head.appendChild(st2);
 let ft;new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(fixTokens,120)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
@@ -7391,27 +7392,41 @@ function printDoc(html,title){const w=window.open('','_blank');if(!w)return aler
 
 /* ---------- UI ---------- */
 let S=null,TA=null;
-function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML='<div id="mhq-box"></div>';document.body.appendChild(ov);ov.addEventListener('click',onClick);ov.addEventListener('change',onChange);return ov.querySelector('#mhq-box')}
+function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML='<div id="mhq-box"></div><div id="mhq-host"><div id="mhq-pvc"></div></div>';document.body.appendChild(ov);ov.querySelector('#mhq-box').addEventListener('click',onClick);ov.querySelector('#mhq-box').addEventListener('change',onChange);ov.querySelector('#mhq-host').addEventListener('click',onHostClick,true);return ov.querySelector('#mhq-box')}
+/* ---- tab's own format inside the upload window ---- */
+let SEC=null,SECPH=null,rgT=null,busy=false;
+function hostTab(){restoreTab();if(!TA)return;let sec=TA.closest('section')||TA.closest('.tab,.pane,[data-tab]');if(!sec)return;const host=document.getElementById('mhq-host');if(!host)return;
+  SEC=sec;SECPH=document.createComment('mhq');sec.before(SECPH);SEC._d=sec.style.display;SEC._h=sec.hidden;host.appendChild(sec);sec.hidden=false;sec.style.display='block';
+  sec.addEventListener('input',secIn,true);sec.addEventListener('change',secIn,true)}
+function restoreTab(){if(SEC&&SECPH&&SECPH.parentNode){SEC.removeEventListener('input',secIn,true);SEC.removeEventListener('change',secIn,true);SECPH.replaceWith(SEC);SEC.style.display=SEC._d||'';SEC.hidden=!!SEC._h}SEC=null;SECPH=null}
+function closeAll(){restoreTab();const o=document.getElementById('mhq-ov');if(o)o.remove()}
+function secIn(e){if(busy||!e.isTrusted)return;if(e.target&&e.target.type==='file')return;clearTimeout(rgT);rgT=setTimeout(()=>regen(true),700)}
+function fillTab(){if(!TA)return;TA.value=toTabText(S,TA);TA.dispatchEvent(new Event('input',{bubbles:true}));TA.dispatchEvent(new Event('change',{bubbles:true}));fillSerial(TA,S.ser)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let PVO=[],PVB=[];
+function mirror(){const c=document.getElementById('mhq-pvc');if(!c)return;const all=[...document.querySelectorAll('.pv')].filter(x=>!x.closest('#mhq-ov')&&x.children.length&&!x.hidden);PVO=all.filter(x=>getComputedStyle(x).display!=='none');const ch=all.filter(x=>x._mq!==x.innerHTML.length);if(ch.length){mirror.chg=ch}PVO=mirror.chg||mirror.last||PVO;mirror.last=PVO;
+  c.innerHTML='';PVB=[];PVO.forEach(x=>{const k=x.cloneNode(true);k.removeAttribute('id');k.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));k.contentEditable='false';c.appendChild(k);PVB.push(...x.querySelectorAll('button,a'))});
+  if(PVO.length)c.insertAdjacentHTML('afterbegin','<div class="mhq-note mhq-ok" style="margin:0 0 8px">👁️ প্রিভিউ — হুবহু যেভাবে প্রিন্ট হবে। নিচে এই ট্যাবের সব অপশন; বদলালেই প্রিভিউ নিজে বদলাবে।</div>')}
+function qSheets(){const c=document.getElementById('mhq-pvc');if(!c)return 0;return[...c.querySelectorAll('.sheet')].filter(x=>x.offsetParent!==null&&!/omr/i.test(x.className)&&!x.querySelector('[class*="omr"],[class*="OMR"],[id*="omr"]')).length}
+const RUN={qp_text:['[data-q="qpGen"]','[data-q="qpP:A"]'],md_text:['[data-m="mdGen"]','[data-m="mdP:A"]'],m5_text:['[data-m5a="gen"]'],n2_text:['[data-n2a="gen"]'],en_text:['[data-q="enGen"],[data-e="enGen"]','[data-q="enP:A"],[data-e="enP:A"]']};
+async function runTab(){try{document.querySelectorAll('.pv').forEach(x=>x._mq=x.innerHTML.length);mirror.chg=null;const L=RUN[TA.id]||(TA.dataset.ua?['#ua_go']:null);let did=false;if(L){for(const sel of L){const b=document.querySelector(sel);if(b){b.click();did=true;await wait(800)}}}if(!did){const b=genBtn(TA);if(b){b.click();did=true;await wait(800)}}fixTokens();await wait(150);mirror();let l=-1;for(let i=0;i<12;i++){await wait(250);const t=PVO.reduce((a,x)=>a+x.innerHTML.length,0);if(t===l)break;l=t}fixTokens();mirror();return did}catch(e){console.error(e);return false}}
+async function regen(fit){if(!TA||busy)return;busy=true;try{const b={click:()=>runTab()};if(!await runTab())return;
+  const n=+((document.getElementById('mhq-pg')||{}).value||0);const fsEl=SEC&&SEC.querySelector('input[id$="_fs"]');
+  if(fit&&n&&fsEl){let k=1;for(let i=0;i<30&&qSheets()>n;i++){let f=+fsEl.value||10;if(f>6.5){f=Math.max(6.5,+(f-0.25).toFixed(2));fsEl.value=f;fsEl.dispatchEvent(new Event('input',{bubbles:true}));fsEl.dispatchEvent(new Event('change',{bubbles:true}))}else if(k>0.55){k-=0.1}else break;
+      document.documentElement.style.setProperty('--mqk',k.toFixed(2));await runTab()}}
+  const pi=document.getElementById('mhq-pi');if(pi){const q=qSheets();pi.textContent=q?`প্রশ্নপত্র ${bn(q)} পৃষ্ঠা · ফন্ট ${bn(fsEl?fsEl.value:'')}pt${n?(q<=n?' ✅':' ⚠️ আরও ছোট করা সম্ভব হয়নি'):''}`:''}
+  try{adoptSer(SEC||document.body)}catch(_){} }finally{busy=false}}
+function onHostClick(e){const b=e.target.closest('button,a');if(!b)return;const c=document.getElementById('mhq-pvc');
+  if(c&&c.contains(b)){e.preventDefault();e.stopImmediatePropagation();const i=[...c.querySelectorAll('button,a')].filter(x=>!x.closest('.mhq-note')).indexOf(b);const o=PVB[i];if(!o)return;
+    if(/প্রিন্ট|PDF|print/i.test(o.textContent+' '+(o.id||''))){saveAll(S);closeAll();setTimeout(()=>o.click(),150)}else{o.click();setTimeout(()=>{fixTokens();mirror()},700)}return}
+  if(!SEC)return;if(/প্রিন্ট|PDF|print/i.test(b.textContent+' '+(b.id||''))){e.preventDefault();e.stopImmediatePropagation();saveAll(S);closeAll();setTimeout(()=>b.click(),150)}}
 function view(){const box=document.getElementById('mhq-box');if(!box)return;const cfg=aiCfg();
   const m=S.Q.filter(q=>q.type==='mcq').length,a=S.Q.filter(q=>q.type==='mcq'&&q.ans>=0).length;
   box.innerHTML=`<div class="mhq-bar" style="justify-content:space-between"><h2>📄 ফাইল থেকে প্রশ্নপত্র — ${esc(S.tabName)}</h2><button data-a="x">✕</button></div>
   <div class="mhq-note">শনাক্ত: <b>${bn(S.Q.length)}</b>টি প্রশ্ন (MCQ ${bn(m)})। উত্তর বসানো: <b>${bn(a)}/${bn(m)}</b>। ইউনিক সিরিয়াল: <b style="font-size:16px">${S.ser}</b> — এই সিরিয়াল ট্যাবের প্রশ্নপত্র ও OMR উত্তরপত্র দুই জায়গাতেই বসবে।</div>
-  <div class="mhq-sec"><b>📝 প্রশ্নপত্রের তথ্য ও ফরম্যাট</b>
-   <div class="mhq-hd">
-    <label>প্রতিষ্ঠানের নাম<input data-h="inst" value="${esc(S.h.inst)}"></label>
-    <label>পরীক্ষার নাম<input data-h="exam" value="${esc(S.h.exam)}"></label>
-    <label>বিষয় / পত্র<input data-h="sub" value="${esc(S.h.sub)}"></label>
-    <label>সময়<input data-h="time" value="${esc(S.h.time)}" placeholder="২৫ মিনিট"></label>
-    <label>পূর্ণমান<input data-h="full" value="${esc(S.h.full)}" placeholder="${bn(m)}"></label>
-    <label>তারিখ<input type="date" data-h="date" value="${esc(S.h.date)}"></label>
-    <label>বার<input data-h="day" value="${esc(S.h.day)}"></label>
-    <label>ফন্ট সাইজ (ডিফল্ট সর্বোচ্চ ১০)<input type="number" step="0.5" min="5" max="20" data-h="fs" value="${S.h.fs0||10}"></label>
-    <label>কত পৃষ্ঠায় সাজাবে (খালি = নিজে)<input type="number" min="1" max="30" data-h="pg" value="${esc(S.h.pg||'')}" placeholder="যেমন ৩"></label>
-    <label>কলাম<select data-h="cols"><option value="2" ${S.h.cols!=='1'?'selected':''}>২ কলাম</option><option value="1" ${S.h.cols==='1'?'selected':''}>১ কলাম</option></select></label>
-   </div>
-   <div class="mhq-bar"><button class="g" data-a="pb">🖨️ প্রশ্নপত্র + উত্তরপত্র একসাথে PDF (সেভ হবে)</button><button data-a="pq">🖨️ শুধু প্রশ্নপত্র</button><button data-a="pa">🖨️ শুধু উত্তরপত্র</button></div></div>
-  <div class="mhq-sec"><b>👁️ প্রিভিউ (১ থেকে শেষ প্রশ্ন পর্যন্ত)</b> <span id="mhq-pi" style="font-size:13px"></span>
-   <div class="mhq-paperwrap mhq-prev" id="mhq-pv"></div></div>
+  <div class="mhq-sec"><b>📄 প্রশ্নপত্র এই ট্যাবের নিজস্ব ফরম্যাটে নিচে দেখানো হচ্ছে</b> — হেডার, লোগো, সিরিয়াল, OMR, কলাম ডিভাইডার সব আগের মতো। নিচের যেকোনো অপশন বদলালে নিজে আবার তৈরি হবে; ট্যাবের প্রিন্ট/PDF বোতাম চাপলে সরাসরি প্রিন্ট ডায়ালগ আসবে।
+   <div class="mhq-bar"><label style="font-size:14px">কত পৃষ্ঠায় সাজাবে (A4): <input id="mhq-pg" type="number" min="1" max="30" value="${esc(getJ('mhq_h',{}).pg||'')}" placeholder="যেমন ৩" style="width:80px;padding:6px"></label><button class="p" data-a="fit">↻ সাজাও</button><span id="mhq-pi" style="font-size:13px"></span></div>
+   <div class="mhq-bar"><button data-a="pb">🖨️ প্রশ্ন + ব্যাখ্যাসহ উত্তরপত্র (সেভ)</button><button data-a="pa">🖨️ শুধু ব্যাখ্যাসহ উত্তরপত্র</button></div></div>
   <div class="mhq-sec"><b>🆓 পদ্ধতি ১ — সম্পূর্ণ ফ্রি (আপনার ফ্রি Claude.ai চ্যাট দিয়ে, কোনো key লাগবে না)</b>
    <ol style="margin:6px 0 6px 18px;font-size:13.5px;line-height:1.7"><li><button data-a="cp">📋 প্রম্পট কপি করো</button> চাপুন</li><li><a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a> খুলে Ctrl+V করুন, সাথে একই mhtml ফাইলটা আপলোড করে পাঠান</li><li>Claude যে উত্তর (JSON) দেবে সেটা কপি করে নিচের বক্সে পেস্ট করুন → <b>উত্তর বসাও</b></li></ol>
    <textarea id="mhq-paste" rows="4" style="width:100%;box-sizing:border-box" placeholder='[{"n":1,"ans":"গ","exp":"..."}] অথবা প্রতি লাইনে: 1. গ - ব্যাখ্যা'></textarea>
@@ -7426,8 +7441,8 @@ function view(){const box=document.getElementById('mhq-box');if(!box)return;cons
   <div class="mhq-sec"><b>✅ উত্তরপত্র — দরকার হলে ক্লিক করে বদলান</b>
    <div class="mhq-bar"><input id="mhq-bulk" placeholder="একসাথে: কখগঘ… / ABCD… / 1-A 2-C" style="flex:1;min-width:200px;padding:7px;border:1px solid #bbb;border-radius:6px"><button data-a="bulk">বসাও</button></div>
    <div class="mhq-grid">${S.Q.map((q,qi)=>q.type!=='mcq'?'':`<div class="mhq-gr" title="${esc(q.exp||'')}"><span class="n">${bn(qi+1)}.</span>${[0,1,2,3].map(j=>`<button data-q="${qi}" data-o="${j}" class="${q.ans===j?'on':''}">${OPL[j]}</button>`).join('')}${q.exp?'<span title="ব্যাখ্যা আছে">💬</span>':''}</div>`).join('')}</div></div>
-  <div class="mhq-bar" style="margin-top:12px"><button class="g" data-a="go">✅ এই ট্যাবের ফরম্যাটে প্রশ্নপত্র তৈরি করো</button><button data-a="pq">🖨️ প্রশ্নপত্র PDF</button><button data-a="pa">🖨️ উত্তরপত্র (ব্যাখ্যাসহ) PDF</button><button data-a="re">🔁 অন্য ফাইল</button></div>
-  <div class="mhq-note" id="mhq-sv" style="display:none"></div>`;setTimeout(renderPrev,0)}
+  <div class="mhq-bar" style="margin-top:12px"><button class="g" data-a="go">🔄 উত্তরসহ আবার তৈরি করো</button><button data-a="pq">🖨️ প্রশ্নপত্র PDF</button><button data-a="pa">🖨️ উত্তরপত্র (ব্যাখ্যাসহ) PDF</button><button data-a="re">🔁 অন্য ফাইল</button></div>
+  <div class="mhq-note" id="mhq-sv" style="display:none"></div>`}
 function onChange(e){const t=e.target,hk=t.dataset&&t.dataset.h;
   if(hk){S.h[hk]=t.type==='checkbox'?t.checked:t.value;if(hk==='date'){const d=new Date(t.value);if(!isNaN(d)){S.h.day=DAYS[d.getDay()]}const dy=document.querySelector('[data-h="day"]');if(dy)dy.value=S.h.day}
     if(hk==='fs'){S.h.fs0=Math.max(5,+t.value||10)}if(['fs','pg','cols'].includes(hk)||hk==='fs')autoFit(S);
@@ -7435,9 +7450,8 @@ function onChange(e){const t=e.target,hk=t.dataset&&t.dataset.h;
   const c=t.dataset&&t.dataset.c;if(c){const cfg=aiCfg();if(c==='key'){cfg.keys[cfg.prov]=t.value.trim();if(cfg.prov==='gemini')cfg.gkey=cfg.keys.gemini;if(cfg.prov==='claude')cfg.key=cfg.keys.claude}else if(c==='model')cfg.models[cfg.prov]=t.value.trim();else cfg[c]=c==='auto'?!!t.value:t.value.trim();setJ(AIK,cfg);if(c==='prov')view();
     if(c==='key'&&keyOf(cfg)&&S.Q.some(q=>q.type==='mcq'&&q.ans<0))doAI()}}
 async function doAI(){const st=document.getElementById('mhq-aist');const cf=aiCfg();if(!keyOf(cf)){st.textContent='⚠️ আগে API key দিন';return}
-  st.textContent='⏳ '+PROV[cf.prov].n+' প্রশ্ন বিশ্লেষণ করছে…';try{await runAI(S,(d,t)=>{const s=document.getElementById('mhq-aist');if(s)s.textContent=`⏳ ${bn(d)}/${bn(t)} প্রশ্ন সম্পন্ন…`});saveAll(S);view();document.getElementById('mhq-aist').textContent='✅ সব উত্তর ও ব্যাখ্যা বসানো হয়েছে — উত্তরপত্র তৈরি ও সেভ হয়েছে'}catch(e){const s=document.getElementById('mhq-aist');if(s)s.textContent='❌ সমস্যা: '+e.message}}
-function goTab(){if(!TA)return;TA.value=toTabText(S,TA);TA.dispatchEvent(new Event('input',{bubbles:true}));TA.dispatchEvent(new Event('change',{bubbles:true}));
-  fillSerial(TA,S.ser);saveAll(S);document.getElementById('mhq-ov').remove();
+  st.textContent='⏳ '+PROV[cf.prov].n+' প্রশ্ন বিশ্লেষণ করছে…';try{await runAI(S,(d,t)=>{const s=document.getElementById('mhq-aist');if(s)s.textContent=`⏳ ${bn(d)}/${bn(t)} প্রশ্ন সম্পন্ন…`});saveAll(S);view();fillTab();regen(true);document.getElementById('mhq-aist').textContent='✅ সব উত্তর ও ব্যাখ্যা বসানো হয়েছে — উত্তরপত্র তৈরি ও সেভ হয়েছে'}catch(e){const s=document.getElementById('mhq-aist');if(s)s.textContent='❌ সমস্যা: '+e.message}}
+function goTab(){if(!TA)return;fillTab();saveAll(S);closeAll();
   const b=genBtn(TA);const host=TA.closest('section,.tab,.pane,[data-tab],fieldset')||document.body;
   if(b)setTimeout(()=>{b.click();setTimeout(()=>{fixTokens();adoptSer(host)},900);setTimeout(()=>adoptSer(host),2500)},200);TA.scrollIntoView({behavior:'smooth',block:'center'})}
 function adoptSer(host){let sc=host;for(let d=0;d<4&&sc.parentElement&&sc!==document.body;d++){if(/সিরিয়াল[:：]?\s*[০-৯\d]{6}/.test(sc.innerText||''))break;sc=sc.parentElement}
@@ -7446,17 +7460,18 @@ function adoptSer(host){let sc=host;for(let d=0;d<4&&sc.parentElement&&sc!==docu
   let n=document.getElementById('mhq-toast');if(!n){n=document.createElement('div');n.id='mhq-toast';n.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1b5e20;color:#fff;padding:10px 16px;border-radius:8px;z-index:99999;font-size:14px';document.body.appendChild(n)}
   n.textContent='✅ প্রশ্নপত্রের সিরিয়াল '+s+' — এই সিরিয়ালে উত্তরপত্র (OMR) ও ব্যাখ্যাসহ উত্তরপত্র সেভ হয়েছে';clearTimeout(n._t);n._t=setTimeout(()=>n.remove(),7000)}
 function onClick(e){const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.q){const q=S.Q[+b.dataset.q],o=+b.dataset.o;q.ans=q.ans===o?-1:o;saveAll(S);view();return}
+  if(b.dataset.q){const q=S.Q[+b.dataset.q],o=+b.dataset.o;q.ans=q.ans===o?-1:o;saveAll(S);view();fillTab();clearTimeout(rgT);rgT=setTimeout(()=>regen(false),800);return}
   const a=b.dataset.a;
-  if(a==='x')document.getElementById('mhq-ov').remove();
+  if(a==='x')closeAll();
   else if(a==='ai')doAI();
   else if(a==='cp'){const t=chatPrompt(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='✅ কপি হয়েছে'},()=>{const x=document.getElementById('mhq-paste');x.value=t;x.select();document.execCommand('copy');x.value='';b.textContent='✅ কপি হয়েছে'})}
   else if(a==='paste'){const ok=parsePasted(S,document.getElementById('mhq-paste').value);if(ok){saveAll(S);view();const s=document.getElementById('mhq-pst');if(s)s.textContent='✅ উত্তর বসানো হয়েছে'}else{document.getElementById('mhq-pst').textContent='❌ উত্তর পড়া যায়নি — Claude-এর দেওয়া JSON পুরোটা পেস্ট করুন'}}
-  else if(a==='go')goTab();
+  else if(a==='go'){fillTab();regen(true)}
+  else if(a==='fit'){const v=document.getElementById('mhq-pg').value;const H=getJ('mhq_h',{});H.pg=v;setJ('mhq_h',H);document.documentElement.style.setProperty('--mqk',1);regen(true)}
   else if(a==='pb'){saveAll(S);printDoc(bothHTML(S),'প্রশ্ন ও উত্তরপত্র '+S.ser)}
   else if(a==='pq')printDoc(qPaperHTML(S),'প্রশ্নপত্র '+S.ser);
   else if(a==='pa')printDoc(ansSheetHTML(S),'উত্তরপত্র '+S.ser);
-  else if(a==='re')pick(TA);
+  else if(a==='re'){restoreTab();pick(TA)}
   else if(a==='bulk'){const v=document.getElementById('mhq-bulk').value.trim();const mq=S.Q.filter(q=>q.type==='mcq');const L=c=>{const i='কখগঘ'.indexOf(c);return i>=0?i:'ABCD'.indexOf(c.toUpperCase())};
     const pr=[...v.matchAll(/(\d+|[০-৯]+)\s*[-.:)]\s*([কখগঘA-Da-d])/g)];if(pr.length)pr.forEach(p=>{const q=mq[+en(p[1])-1];if(q)q.ans=L(p[2])});else[...v.replace(/[\s,]/g,'')].forEach((c,i)=>{if(mq[i])mq[i].ans=L(c)});saveAll(S);view()}
 }
@@ -7464,7 +7479,9 @@ function tabName(ta){const id=ta.id||('ua_'+(ta.dataset.ua||''));return({qp_text
 async function load(raw,name,ta){let html=raw,res={};if(/\.mht(ml)?$/i.test(name)||/Content-Type:\s*multipart\/related/i.test(raw.slice(0,3000))){const r=parseMHTML(raw);html=r.html;res=r.res}
   const L=linearize(html,res);const Q=detect(L.lines);if(!Q.length){alert('এই ফাইলে কোনো প্রশ্ন শনাক্ত করা যায়নি।');return 0}
   S={Q,toks:L.toks,ser:newSer(),title:name.replace(/\.[^.]+$/,''),tab:ta&&(ta.id||ta.dataset.ua),tabName:ta?tabName(ta):''};TA=ta;S.h=defH(S);
-  await storeImgs(S);autoFit(S);saveAll(S);modal();view();{const cf=aiCfg();if(cf.auto&&keyOf(cf))doAI()}return Q.length}
+  await storeImgs(S);autoFit(S);saveAll(S);modal();view();hostTab();
+  {const fsEl=SEC&&SEC.querySelector('input[id$="_fs"]');if(fsEl&&(+fsEl.value>10||!fsEl.value)){fsEl.value=10;fsEl.dispatchEvent(new Event('input',{bubbles:true}))}}
+  document.documentElement.style.setProperty('--mqk',1);fillTab();await regen(true);{const cf=aiCfg();if(cf.auto&&keyOf(cf))doAI()}return Q.length}
 function pick(ta){const inp=document.createElement('input');inp.type='file';inp.accept='.mhtml,.mht,.html,.htm';inp.onchange=async()=>{const f=inp.files[0];if(f)load(await f.text(),f.name,ta)};inp.click()}
 
 /* ---------- search by serial (2 files) ---------- */
