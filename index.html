@@ -1154,12 +1154,13 @@ async function qpSerials(n,seed){const out=[];if(vq('qp_sm')=='custom'){const s=
 const used=new Set();for(let i=0;i<n;i++){const h=await sha(seed+'|'+i);let v=parseInt(h.slice(0,8),16)%900000+100000;while(used.has(v))v=v>=999999?100000:v+1;used.add(v);out.push(String(v))}return out}
 function qpFit(){const G={},FS=[];document.querySelectorAll('#mout .qsheet').forEach(s=>{(G[s.dataset.pi||'x']=G[s.dataset.pi||'x']||[]).push(s)});
 Object.values(G).forEach(ss=>{const cols=ss.flatMap(s=>[...s.querySelectorAll('.qcol')]),nodes=cols.flatMap(c=>[...c.children]),RA={v:(+ss[0].dataset.np||0)>0},over=c=>c.scrollHeight>c.clientHeight+1;
-const setF=f=>ss.forEach(s=>{s.querySelector('.qcols').style.fontSize=f.toFixed(2)+'pt'});
+const fs0=+ss[0].dataset.fs||10,imgs=nodes.flatMap(n=>[...n.querySelectorAll('img')]);imgs.forEach(i=>{if(i.dataset.w0===undefined){i.dataset.w0=/mm/.test(i.style.width)?parseFloat(i.style.width):'';i.dataset.h0=/mm/.test(i.style.maxHeight)?parseFloat(i.style.maxHeight):''}});
+const setF=f=>{ss.forEach(s=>{s.querySelector('.qcols').style.fontSize=f.toFixed(2)+'pt'});const k=f/fs0;imgs.forEach(i=>{if(i.dataset.w0)i.style.width=(i.dataset.w0*k).toFixed(2)+'mm';if(i.dataset.h0)i.style.maxHeight=(i.dataset.h0*k).toFixed(2)+'mm'})};
 const place=()=>{cols[0].append(...nodes);window.autoOpt&&autoOpt(cols[0]);cols.forEach(c=>c.replaceChildren());let ci=0;for(const n of nodes){cols[ci].append(n);if(over(cols[ci])){if(cols[ci].children.length<2)return false;n.remove();if(++ci>=cols.length)return false;cols[ci].append(n);if(over(cols[ci]))return false}}return true};
 const test=f=>{setF(f);if(RA.v)return place();window.autoOpt&&ss.forEach(s=>autoOpt(s));return !cols.some(over)};
 cols.forEach(c=>{c.style.display='';c.style.flexDirection='';c.style.justifyContent=''});nodes.forEach(x=>{x.style.flex=''});
-let lo=3,hi=40;if(!RA.v&&!test(lo))RA.v=true;
-if(test(lo)){for(let k=0;k<14;k++){const m=(lo+hi)/2;if(test(m))lo=m;else hi=m}}else{lo=1.5}
+RA.v=true;let lo=3,hi=Math.max(12,fs0*1.25);
+if(test(lo)){for(let k=0;k<9;k++){const m=(lo+hi)/2;if(test(m))lo=m;else hi=m}}else{lo=1.5}
 test(lo);{let gg=0;while(!RA.v&&cols.some(over)&&lo>1.2&&gg++<60){lo-=.1;test(lo)}}
 /* কলামের নিচে ফাঁকা না রাখতে প্রশ্নগুলোর মাঝের গ্যাপ সমানভাবে ছড়িয়ে দেওয়া */
 let lastIdx=-1;cols.forEach((c,i)=>{if(c.children.length)lastIdx=i});
@@ -1179,7 +1180,7 @@ jobs.push([pi,p,ser,S.lab,code])}}
 const sum=`<div class="note no-print">${Sets.length} সেট × ${copies} কপি = ${papers.length}টি পেপার · ${sheets} পৃষ্ঠা · প্রতি পেপারে ${papers[0].qs.length}টি প্রশ্ন · সিরিয়াল ${sn[0]}${sn.length>1?' – '+sn[sn.length-1]:''}</div>`;
 $('#mout').innerHTML=sum+html;
 jobs.forEach(([pi,p,ser,lab,code])=>{try{new QRCode($('#qr'+pi+'_'+p),{text:['EFSDSC','QP',ser,lab,vq('qp_exam'),ses,code].join('|'),width:100,height:100,correctLevel:QRCode.CorrectLevel.M})}catch(_){}if(p==0)try{JsBarcode('#qb'+pi,ser,{format:'CODE128',displayValue:false,margin:0,height:28})}catch(_){}if(p==0)try{new QRCode($('#qh'+pi),{text:['EFSDSC','QP',ser,lab,vq('qp_exam'),vq('qp_code'),code].join('|'),width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
-await mjx($('#mout'));await imgsReady($('#mout'));qpFit();window.__qpRefit=()=>{try{qpFit()}catch(_){}};document.querySelectorAll('#mout .qsheet img').forEach(i=>i.addEventListener('load',()=>setTimeout(window.__qpRefit,50),{once:true}));setTimeout(window.__qpRefit,900);if(!window.__qpPB){window.__qpPB=1;window.addEventListener('beforeprint',()=>{if(document.querySelector('#mout .qsheet')&&window.__qpRefit)window.__qpRefit()})}$('#mout').scrollIntoView({behavior:'smooth'})}
+await mjx($('#mout'));await imgsReady($('#mout'));qpFit();window.__qpRefit=()=>{try{qpFit()}catch(_){}};if(!window.__qpPB){window.__qpPB=1;window.addEventListener('beforeprint',()=>{if(document.querySelector('#mout .qsheet')&&window.__qpRefit)window.__qpRefit()})}$('#mout').scrollIntoView({behavior:'smooth'})}
 QA.qpP=k=>{const S=k=='all'?QS:QS.filter(x=>x.lab==k);if(S.length)qpRender(S)};
 window.imgsReady=async function(el){const im=[...el.querySelectorAll('img')].filter(i=>!(i.complete&&i.naturalWidth));await Promise.all(im.map(i=>new Promise(r=>{i.addEventListener('load',r,{once:true});i.addEventListener('error',r,{once:true});setTimeout(r,5000)}).then(()=>i.decode?i.decode().catch(()=>{}):0)));try{if(document.fonts&&document.fonts.ready)await document.fonts.ready}catch(_){}};
 /* ===== AI উত্তরমালা টুলস (মাস্টার প্রশ্নের বক্সে) ===== */
@@ -1210,7 +1211,8 @@ const go=()=>['qp_text','md_text'].forEach(build);go();document.addEventListener
 
 
 /* ===== LaTeX equation support ===== */
-async function mjx(el){for(let i=0;i<40&&!(window.MathJax&&typeof MathJax.typesetPromise=='function');i++)await new Promise(r=>setTimeout(r,200));if(!(window.MathJax&&typeof MathJax.typesetPromise=='function'))return false;try{if(MathJax.startup&&MathJax.startup.promise)await MathJax.startup.promise;await MathJax.typesetPromise([el]);return true}catch(_){return false}}
+function mjxClean(el){const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const t=n.nodeValue;if(t.indexOf('$')<0&&t.indexOf('\\(')<0)continue;n.nodeValue=t.replace(/\$([^$]+)\$/g,(m,x)=>'$'+x.replace(/([\^_])(?=\s*(?:[}\s]|$))/g,'').replace(/([\^_])\s*(?=\\\\|\))/g,'')+'$')}}
+async function mjx(el){try{mjxClean(el)}catch(_){}for(let i=0;i<40&&!(window.MathJax&&typeof MathJax.typesetPromise=='function');i++)await new Promise(r=>setTimeout(r,200));if(!(window.MathJax&&typeof MathJax.typesetPromise=='function'))return false;try{if(MathJax.startup&&MathJax.startup.promise)await MathJax.startup.promise;await MathJax.typesetPromise([el]);return true}catch(_){return false}}
 function autoTex(s){if(/\$|\\\(|\\\[/.test(s)||!/\\[a-zA-Z]+/.test(s))return s;const r=s.replace(/\\[a-zA-Z]+/g,'').replace(/\{[^}]*\}/g,'x');if(/[\u0980-\u09FF]/.test(s)||/[A-Za-z]{4,}/.test(r))return s;return'$'+s+'$'}
 const at=s=>{const c=$('#qp_atx');return c&&c.checked?autoTex(s):s};
 const EQS=[['ভগ্নাংশ','$\\frac{a}{b}$'],['বর্গমূল','$\\sqrt{x}$'],['n-তম মূল','$\\sqrt[n]{x}$'],['ঘাত','$x^{2}$'],['সূচক','$x_{n}$'],['সমষ্টি','$\\sum_{k=1}^{n} k$'],['যোগজ','$\\int_{a}^{b} f(x)\\,dx$'],['অন্তরক','$\\frac{dy}{dx}$'],['সীমা','$\\lim_{x\\to 0}\\frac{\\sin x}{x}$'],['নির্ণায়ক','$\\begin{vmatrix} a & b \\\\ c & d \\end{vmatrix}$'],['ম্যাট্রিক্স','$\\begin{pmatrix} 1 & 2 \\\\ 3 & 4 \\end{pmatrix}$'],['ভেক্টর','$\\vec{a}\\cdot\\vec{b}$'],['বিপরীত ত্রিকোণমিতি','$\\sin^{-1}x+\\cos^{-1}x=\\frac{\\pi}{2}$'],['দ্বিপদী সহগ','$\\binom{n}{r}$'],['লগারিদম','$\\log_{a} x$'],['জটিল সংখ্যা','$z=a+ib,\\ |z|=\\sqrt{a^{2}+b^{2}}$'],['দ্বিঘাত সূত্র','$x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}$'],['গ্রিক অক্ষর','$\\alpha,\\beta,\\theta,\\pi,\\omega$']];
@@ -1743,7 +1745,7 @@ $q('#mout').innerHTML=TOOLBAR+`<div class="note no-print">${Sets.length} সে�
 document.querySelectorAll('#mout [data-qr]').forEach(d=>{try{new QRCode(d,{text:d.dataset.qr,width:120,height:120,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
 document.querySelectorAll('#mout .bcw').forEach(d=>{const s=d.querySelector('svg');try{JsBarcode(s,d.dataset.bc,{format:'CODE128',displayValue:false,margin:0,height:40});const w=parseFloat(s.getAttribute('width')),h=parseFloat(s.getAttribute('height'));s.setAttribute('viewBox','0 0 '+w+' '+h);s.removeAttribute('width');s.removeAttribute('height');s.setAttribute('preserveAspectRatio','none');s.setAttribute('style','width:100%;height:100%;display:block')}catch(_){}});
 for(let pi=0;pi<papers.length;pi++)for(let p=0;p<2;p++){const el=$q('#mq'+pi+'_'+p);if(el)try{new QRCode(el,{text:['EFSDSC','MDQP',sn[pi],papers[pi].lab,vq('md_exam'),p+1].join('|'),width:100,height:100,correctLevel:QRCode.CorrectLevel.M})}catch(_){}}
-await mjx($q('#mout'));await imgsReady($q('#mout'));mdFit();setTimeout(()=>{try{mdFit()}catch(_){}},900);scRender();$q('#mout').scrollIntoView({behavior:'smooth'})}
+await mjx($q('#mout'));await imgsReady($q('#mout'));mdFit();scRender();$q('#mout').scrollIntoView({behavior:'smooth'})}
 window.__md={geo,omrHTML,insHTML,REG:()=>REG,mdRender,parseM,get sets(){return MDS},setSets:s=>{MDS=s},setQ:q=>{MDQ=q}};
 
 
