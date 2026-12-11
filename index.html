@@ -7114,6 +7114,20 @@ const css=`
 .mhq-gr button.on{background:#111;color:#fff}
 .mhq-sec{background:#fff;border-radius:8px;padding:10px;margin-top:12px;border:1px solid #ddd}
 math{font-size:1.05em}
+.mhq-paper{font-size:var(--fs,10pt);line-height:var(--lh,1.3)}
+.mhq-paper img{filter:grayscale(1) contrast(1.2)}
+.mhq-q{margin:0 0 calc(5px * var(--ik,1))}
+.mhq-q .n{font-weight:700}
+.mhq-q .st{font-weight:700}
+.mhq-o .op,.mhq-o .op .l{font-weight:400}
+.mhq-q .st img{max-height:calc(24mm * var(--ik,1));max-width:70%}
+.mhq-o .op img{max-height:calc(16mm * var(--ik,1));max-width:100%}
+.mhq-o.im{grid-template-columns:1fr 1fr!important}
+.mhq-ph .i{font-size:calc(var(--fs,10pt) + 4pt)}.mhq-ph .e{font-size:calc(var(--fs,10pt) + 2pt)}.mhq-ph .s{font-size:calc(var(--fs,10pt) + 1pt)}
+.mhq-meta{font-size:var(--fs,10pt)}.mhq-ins{font-size:calc(var(--fs,10pt) - 1pt)}
+.mhq-pb{break-before:page;page-break-before:always;height:0}
+.mhq-prev{max-height:80vh}
+.mhq-prev .mhq-paper{box-shadow:0 2px 10px rgba(0,0,0,.4);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(281mm - 2px),#e53935 calc(281mm - 2px),#e53935 281mm);background-origin:content-box}
 @media print{body>*:not(#mhq-print){display:none!important}}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
@@ -7225,8 +7239,8 @@ function plainLen(s){return s.replace(/\d+/g,'xx').length}
 function paperHTML(S){
   const {Q,toks,h}=S;const num=i=>h.nm==='en'?(i+1):bn(i+1);const ol=h.ol==='en'?EL:OPL;
   const mcq=Q.filter(q=>q.type==='mcq').length;
-  let out=`<div class="mhq-paper"><div class="mhq-ph"><div class="i">${esc(h.inst||'')}</div><div class="e">${esc(h.exam||'')}</div><div class="s">${esc(h.sub||'')}${h.ser?`${h.sub?' &nbsp;|&nbsp; ':''}সেট/সিরিয়াল: ${esc(h.ser)}`:''}</div>
-  <div class="mhq-meta"><span>সময়: ${esc(h.time||'')}</span><span>${mcq?'বহুনির্বাচনি অভীক্ষা':''}</span><span>পূর্ণমান: ${esc(h.full||bn(mcq))}</span></div></div>
+  let out=`<div class="mhq-paper" style="--fs:${h.fs||10}pt;--lh:${h.lh||1.3};--ik:${h.ik||1}"><div class="mhq-ph"><div class="i">${esc(h.inst||'')}</div><div class="e">${esc(h.exam||'')}</div><div class="s">${esc(h.sub||'')}${h.ser?`${h.sub?' &nbsp;|&nbsp; ':''}সেট/সিরিয়াল: ${esc(h.ser)}`:''}</div>
+  <div class="mhq-meta"><span>সময়: ${esc(h.time||'')}</span><span>${mcq?'বহুনির্বাচনি অভীক্ষা':''}</span><span>পূর্ণমান: ${esc(h.full||bn(mcq))}</span></div>${h.date||h.day?`<div class="mhq-meta"><span>তারিখ: ${esc(dBn(h.date))}</span><span>বার: ${esc(h.day||'')}</span></div>`:''}</div>
   <div class="mhq-ins">[বি.দ্র.: সরবরাহকৃত বহুনির্বাচনি অভীক্ষার উত্তরপত্রে প্রশ্নের ক্রমিক নম্বরের বিপরীতে প্রদত্ত বর্ণসংবলিত বৃত্তসমূহ হতে সঠিক/সর্বোৎকৃষ্ট উত্তরের বৃত্তটি বল পয়েন্ট কলম দ্বারা সম্পূর্ণ ভরাট কর। প্রতিটি প্রশ্নের মান ১।]</div>
   <div class="mhq-cols ${h.cols==='1'?'one':''}">`;
   Q.forEach((q,i)=>{
@@ -7247,7 +7261,7 @@ function paperHTML(S){
 const IMG=window.__mqImg=(()=>{try{return JSON.parse(localStorage.getItem('mhq_img'))||{}}catch(_){return{}}})();
 let imgN=Object.keys(IMG).reduce((a,k)=>Math.max(a,+k+1),1);
 const saveImg=()=>{try{localStorage.setItem('mhq_img',JSON.stringify(IMG))}catch(_){}};
-async function toPng(src){return new Promise(r=>{const im=new Image();im.onload=()=>{const M=900;let w=im.naturalWidth||300,h=im.naturalHeight||200;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);let u=c.toDataURL('image/png');if(u.length>200000)u=c.toDataURL('image/jpeg',.85);r(u)};im.onerror=()=>r(src);im.src=src})}
+async function toPng(src){return new Promise(r=>{const im=new Image();im.onload=()=>{const M=700;let w=im.naturalWidth||300,h=im.naturalHeight||200;const k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(im,0,0,w,h);try{const D=x.getImageData(0,0,w,h),a=D.data;let lo=255,hi=0;for(let i=0;i<a.length;i+=4){const al=a[i+3]/255;let g=(.299*a[i]+.587*a[i+1]+.114*a[i+2])*al+255*(1-al);a[i]=g;if(g<lo)lo=g;if(g>hi)hi=g}const sp=Math.max(30,hi-lo);for(let i=0;i<a.length;i+=4){let g=(a[i]-lo)*255/sp;g=g>200?255:g<60?0:g;a[i]=a[i+1]=a[i+2]=g;a[i+3]=255}x.putImageData(D,0,0)}catch(_){}let u=c.toDataURL('image/png');if(u.length>200000)u=c.toDataURL('image/jpeg',.85);r(u)};im.onerror=()=>r(src);im.src=src})}
 const TOK=/\[\[mq([so]):(\d+)\]\]/;
 function fixTokens(){
   if(!document.body)return;
@@ -7258,8 +7272,8 @@ function fixTokens(){
     const par=n.parentNode;par.replaceChild(f,n);});
   document.querySelectorAll('img.mq-oi:not([data-g])').forEach(img=>{img.dataset.g=1;let el=img;for(let d=0;d<6&&el.parentElement;d++){const p=el.parentElement;const k=[...p.children].filter(c=>c.querySelector&&(c===img||c.querySelector('img.mq-oi')||(c.tagName==='IMG'&&c.classList.contains('mq-oi'))));if(k.length>=2&&p.children.length>=3){p.classList.add('mq-g2');break}el=p}});
 }
-const st2=document.createElement('style');st2.textContent=`img.mq-oi{height:6.5em;max-width:100%;width:auto;object-fit:contain;vertical-align:top}
-img.mq-si{display:block;height:8.5em;width:auto;max-width:95%;margin:3px 0;object-fit:contain}
+const st2=document.createElement('style');st2.textContent=`img.mq-oi,img.mq-si{filter:grayscale(1) contrast(1.2)}img.mq-oi{height:4.5em!important;max-width:100%;width:auto;object-fit:contain;vertical-align:top}
+img.mq-si{display:block;height:6em;width:auto;max-width:95%;margin:3px 0;object-fit:contain}
 .mq-g2{display:grid!important;grid-template-columns:1fr 1fr!important;gap:2px 8px!important}
 #mhq-box table.mq-ak{width:100%;border-collapse:collapse}`;document.head.appendChild(st2);
 let ft;new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(fixTokens,120)}).observe(document.documentElement,{childList:true,subtree:true,characterData:true});
@@ -7278,7 +7292,15 @@ function toTabText(S,ta){
 function genBtn(ta){let el=ta;for(let d=0;d<8&&el;d++){el=el.parentElement;if(!el)break;const b=[...el.querySelectorAll('button')].find(b=>/তৈরি|জেনারেট|Generate/i.test(b.textContent)&&!/mhq/.test(b.className)&&!/সেট/.test(b.textContent));if(b)return b}return null}
 
 /* ---------- Claude AI ---------- */
-const AIK='mhq_ai';const aiCfg=()=>Object.assign({key:'',gkey:'',prov:'gemini',model:'claude-sonnet-5-5',gmodel:'gemini-2.5-flash',auto:true},getJ(AIK,{}));
+const AIK='mhq_ai';
+const PROV={gemini:{n:'Google Gemini (ফ্রি)',ph:'AIza...',ms:['gemini-2.5-flash','gemini-2.0-flash','gemini-2.5-flash-lite','gemini-2.5-pro'],kl:'https://aistudio.google.com/apikey'},
+ openrouter:{n:'OpenRouter (ফ্রি মডেল আছে)',ph:'sk-or-...',u:'https://openrouter.ai/api/v1/chat/completions',ms:['google/gemini-2.0-flash-exp:free','meta-llama/llama-4-maverick:free','qwen/qwen2.5-vl-72b-instruct:free'],kl:'https://openrouter.ai/keys'},
+ groq:{n:'Groq (ফ্রি)',ph:'gsk_...',u:'https://api.groq.com/openai/v1/chat/completions',ms:['meta-llama/llama-4-scout-17b-16e-instruct','meta-llama/llama-4-maverick-17b-128e-instruct'],kl:'https://console.groq.com/keys'},
+ openai:{n:'OpenAI ChatGPT (পেইড)',ph:'sk-...',u:'https://api.openai.com/v1/chat/completions',ms:['gpt-4o-mini','gpt-4o'],kl:'https://platform.openai.com/api-keys'},
+ claude:{n:'Claude API (পেইড)',ph:'sk-ant-...',ms:['claude-sonnet-5-5','claude-haiku-5-5'],kl:'https://console.anthropic.com/'}};
+const aiCfg=()=>{const c=Object.assign({key:'',gkey:'',prov:'gemini',auto:true,keys:{},models:{}},getJ(AIK,{}));if(!PROV[c.prov])c.prov='gemini';if(c.gkey&&!c.keys.gemini)c.keys.gemini=c.gkey;if(c.key&&!c.keys.claude)c.keys.claude=c.key;return c};
+const keyOf=c=>((c.keys||{})[c.prov]||'').trim();const modelOf=c=>((c.models||{})[c.prov]||PROV[c.prov].ms[0]).trim();
+function jsonArr(t){t=String(t||'').replace(/```(?:json)?/gi,'');const a=t.indexOf('['),b=t.lastIndexOf(']');if(a>=0&&b>a){try{return JSON.parse(t.slice(a,b+1))}catch(_){}}try{const o=JSON.parse(t);if(Array.isArray(o))return o;for(const k in o)if(Array.isArray(o[k]))return o[k]}catch(_){}throw new Error('AI-এর উত্তর পড়া যায়নি')}
 async function aiBatch(S,idx,cfg){
   const content=[{type:'text',text:`তুমি একজন অভিজ্ঞ বাংলাদেশি শিক্ষক। নিচের MCQ প্রশ্নগুলো (ছবিসহ) বিশ্লেষণ করে প্রতিটির সঠিক উত্তর বের করো। নিয়ম:
 - উত্তর অবশ্যই দেওয়া ৪টি অপশনের (ক খ গ ঘ) একটি হবে; হুবহু না মিললে সবচেয়ে কাছাকাছিটি নাও।
@@ -7292,16 +7314,24 @@ async function aiBatch(S,idx,cfg){
     const ids=[...(q.stem.join(' ')+q.opts.join(' ')).matchAll(/(\d+)/g)].map(m=>+m[1]).filter(k=>S.toks[k]&&S.toks[k].t==='i');
     for(const k of ids){const u=IMG[S.toks[k].id]||'';const m=u.match(/^data:(image\/(?:png|jpeg|gif|webp));base64,(.+)$/);if(m){content.push({type:'text',text:'[ছবি#'+k+'] (প্রশ্ন '+(i+1)+'):'});content.push({type:'image',source:{type:'base64',media_type:m[1],data:m[2]}})}}}
   const parts=content.filter(c=>c.type!=='text'||c.text);let t='';
+  const key=keyOf(cfg),model=modelOf(cfg);
   if(cfg.prov==='gemini'){
     const gp=parts.map(c=>c.type==='text'?{text:c.text}:{inline_data:{mime_type:c.source.media_type,data:c.source.data}});
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+(cfg.gmodel||'gemini-2.5-flash')+':generateContent?key='+encodeURIComponent(cfg.gkey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{role:'user',parts:gp}],generationConfig:{responseMimeType:'application/json',temperature:0.2}})});
+    const ms=[...new Set([model,...PROV.gemini.ms])];let last;
+    for(const m of ms){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({contents:[{role:'user',parts:gp}],generationConfig:{responseMimeType:'application/json',temperature:0.2,maxOutputTokens:8192}})});
+      if(!r.ok){const e=await r.text();last=new Error(r.status+' ('+m+') '+e.slice(0,180));if(r.status===400&&/API key/i.test(e))throw new Error('Gemini API key সঠিক নয়');if(r.status===401||r.status===403)throw last;continue}
+      const jj=await r.json();t=((((jj.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');if(t)break;last=new Error('ফাঁকা উত্তর ('+m+')')}
+    if(!t)throw last||new Error('Gemini সাড়া দেয়নি');
+  }else if(PROV[cfg.prov].u){
+    const msg=parts.map(c=>c.type==='text'?{type:'text',text:c.text}:{type:'image_url',image_url:{url:'data:'+c.source.media_type+';base64,'+c.source.data}});
+    const r=await fetch(PROV[cfg.prov].u,{method:'POST',headers:{'content-type':'application/json','authorization':'Bearer '+key},body:JSON.stringify({model,temperature:0.2,messages:[{role:'user',content:msg}]})});
     if(!r.ok){const e=await r.text();throw new Error(r.status+' '+e.slice(0,200))}
-    const jj=await r.json();t=((((jj.candidates||[])[0]||{}).content||{}).parts||[]).map(p=>p.text||'').join('');
+    const j=await r.json();t=(((j.choices||[])[0]||{}).message||{}).content||'';
   }else{
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:cfg.model||'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content:content.filter(c=>c.type!=='text'||c.text)}]})});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:4000,messages:[{role:'user',content:content.filter(c=>c.type!=='text'||c.text)}]})});
   if(!r.ok){const e=await r.text();throw new Error(r.status+' '+e.slice(0,200))}
   const j=await r.json();t=(j.content||[]).map(c=>c.text||'').join('');}
-  applyAns(S,JSON.parse((t.match(/\[[\s\S]*\]/)||['[]'])[0]));}
+  applyAns(S,jsonArr(t));}
 function applyAns(S,a){
   a.forEach(x=>{const q=S.Q[(+x.n)-1];if(!q)return;if(Array.isArray(x.opts)&&x.opts.length>=4&&(q.type!=='mcq'||q.opts.every(o=>o==='—'))){q.type='mcq';q.opts=x.opts.slice(0,4).map(String)}
     const ai='কখগঘ'.indexOf(String(x.ans||'').trim()[0]);const ai2=ai>=0?ai:'ABCD'.indexOf(String(x.ans||'').trim().toUpperCase()[0]);if(ai2>=0)q.ans=ai2;if(x.exp)q.exp=String(x.exp);if(x.fix&&typeof x.fix==='string'&&x.fix.length>5&&!//.test(q.stem.join('')))q.stem=[x.fix]});
@@ -7316,7 +7346,7 @@ function chatPrompt(S){const pl=s=>s.replace(/(\d+)/g,(_,k)=>{const t=S.to
 `+S.Q.map((q,i)=>`${i+1}. ${q.stem.map(pl).join(' ')}\n`+(q.type==='mcq'?q.opts.map((o,j)=>OPL[j]+'. '+pl(o)).join('\n'):'(অপশন নেই)')).join('\n\n')}
 function parsePasted(S,v){v=v.trim();const m=v.match(/\[[\s\S]*\]/);if(m){try{applyAns(S,JSON.parse(m[0]));return true}catch(_){}}
   let n=0;v.split(/\n+/).forEach(l=>{const r=l.match(/^\s*(\d+|[০-৯]+)\s*[.)\-:।]\s*\(?([কখগঘ]|[A-Da-d])\)?\s*[\-–—:.]?\s*(.*)$/);if(!r)return;const q=S.Q[+en(r[1])-1];if(!q)return;let i='কখগঘ'.indexOf(r[2]);if(i<0)i='ABCD'.indexOf(r[2].toUpperCase());q.ans=i;if(r[3])q.exp=r[3];n++});return n>0}
-async function runAI(S,prog){const cfg=aiCfg();if(cfg.prov==='gemini'?!cfg.gkey:!cfg.key)throw new Error('API key নেই');
+async function runAI(S,prog){const cfg=aiCfg();if(!keyOf(cfg))throw new Error('API key নেই');
   const idx=S.Q.map((q,i)=>i).filter(i=>S.Q[i].type!=='cq');const B=8;let done=0;
   for(let k=0;k<idx.length;k+=B){const part=idx.slice(k,k+B);let ok=false,err;for(let t=0;t<2&&!ok;t++){try{await aiBatch(S,part,cfg);ok=true}catch(e){err=e}}if(!ok)throw err;done+=part.length;prog(done,idx.length)}}
 
@@ -7328,7 +7358,7 @@ function saveAll(S){const s6=S.ser;const mq=S.Q.filter(q=>q.type==='mcq');
   const ans=Array(Math.max(90,mq.length)).fill(-1);mq.forEach((q,i)=>ans[i]=q.ans);
   const K=getJ('uo_keys',{});K[s6]=Object.assign({pm:1,neg:0,ch:Array(6).fill('')},K[s6]||{},{ser:s6,ans,n:mq.length,exam:S.title||'MCQ পরীক্ষা',subj:[S.title||'বিষয়'],src:'mhq'});
   setJ('uo_keys',K);try{window.__uoKeys&&window.__uoKeys()}catch(_){}
-  const P=getJ('mhq_papers',{});P[s6]={title:S.title,tab:S.tab,Q:S.Q,toks:S.toks.map(t=>t.t==='i'?{t:'i',id:t.id,s:''}:t),t:Date.now()};return setJ('mhq_papers',P)}
+  const P=getJ('mhq_papers',{});P[s6]={title:S.title,h:S.h,tab:S.tab,Q:S.Q,toks:S.toks.map(t=>t.t==='i'?{t:'i',id:t.id,s:''}:t),t:Date.now()};return setJ('mhq_papers',P)}
 function fillSerial(ta,ser){let el=ta;for(let d=0;d<10&&el;d++){el=el.parentElement;if(!el)break;const sm=el.querySelector('select[id$="_sm"]');const si=[...el.querySelectorAll('input')].find(i=>/_ser$|_serial$|_sn$|_sno$/.test(i.id));if(sm||si){if(sm){sm.value='custom';sm.dispatchEvent(new Event('change',{bubbles:true}))}const si2=si||[...el.querySelectorAll('input')].find(i=>/সিরিয়াল/.test((i.closest('label')||{}).textContent||''));if(si2){si2.value=ser;si2.dispatchEvent(new Event('input',{bubbles:true}))}return}}}
 
 /* ---------- printable docs: question paper & answer sheet ---------- */
@@ -7338,8 +7368,26 @@ function ansSheetHTML(S){const mq=S.Q.map((q,i)=>({q,i}));
   <table class="mq-ak" style="width:100%;border-collapse:collapse;font-size:10.5pt" border="1" cellpadding="5"><thead><tr style="background:#eee"><th style="width:7%">নং</th><th style="width:38%">প্রশ্ন</th><th style="width:15%">সঠিক উত্তর</th><th>ব্যাখ্যা</th></tr></thead><tbody>
   ${mq.map(({q,i})=>`<tr style="break-inside:avoid"><td style="text-align:center;font-weight:700">${bn(i+1)}</td><td>${q.stem.map(l=>rIm(l,S.toks)).join(' ').replace(/<img /g,'<img style="max-height:22mm;max-width:40mm;display:block" ')}</td><td style="text-align:center;font-weight:700">${q.type==='mcq'&&q.ans>=0?OPL[q.ans]+'. '+rIm(q.opts[q.ans],S.toks).replace(/<img /g,'<img style="max-height:18mm;max-width:28mm;display:block;margin:auto" '):'—'}</td><td>${esc(q.exp||'')}</td></tr>`).join('')}
   </tbody></table></div>`}
-function qPaperHTML(S){const tk=S.toks.map(t=>t.t==='i'?{t:'i',s:IMG[t.id]||''}:t);return paperHTML({Q:S.Q,toks:tk,h:{inst:'',exam:S.title||'',sub:'',ser:S.ser,cols:'2',ol:'bn',nm:'bn',key:''}})}
-function printDoc(html,title){const w=window.open('','_blank');if(!w)return alert('পপ-আপ চালু করুন');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}@page{size:A4;margin:8mm}body{margin:0}.mhq-paper{width:auto;padding:0}</style></head><body>${html}<script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
+const DAYS=['রবিবার','সোমবার','মঙ্গলবার','বুধবার','বৃহস্পতিবার','শুক্রবার','শনিবার'];
+const dBn=v=>{if(!v)return'';const m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?bn(m[3]+'/'+m[2]+'/'+m[1]):v};
+function defH(S){const t=new Date(),iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  return Object.assign({inst:'',exam:S.title||'',sub:'',time:'',full:'',fs0:10,pg:'',cols:'2'},getJ('mhq_h',{}),{exam:S.title||'',date:iso,day:DAYS[t.getDay()],fs:10,lh:1.3,ik:1})}
+function qPaperHTML(S){const tk=S.toks.map(t=>t.t==='i'?{t:'i',s:IMG[t.id]||''}:t);const h=Object.assign({inst:'',exam:S.title||'',sub:'',fs:10,cols:'2'},S.h||{});return paperHTML({Q:S.Q,toks:tk,h:Object.assign({},h,{ser:S.ser,ol:'bn',nm:'bn',key:''})})}
+/* page measuring & auto fit to N pages (A4, 8mm margin => 194x281mm) */
+const MM=96/25.4;
+function pagesOf(S,h){let tmp=document.getElementById('mhq-meas');if(!tmp){tmp=document.createElement('div');tmp.id='mhq-meas';tmp.style.cssText='position:absolute;left:-10000px;top:0;visibility:hidden';document.body.appendChild(tmp)}
+  tmp.innerHTML=qPaperHTML(Object.assign({},S,{h}));const p=tmp.firstElementChild;p.style.width='194mm';p.style.padding='0';p.style.margin='0';
+  const H=p.getBoundingClientRect().height;return H/(281*MM)}
+function autoFit(S){const h=S.h;const f0=Math.min(+h.fs0||10,+h.fs0>10?+h.fs0:10);const n=+h.pg;
+  if(!n){h.fs=f0;h.lh=1.3;h.ik=1;return}
+  const T=n*0.94;let best=null;
+  for(let k=0;k<=40;k++){const s=k/40;const t={...h,fs:+(f0-(f0-6)*s).toFixed(2),lh:+(1.3-0.22*s).toFixed(2),ik:+(1.15-0.6*s).toFixed(2)};
+    if(k===0){t.ik=1}if(pagesOf(S,t)<=T){best=t;break}}
+  if(!best)best={...h,fs:6,lh:1.08,ik:.55};Object.assign(h,{fs:best.fs,lh:best.lh,ik:best.ik})}
+function renderPrev(){const pv=document.getElementById('mhq-pv');if(!pv)return;pv.innerHTML=qPaperHTML(S);
+  const n=Math.ceil(pagesOf(S,S.h)/0.97);const pi=document.getElementById('mhq-pi');if(pi)pi.innerHTML=`আনুমানিক <b>${bn(n)}</b> পৃষ্ঠা · ফন্ট <b>${bn(S.h.fs)}</b>pt${+S.h.pg?` · লক্ষ্য ${bn(S.h.pg)} পৃষ্ঠা ${n<=+S.h.pg?'✅':'⚠️ (আরও ছোট করা সম্ভব হয়নি)'}`:''} — লাল দাগ = পৃষ্ঠার শেষ`}
+function bothHTML(S){return qPaperHTML(S)+'<div class="mhq-pb"></div>'+ansSheetHTML(S)}
+function printDoc(html,title){const w=window.open('','_blank');if(!w)return alert('পপ-আপ চালু করুন');w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}@page{size:A4;margin:8mm}body{margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}.mhq-paper{width:auto;padding:0;background:none!important;box-shadow:none!important}</style></head><body>${html}<script>onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`);w.document.close()}
 
 /* ---------- UI ---------- */
 let S=null,TA=null;
@@ -7348,25 +7396,46 @@ function view(){const box=document.getElementById('mhq-box');if(!box)return;cons
   const m=S.Q.filter(q=>q.type==='mcq').length,a=S.Q.filter(q=>q.type==='mcq'&&q.ans>=0).length;
   box.innerHTML=`<div class="mhq-bar" style="justify-content:space-between"><h2>📄 ফাইল থেকে প্রশ্নপত্র — ${esc(S.tabName)}</h2><button data-a="x">✕</button></div>
   <div class="mhq-note">শনাক্ত: <b>${bn(S.Q.length)}</b>টি প্রশ্ন (MCQ ${bn(m)})। উত্তর বসানো: <b>${bn(a)}/${bn(m)}</b>। ইউনিক সিরিয়াল: <b style="font-size:16px">${S.ser}</b> — এই সিরিয়াল ট্যাবের প্রশ্নপত্র ও OMR উত্তরপত্র দুই জায়গাতেই বসবে।</div>
+  <div class="mhq-sec"><b>📝 প্রশ্নপত্রের তথ্য ও ফরম্যাট</b>
+   <div class="mhq-hd">
+    <label>প্রতিষ্ঠানের নাম<input data-h="inst" value="${esc(S.h.inst)}"></label>
+    <label>পরীক্ষার নাম<input data-h="exam" value="${esc(S.h.exam)}"></label>
+    <label>বিষয় / পত্র<input data-h="sub" value="${esc(S.h.sub)}"></label>
+    <label>সময়<input data-h="time" value="${esc(S.h.time)}" placeholder="২৫ মিনিট"></label>
+    <label>পূর্ণমান<input data-h="full" value="${esc(S.h.full)}" placeholder="${bn(m)}"></label>
+    <label>তারিখ<input type="date" data-h="date" value="${esc(S.h.date)}"></label>
+    <label>বার<input data-h="day" value="${esc(S.h.day)}"></label>
+    <label>ফন্ট সাইজ (ডিফল্ট সর্বোচ্চ ১০)<input type="number" step="0.5" min="5" max="20" data-h="fs" value="${S.h.fs0||10}"></label>
+    <label>কত পৃষ্ঠায় সাজাবে (খালি = নিজে)<input type="number" min="1" max="30" data-h="pg" value="${esc(S.h.pg||'')}" placeholder="যেমন ৩"></label>
+    <label>কলাম<select data-h="cols"><option value="2" ${S.h.cols!=='1'?'selected':''}>২ কলাম</option><option value="1" ${S.h.cols==='1'?'selected':''}>১ কলাম</option></select></label>
+   </div>
+   <div class="mhq-bar"><button class="g" data-a="pb">🖨️ প্রশ্নপত্র + উত্তরপত্র একসাথে PDF (সেভ হবে)</button><button data-a="pq">🖨️ শুধু প্রশ্নপত্র</button><button data-a="pa">🖨️ শুধু উত্তরপত্র</button></div></div>
+  <div class="mhq-sec"><b>👁️ প্রিভিউ (১ থেকে শেষ প্রশ্ন পর্যন্ত)</b> <span id="mhq-pi" style="font-size:13px"></span>
+   <div class="mhq-paperwrap mhq-prev" id="mhq-pv"></div></div>
   <div class="mhq-sec"><b>🆓 পদ্ধতি ১ — সম্পূর্ণ ফ্রি (আপনার ফ্রি Claude.ai চ্যাট দিয়ে, কোনো key লাগবে না)</b>
    <ol style="margin:6px 0 6px 18px;font-size:13.5px;line-height:1.7"><li><button data-a="cp">📋 প্রম্পট কপি করো</button> চাপুন</li><li><a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a> খুলে Ctrl+V করুন, সাথে একই mhtml ফাইলটা আপলোড করে পাঠান</li><li>Claude যে উত্তর (JSON) দেবে সেটা কপি করে নিচের বক্সে পেস্ট করুন → <b>উত্তর বসাও</b></li></ol>
    <textarea id="mhq-paste" rows="4" style="width:100%;box-sizing:border-box" placeholder='[{"n":1,"ans":"গ","exp":"..."}] অথবা প্রতি লাইনে: 1. গ - ব্যাখ্যা'></textarea>
    <div class="mhq-bar"><button class="g" data-a="paste">✅ উত্তর ও ব্যাখ্যা বসাও</button><span id="mhq-pst" style="font-size:13px"></span></div></div>
   <div class="mhq-sec"><b>⚡ পদ্ধতি ২ — স্বয়ংক্রিয় (ফ্রি Google Gemini key দিয়ে, আপলোড করলেই নিজে উত্তর বসবে)</b>
-   <div class="mhq-hd"><label>AI<select data-c="prov"><option value="gemini" ${cfg.prov==='gemini'?'selected':''}>Google Gemini (ফ্রি)</option><option value="claude" ${cfg.prov==='claude'?'selected':''}>Claude API (পেইড)</option></select></label>
-   <label>${cfg.prov==='gemini'?'Gemini API key (ফ্রি)':'Anthropic API key'}<input type="password" data-c="${cfg.prov==='gemini'?'gkey':'key'}" value="${esc(cfg.prov==='gemini'?cfg.gkey:cfg.key)}" placeholder="${cfg.prov==='gemini'?'AIza...':'sk-ant-...'}"></label>
-   <label>মডেল<input data-c="${cfg.prov==='gemini'?'gmodel':'model'}" value="${esc(cfg.prov==='gemini'?cfg.gmodel:cfg.model)}"></label>
+   <div class="mhq-hd"><label>AI<select data-c="prov">${Object.keys(PROV).map(k=>`<option value="${k}" ${cfg.prov===k?'selected':''}>${PROV[k].n}</option>`).join('')}</select></label>
+   <label>${PROV[cfg.prov].n} API key<input type="password" data-c="key" value="${esc(keyOf(cfg))}" placeholder="${PROV[cfg.prov].ph}"></label>
+   <label>মডেল<input data-c="model" list="mhq-ml" value="${esc(modelOf(cfg))}"><datalist id="mhq-ml">${PROV[cfg.prov].ms.map(m=>`<option value="${m}">`).join('')}</datalist></label>
    <label>আপলোডের পর নিজে চলবে<select data-c="auto"><option value="1" ${cfg.auto?'selected':''}>হ্যাঁ</option><option value="" ${cfg.auto?'':'selected'}>না</option></select></label></div>
    <div class="mhq-bar"><button class="p" data-a="ai">🤖 AI দিয়ে উত্তর বের করো</button><span id="mhq-aist" style="font-size:13px"></span></div>
-   <div style="font-size:12px;color:#555">ফ্রি Gemini key: <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Google অ্যাকাউন্টে ঢুকে “Create API key” — কার্ড লাগে না। key শুধু এই ব্রাউজারে থাকে।</div></div>
+   <div style="font-size:12px;color:#555">key নিন: <a href="${PROV[cfg.prov].kl}" target="_blank" rel="noopener">${PROV[cfg.prov].kl}</a> — key শুধু এই ব্রাউজারে থাকে। Gemini কোনো মডেলে কাজ না করলে নিজে অন্য Gemini মডেলে চেষ্টা করবে। key দেওয়ার সাথে সাথেই উত্তর বের করা শুরু হবে।</div></div>
   <div class="mhq-sec"><b>✅ উত্তরপত্র — দরকার হলে ক্লিক করে বদলান</b>
    <div class="mhq-bar"><input id="mhq-bulk" placeholder="একসাথে: কখগঘ… / ABCD… / 1-A 2-C" style="flex:1;min-width:200px;padding:7px;border:1px solid #bbb;border-radius:6px"><button data-a="bulk">বসাও</button></div>
    <div class="mhq-grid">${S.Q.map((q,qi)=>q.type!=='mcq'?'':`<div class="mhq-gr" title="${esc(q.exp||'')}"><span class="n">${bn(qi+1)}.</span>${[0,1,2,3].map(j=>`<button data-q="${qi}" data-o="${j}" class="${q.ans===j?'on':''}">${OPL[j]}</button>`).join('')}${q.exp?'<span title="ব্যাখ্যা আছে">💬</span>':''}</div>`).join('')}</div></div>
   <div class="mhq-bar" style="margin-top:12px"><button class="g" data-a="go">✅ এই ট্যাবের ফরম্যাটে প্রশ্নপত্র তৈরি করো</button><button data-a="pq">🖨️ প্রশ্নপত্র PDF</button><button data-a="pa">🖨️ উত্তরপত্র (ব্যাখ্যাসহ) PDF</button><button data-a="re">🔁 অন্য ফাইল</button></div>
-  <div class="mhq-note" id="mhq-sv" style="display:none"></div>`}
-function onChange(e){const c=e.target.dataset&&e.target.dataset.c;if(c){const cfg=aiCfg();cfg[c]=c==='auto'?!!e.target.value:e.target.value.trim();setJ(AIK,cfg);if(c==='prov')view()}}
-async function doAI(){const st=document.getElementById('mhq-aist');const cf=aiCfg();if(cf.prov==='gemini'?!cf.gkey:!cf.key){st.textContent='⚠️ আগে API key দিন';return}
-  st.textContent='⏳ Claude প্রশ্ন বিশ্লেষণ করছে…';try{await runAI(S,(d,t)=>{const s=document.getElementById('mhq-aist');if(s)s.textContent=`⏳ ${bn(d)}/${bn(t)} প্রশ্ন সম্পন্ন…`});saveAll(S);view();document.getElementById('mhq-aist').textContent='✅ সব উত্তর ও ব্যাখ্যা বসানো হয়েছে'}catch(e){const s=document.getElementById('mhq-aist');if(s)s.textContent='❌ সমস্যা: '+e.message}}
+  <div class="mhq-note" id="mhq-sv" style="display:none"></div>`;setTimeout(renderPrev,0)}
+function onChange(e){const t=e.target,hk=t.dataset&&t.dataset.h;
+  if(hk){S.h[hk]=t.type==='checkbox'?t.checked:t.value;if(hk==='date'){const d=new Date(t.value);if(!isNaN(d)){S.h.day=DAYS[d.getDay()]}const dy=document.querySelector('[data-h="day"]');if(dy)dy.value=S.h.day}
+    if(hk==='fs'){S.h.fs0=Math.max(5,+t.value||10)}if(['fs','pg','cols'].includes(hk)||hk==='fs')autoFit(S);
+    setJ('mhq_h',{inst:S.h.inst,exam:S.h.exam,sub:S.h.sub,time:S.h.time,full:S.h.full,fs0:S.h.fs0,pg:S.h.pg,cols:S.h.cols});saveAll(S);renderPrev();return}
+  const c=t.dataset&&t.dataset.c;if(c){const cfg=aiCfg();if(c==='key'){cfg.keys[cfg.prov]=t.value.trim();if(cfg.prov==='gemini')cfg.gkey=cfg.keys.gemini;if(cfg.prov==='claude')cfg.key=cfg.keys.claude}else if(c==='model')cfg.models[cfg.prov]=t.value.trim();else cfg[c]=c==='auto'?!!t.value:t.value.trim();setJ(AIK,cfg);if(c==='prov')view();
+    if(c==='key'&&keyOf(cfg)&&S.Q.some(q=>q.type==='mcq'&&q.ans<0))doAI()}}
+async function doAI(){const st=document.getElementById('mhq-aist');const cf=aiCfg();if(!keyOf(cf)){st.textContent='⚠️ আগে API key দিন';return}
+  st.textContent='⏳ '+PROV[cf.prov].n+' প্রশ্ন বিশ্লেষণ করছে…';try{await runAI(S,(d,t)=>{const s=document.getElementById('mhq-aist');if(s)s.textContent=`⏳ ${bn(d)}/${bn(t)} প্রশ্ন সম্পন্ন…`});saveAll(S);view();document.getElementById('mhq-aist').textContent='✅ সব উত্তর ও ব্যাখ্যা বসানো হয়েছে — উত্তরপত্র তৈরি ও সেভ হয়েছে'}catch(e){const s=document.getElementById('mhq-aist');if(s)s.textContent='❌ সমস্যা: '+e.message}}
 function goTab(){if(!TA)return;TA.value=toTabText(S,TA);TA.dispatchEvent(new Event('input',{bubbles:true}));TA.dispatchEvent(new Event('change',{bubbles:true}));
   fillSerial(TA,S.ser);saveAll(S);document.getElementById('mhq-ov').remove();
   const b=genBtn(TA);const host=TA.closest('section,.tab,.pane,[data-tab],fieldset')||document.body;
@@ -7384,6 +7453,7 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;
   else if(a==='cp'){const t=chatPrompt(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='✅ কপি হয়েছে'},()=>{const x=document.getElementById('mhq-paste');x.value=t;x.select();document.execCommand('copy');x.value='';b.textContent='✅ কপি হয়েছে'})}
   else if(a==='paste'){const ok=parsePasted(S,document.getElementById('mhq-paste').value);if(ok){saveAll(S);view();const s=document.getElementById('mhq-pst');if(s)s.textContent='✅ উত্তর বসানো হয়েছে'}else{document.getElementById('mhq-pst').textContent='❌ উত্তর পড়া যায়নি — Claude-এর দেওয়া JSON পুরোটা পেস্ট করুন'}}
   else if(a==='go')goTab();
+  else if(a==='pb'){saveAll(S);printDoc(bothHTML(S),'প্রশ্ন ও উত্তরপত্র '+S.ser)}
   else if(a==='pq')printDoc(qPaperHTML(S),'প্রশ্নপত্র '+S.ser);
   else if(a==='pa')printDoc(ansSheetHTML(S),'উত্তরপত্র '+S.ser);
   else if(a==='re')pick(TA);
@@ -7393,18 +7463,19 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;
 function tabName(ta){const id=ta.id||('ua_'+(ta.dataset.ua||''));return({qp_text:'বোর্ড স্ট্যান্ডার্ড / সাধারণ MCQ',md_text:'মেডিকেল প্রশ্নপত্র',m5_text:'২৫–৫০টি প্রশ্নপত্র',n2_text:'১০–২০টি প্রশ্নপত্র',en_text:'ইঞ্জিনিয়ারিং প্রশ্নপত্র'})[id]||'ভার্সিটি প্রশ্নপত্র'}
 async function load(raw,name,ta){let html=raw,res={};if(/\.mht(ml)?$/i.test(name)||/Content-Type:\s*multipart\/related/i.test(raw.slice(0,3000))){const r=parseMHTML(raw);html=r.html;res=r.res}
   const L=linearize(html,res);const Q=detect(L.lines);if(!Q.length){alert('এই ফাইলে কোনো প্রশ্ন শনাক্ত করা যায়নি।');return 0}
-  S={Q,toks:L.toks,ser:newSer(),title:name.replace(/\.[^.]+$/,''),tab:ta&&(ta.id||ta.dataset.ua),tabName:ta?tabName(ta):''};TA=ta;
-  await storeImgs(S);saveAll(S);modal();view();{const cf=aiCfg();if(cf.auto&&(cf.prov==='gemini'?cf.gkey:cf.key))doAI()}return Q.length}
+  S={Q,toks:L.toks,ser:newSer(),title:name.replace(/\.[^.]+$/,''),tab:ta&&(ta.id||ta.dataset.ua),tabName:ta?tabName(ta):''};TA=ta;S.h=defH(S);
+  await storeImgs(S);autoFit(S);saveAll(S);modal();view();{const cf=aiCfg();if(cf.auto&&keyOf(cf))doAI()}return Q.length}
 function pick(ta){const inp=document.createElement('input');inp.type='file';inp.accept='.mhtml,.mht,.html,.htm';inp.onchange=async()=>{const f=inp.files[0];if(f)load(await f.text(),f.name,ta)};inp.click()}
 
 /* ---------- search by serial (2 files) ---------- */
 function serialPanel(){const box=modal();const P=getJ('mhq_papers',{});const ks=Object.keys(P).sort((a,b)=>P[b].t-P[a].t);
   box.innerHTML=`<div class="mhq-bar" style="justify-content:space-between"><h2>🔎 সিরিয়াল দিয়ে প্রশ্নপত্র ও উত্তরপত্র</h2><button data-a="x">✕</button></div>
-  <div class="mhq-bar"><input id="mhq-sq" placeholder="৬ ডিজিট সিরিয়াল" maxlength="6" style="padding:8px;border:1px solid #bbb;border-radius:6px"><button class="p" data-s="find">খুঁজুন</button></div>
-  <div class="mhq-grid">${ks.map(k=>`<div class="mhq-gr" style="justify-content:space-between"><span><b>${k}</b> · ${esc(P[k].title||'')}</span><span><button style="width:auto;border-radius:6px;padding:0 6px" data-s="q:${k}">প্রশ্ন</button> <button style="width:auto;border-radius:6px;padding:0 6px" data-s="a:${k}">উত্তর</button></span></div>`).join('')||'এখনো কিছু সংরক্ষিত নেই'}</div>`;
+  <div class="mhq-bar"><input id="mhq-sq" placeholder="৬ ডিজিট সিরিয়াল" maxlength="6" style="padding:8px;border:1px solid #bbb;border-radius:6px"><button class="p" data-s="find">খুঁজুন</button><input id="mhq-sf" placeholder="নাম/বিষয় দিয়ে খুঁজুন" style="flex:1;padding:8px;border:1px solid #bbb;border-radius:6px"></div>
+  <div class="mhq-grid">${ks.map(k=>`<div class="mhq-gr" style="justify-content:space-between"><span data-t="${esc((k+' '+(P[k].title||'')+' '+((P[k].h||{}).sub||'')+' '+((P[k].h||{}).exam||'')).toLowerCase())}"><b>${k}</b> · ${esc(P[k].title||'')}</span><span><button style="width:auto;border-radius:6px;padding:0 6px" data-s="q:${k}">প্রশ্ন</button> <button style="width:auto;border-radius:6px;padding:0 6px" data-s="a:${k}">উত্তর</button> <button style="width:auto;border-radius:6px;padding:0 6px" data-s="b:${k}">দুটোই PDF</button></span></div>`).join('')||'এখনো কিছু সংরক্ষিত নেই'}</div>`;
   box.addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;let [t,k]=b.dataset.s.split(':');if(t==='find'){k=en(document.getElementById('mhq-sq').value.trim());t='both'}
     const p=getJ('mhq_papers',{})[k];if(!p)return alert('এই সিরিয়ালে কিছু পাওয়া যায়নি');const s={...p,ser:k};
-    if(t==='q'||t==='both')printDoc(qPaperHTML(s),'প্রশ্নপত্র '+k);if(t==='a'||t==='both')setTimeout(()=>printDoc(ansSheetHTML(s),'উত্তরপত্র '+k),t==='both'?700:0)})}
+    if(t==='q')printDoc(qPaperHTML(s),'প্রশ্নপত্র '+k);else if(t==='a')printDoc(ansSheetHTML(s),'উত্তরপত্র '+k);else printDoc(bothHTML(s),'প্রশ্ন ও উত্তরপত্র '+k)});
+  const sf=box.querySelector('#mhq-sf');sf.oninput=()=>{const v=sf.value.trim().toLowerCase();box.querySelectorAll('[data-t]').forEach(x=>{x.parentElement.style.display=!v||x.dataset.t.includes(v)?'':'none'})}}
 
 /* ---------- attach buttons ---------- */
 function attach(){document.querySelectorAll(TARGETS).forEach(ta=>{if(ta.dataset.mhq)return;ta.dataset.mhq=1;
