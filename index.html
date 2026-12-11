@@ -7129,7 +7129,16 @@ math{font-size:1.05em}
 .mhq-prev{max-height:80vh}
 .mhq-prev .mhq-paper{box-shadow:0 2px 10px rgba(0,0,0,.4);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(281mm - 2px),#e53935 calc(281mm - 2px),#e53935 281mm);background-origin:content-box}
 #mhq-host{width:min(1100px,100%);margin-top:12px;background:#fff;border-radius:12px;padding:10px;box-sizing:border-box;color:#111}
-#mhq-ov{flex-direction:column;align-items:center}
+#mhq-ov{position:fixed!important;inset:0!important;padding:2.5vh 2.5vw!important;overflow:hidden!important;display:block!important;background:rgba(15,23,42,.35)!important;backdrop-filter:blur(10px) saturate(120%);-webkit-backdrop-filter:blur(10px) saturate(120%)}
+#mhq-win{position:absolute;inset:2.5vh 2.5vw;background:#f4f6f8;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45);overflow:auto;overscroll-behavior:contain;padding:14px}
+#mhq-win #mhq-box{width:auto;max-width:none;border-radius:12px;background:#fff;padding:14px}
+#mhq-win #mhq-host{width:auto;max-width:none;margin-top:12px;border-radius:12px}
+#mhq-win .mhq-bar:first-child{position:sticky;top:-14px;background:#fff;z-index:3;padding:6px 0;margin-top:-6px}
+#mhq-pvc{background:#8a8f98;border-radius:12px;padding:12px;overflow:auto}
+#mhq-pvc>.pv{display:block!important;margin:0 auto}
+#mhq-pvc .sheet{margin:0 auto 12px!important;box-shadow:0 3px 14px rgba(0,0,0,.35);background:#fff}
+body.mhq-lock{overflow:hidden}
+@media (max-width:700px){#mhq-ov{padding:0!important}#mhq-win{inset:6px;border-radius:14px;padding:8px}}
 `;
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
@@ -7188,7 +7197,13 @@ const RQ=/^(\d{1,3}|[০-৯]{1,3})\s*[.।)]\s*(.*)$/;
 const RO=/^\(?\s*([কখগঘঙ]|[A-E])\s*[.)।]\s*(.*)$/;
 const RA=/^(?:উত্তর|সঠিক উত্তর|Ans(?:wer)?|Correct)\s*[:：\-–]\s*\(?\s*([কখগঘঙA-Ea-e])/i;
 const STOP=/^(\d+\s*questions?|create question|প্রশ্নব্যাংক, বইপত্র|কোম্পানি|যোগাযোগ|স্বত্ব ©)/i;
-function detect(lines){
+function splitOpts(lines){const out=[];const B=/(^|\s)\(?([কখগঘ]|[A-D])\s*[.)।]\s/g;
+  for(const L of lines){const ms=[...L.matchAll(B)];const lb=ms.map(m=>m[2]);const bn4=['ক','খ','গ','ঘ'],en4=['A','B','C','D'];
+    const seq=a=>{let j=0,idx=[];for(let i=0;i<ms.length&&j<4;i++){if(ms[i][2]===a[j]){idx.push(i);j++}}return j>=2?idx:null};
+    const ix=seq(bn4)||seq(en4);
+    if(ix&&ix.length>=2&&lb.length>=2){const pos=ix.map(i=>ms[i].index+ms[i][1].length);const pre=L.slice(0,pos[0]).trim();if(pre)out.push(pre);pos.forEach((p,i)=>out.push(L.slice(p,pos[i+1]||L.length).trim()))}
+    else out.push(L)}return out}
+function detect(lines){lines=splitOpts(lines);
   const Q=[];let cur=null,expect=1,started=false;
   const optIdx=l=>{const c=l.toUpperCase();const i='কখগঘঙ'.indexOf(l);return i>=0?i:'ABCDE'.indexOf(c)};
   for(let k=0;k<lines.length;k++){
@@ -7282,7 +7297,20 @@ window.addEventListener('beforeprint',fixTokens);
 
 /* ---------- convert parsed Q into tab text ---------- */
 async function storeImgs(S){for(let i=0;i<S.toks.length;i++){const t=S.toks[i];if(t.t==='i'&&!t.id){t.id=imgN++;IMG[t.id]=await toPng(t.s)}}saveImg()}
-function texOf(h){const d=document.createElement('div');d.innerHTML=h;const a=d.querySelector('annotation');if(a)return'$'+a.textContent.trim()+'$';return d.textContent}
+function m2t(n){if(n.nodeType===3)return n.nodeValue.trim();const t=(n.localName||'').toLowerCase(),c=[...n.childNodes].filter(x=>x.nodeType===1||x.nodeValue.trim()),k=i=>c[i]?m2t(c[i]):'',all=()=>c.map(m2t).join(' ').replace(/\s+/g,' ');
+  const SY={'×':'\\times ','÷':'\\div ','±':'\\pm ','≤':'\\le ','≥':'\\ge ','≠':'\\ne ','→':'\\rightarrow ','⇌':'\\rightleftharpoons ','∞':'\\infty ','°':'^\\circ ','·':'\\cdot ','∆':'\\Delta ','Δ':'\\Delta ','π':'\\pi ','θ':'\\theta ','λ':'\\lambda ','μ':'\\mu ','α':'\\alpha ','β':'\\beta ','γ':'\\gamma ','ω':'\\omega ','Ω':'\\Omega ','ρ':'\\rho ','σ':'\\sigma ','ε':'\\varepsilon ','φ':'\\phi ','∫':'\\int ','∑':'\\sum ','√':'\\sqrt{}','−':'-','′':"'"};
+  const sy=s=>s.replace(/[×÷±≤≥≠→⇌∞°·∆Δπθλμαβγωωρσεφ∫∑−′Ω]/g,x=>SY[x]||x);
+  switch(t){case'math':case'mrow':case'mstyle':case'semantics':case'mpadded':case'mphantom':return c.filter(x=>!/annotation/i.test(x.localName||'')).map(m2t).join('');
+   case'mi':case'mn':case'mtext':{const v=n.textContent;return t==='mtext'?(v.trim()?'\\text{'+v+'}':' '):sy(v)}
+   case'mo':return sy(n.textContent);case'mspace':return'\\,';
+   case'mfrac':return'\\frac{'+k(0)+'}{'+k(1)+'}';case'msqrt':return'\\sqrt{'+all()+'}';case'mroot':return'\\sqrt['+k(1)+']{'+k(0)+'}';
+   case'msup':return'{'+k(0)+'}^{'+k(1)+'}';case'msub':return'{'+k(0)+'}_{'+k(1)+'}';case'msubsup':return'{'+k(0)+'}_{'+k(1)+'}^{'+k(2)+'}';
+   case'munder':return'\\underset{'+k(1)+'}{'+k(0)+'}';case'mover':{const o=k(1);return o==='→'||o==='\\rightarrow '?'\\vec{'+k(0)+'}':o==='¯'||o==='‾'?'\\overline{'+k(0)+'}':'\\overset{'+o+'}{'+k(0)+'}'}
+   case'munderover':return'{'+k(0)+'}_{'+k(1)+'}^{'+k(2)+'}';
+   case'mfenced':return'('+c.map(m2t).join(',')+')';
+   case'mtable':return'\\begin{matrix}'+c.map(r=>[...r.children].map(m2t).join(' & ')).join(' \\\\ ')+'\\end{matrix}';
+   case'annotation':case'annotation-xml':return'';default:return c.map(m2t).join('')}}
+function texOf(h){const d=document.createElement('div');d.innerHTML=h;const a=d.querySelector('annotation[encoding*="tex" i],annotation');if(a&&a.textContent.trim())return' $'+a.textContent.trim()+'$ ';const m=d.querySelector('math');if(m){try{const t=m2t(m).replace(/\s+/g,' ').trim();if(t)return' $'+t+'$ '}catch(_){}}return d.textContent}
 function plainT(s,toks,kind){return s.replace(/(\d+)/g,(_,i)=>{const t=toks[+i];if(!t)return'';if(t.t==='i')return' [[mq'+kind+':'+t.id+']] ';if(t.t==='m')return texOf(t.h);const d=document.createElement('div');d.innerHTML=t.h;return(t.h.startsWith('<sup')?'^':'_')+d.textContent}).replace(/\s+/g,' ').trim()}
 function toTabText(S,ta){
   const isEn=ta&&ta.id==='en_text';const wr=ta&&/^w/.test(ta.dataset.ua||'');
@@ -7392,20 +7420,21 @@ function printDoc(html,title){const w=window.open('','_blank');if(!w)return aler
 
 /* ---------- UI ---------- */
 let S=null,TA=null;
-function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML='<div id="mhq-box"></div><div id="mhq-host"><div id="mhq-pvc"></div></div>';document.body.appendChild(ov);ov.querySelector('#mhq-box').addEventListener('click',onClick);ov.querySelector('#mhq-box').addEventListener('change',onChange);ov.querySelector('#mhq-host').addEventListener('click',onHostClick,true);return ov.querySelector('#mhq-box')}
+function modal(){let ov=document.getElementById('mhq-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='mhq-ov';ov.innerHTML='<div id="mhq-win"><div id="mhq-box"></div><div id="mhq-host"><div id="mhq-pvc"></div></div></div>';document.body.classList.add('mhq-lock');document.body.appendChild(ov);ov.querySelector('#mhq-box').addEventListener('click',onClick);ov.querySelector('#mhq-box').addEventListener('change',onChange);ov.querySelector('#mhq-host').addEventListener('click',onHostClick,true);return ov.querySelector('#mhq-box')}
 /* ---- tab's own format inside the upload window ---- */
 let SEC=null,SECPH=null,rgT=null,busy=false;
 function hostTab(){restoreTab();if(!TA)return;let sec=TA.closest('section')||TA.closest('.tab,.pane,[data-tab]');if(!sec)return;const host=document.getElementById('mhq-host');if(!host)return;
   SEC=sec;SECPH=document.createComment('mhq');sec.before(SECPH);SEC._d=sec.style.display;SEC._h=sec.hidden;host.appendChild(sec);sec.hidden=false;sec.style.display='block';
   sec.addEventListener('input',secIn,true);sec.addEventListener('change',secIn,true)}
 function restoreTab(){if(SEC&&SECPH&&SECPH.parentNode){SEC.removeEventListener('input',secIn,true);SEC.removeEventListener('change',secIn,true);SECPH.replaceWith(SEC);SEC.style.display=SEC._d||'';SEC.hidden=!!SEC._h}SEC=null;SECPH=null}
-function closeAll(){restoreTab();const o=document.getElementById('mhq-ov');if(o)o.remove()}
+function closeAll(){restoreTab();const o=document.getElementById('mhq-ov');if(o)o.remove();document.body.classList.remove('mhq-lock')}
 function secIn(e){if(busy||!e.isTrusted)return;if(e.target&&e.target.type==='file')return;clearTimeout(rgT);rgT=setTimeout(()=>regen(true),700)}
 function fillTab(){if(!TA)return;TA.value=toTabText(S,TA);TA.dispatchEvent(new Event('input',{bubbles:true}));TA.dispatchEvent(new Event('change',{bubbles:true}));fillSerial(TA,S.ser)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let PVO=[],PVB=[];
 function mirror(){const c=document.getElementById('mhq-pvc');if(!c)return;const all=[...document.querySelectorAll('.pv')].filter(x=>!x.closest('#mhq-ov')&&x.children.length&&!x.hidden);PVO=all.filter(x=>getComputedStyle(x).display!=='none');const ch=all.filter(x=>x._mq!==x.innerHTML.length);if(ch.length){mirror.chg=ch}PVO=mirror.chg||mirror.last||PVO;mirror.last=PVO;
   c.innerHTML='';PVB=[];PVO.forEach(x=>{const k=x.cloneNode(true);k.removeAttribute('id');k.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));k.contentEditable='false';c.appendChild(k);PVB.push(...x.querySelectorAll('button,a'))});
+  try{if(/\$|\\\(/.test(c.textContent)&&window.MathJax&&MathJax.typesetPromise){c.querySelectorAll('mjx-container').length<1&&MathJax.typesetPromise([c]).catch(()=>{})}}catch(_){}
   if(PVO.length)c.insertAdjacentHTML('afterbegin','<div class="mhq-note mhq-ok" style="margin:0 0 8px">👁️ প্রিভিউ — হুবহু যেভাবে প্রিন্ট হবে। নিচে এই ট্যাবের সব অপশন; বদলালেই প্রিভিউ নিজে বদলাবে।</div>')}
 function qSheets(){const c=document.getElementById('mhq-pvc');if(!c)return 0;return[...c.querySelectorAll('.sheet')].filter(x=>x.offsetParent!==null&&!/omr/i.test(x.className)&&!x.querySelector('[class*="omr"],[class*="OMR"],[id*="omr"]')).length}
 const RUN={qp_text:['[data-q="qpGen"]','[data-q="qpP:A"]'],md_text:['[data-m="mdGen"]','[data-m="mdP:A"]'],m5_text:['[data-m5a="gen"]'],n2_text:['[data-n2a="gen"]'],en_text:['[data-q="enGen"],[data-e="enGen"]','[data-q="enP:A"],[data-e="enP:A"]']};
@@ -7462,7 +7491,7 @@ function adoptSer(host){let sc=host;for(let d=0;d<4&&sc.parentElement&&sc!==docu
 function onClick(e){const b=e.target.closest('button');if(!b)return;
   if(b.dataset.q){const q=S.Q[+b.dataset.q],o=+b.dataset.o;q.ans=q.ans===o?-1:o;saveAll(S);view();fillTab();clearTimeout(rgT);rgT=setTimeout(()=>regen(false),800);return}
   const a=b.dataset.a;
-  if(a==='x')closeAll();
+  if(a==='x'){closeAll();document.body.classList.remove('mhq-lock')}
   else if(a==='ai')doAI();
   else if(a==='cp'){const t=chatPrompt(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent='✅ কপি হয়েছে'},()=>{const x=document.getElementById('mhq-paste');x.value=t;x.select();document.execCommand('copy');x.value='';b.textContent='✅ কপি হয়েছে'})}
   else if(a==='paste'){const ok=parsePasted(S,document.getElementById('mhq-paste').value);if(ok){saveAll(S);view();const s=document.getElementById('mhq-pst');if(s)s.textContent='✅ উত্তর বসানো হয়েছে'}else{document.getElementById('mhq-pst').textContent='❌ উত্তর পড়া যায়নি — Claude-এর দেওয়া JSON পুরোটা পেস্ট করুন'}}
