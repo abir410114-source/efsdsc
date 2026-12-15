@@ -7785,7 +7785,7 @@ var bar_=document.createElement('div');bar_.className='eo-bar';
 bar_.innerHTML=[['','📝 লিখিত প্রশ্নপত্র'],['gen','🧾 OMR জেনারেটর'],['scan','📷 OMR স্ক্যানার'],['ana','📊 PDF অ্যানালাইসিস']].map(function(a,i){return'<button type="button" data-k="'+a[0]+'" class="'+(i?'':'on')+'">'+a[1]+'</button>'}).join('');
 var saved=ls('eo_cfg')||{};
 var gen='<div class="eo-p" id="eo-gen"><div class="eo-g">'+F.map(function(f){return'<label>'+f[1]+'<input data-c="'+f[0]+'" value="'+esc(saved[f[0]]!=null?saved[f[0]]:f[2])+'"></label>'}).join('')+
-'<label>সিরিয়াল (স্বয়ংক্রিয়)<input data-c="ser" readonly placeholder="স্বয়ংক্রিয়"></label><label>শিট সংখ্যা (তালিকা খালি থাকলে)<input data-c="num" type="number" min="1" max="500" value="1"></label>'+
+'<label>সিরিয়াল (খালি = স্বয়ংক্রিয়; কাস্টম হলে ৬ ডিজিট, একাধিক হলে কমা দিয়ে)<input data-c="ser" placeholder="স্বয়ংক্রিয়"></label><label>শিট সংখ্যা (তালিকা খালি থাকলে)<input data-c="num" type="number" min="1" max="500" value="1"></label>'+
 '<label>রোলের বৃত্ত আগে থেকে ভরাট?<select data-c="fr"><option value="">না (শিক্ষার্থী ভরবে)</option><option value="1">হ্যাঁ</option></select></label></div>'+
 '<label>শিক্ষার্থী তালিকা — প্রতি লাইনে: রোল, নাম, লিঙ্গ(M/F) (নাম ও লিঙ্গ ঐচ্ছিক)<textarea data-c="list" rows="5" placeholder="2600001, রাকিব হাসান, M"></textarea></label>'+
 '<div id="eo-ws" style="opacity:.6;font-size:14px;margin:6px 0"></div><div class="eo-row"><button type="button" class="p" id="eo-mk">OMR তৈরি করুন</button><button type="button" id="eo-pr">🖨️ প্রিন্ট / PDF সেভ</button><span id="eo-msg"></span></div><div id="eo-prev"></div></div>';
@@ -7800,7 +7800,7 @@ bar_.onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.d
 
 var pages=[];
 function written(){var r=ls('en_reg')||{},k=Object.keys(r),t=0;k.forEach(function(x){t=Math.max(t,r[x].t)});return k.filter(function(x){return t-r[x].t<3000}).sort(function(a,b){return(r[a].ord||0)-(r[b].ord||0)})}
-function showW(){var w=written(),el=$('#eo-ws');el.innerHTML=w.length?'সর্বশেষ লিখিত প্রশ্নপত্রের সিরিয়াল নম্বর ব্যবহার করুন: '+w.map(function(x){return'<button type="button" data-ws="'+x+'">'+x+'</button>'}).join(' ')+(w.length>1?' <button type="button" data-ws="*">সবগুলো</button>':'')+' <button type="button" data-ws="">স্বয়ংক্রিয়</button>':'সর্বশেষ লিখিত প্রশ্নপত্রের কোনো সিরিয়াল এখনো নেই।'}
+function showW(){var el=$('#eo-ws');if(!window.__serPick){setTimeout(showW,500);return}window.__serPick(el,function(v){$('[data-c="ser"]').value=v;pages=[]})}
 $('#eo-ws').onclick=function(e){var b=e.target.closest('[data-ws]');if(!b)return;$('[data-c="ser"]').value=b.dataset.ws=='*'?written().join(', '):b.dataset.ws;pages=[]};
 function make(){
  if(!window.QRCode||!window.JsBarcode){alert('QR/বারকোড লাইব্রেরি লোড হয়নি — ইন্টারনেট চালু করে পেজ রিলোড করুন');return false}
@@ -7809,9 +7809,9 @@ function make(){
  var list=c.list.split('\n').map(function(l){return l.trim()}).filter(Boolean).map(function(l){var a=l.split(/[,\t]/).map(function(x){return x.trim()});return{roll:en(a[0]).replace(/\D/g,''),name:a[1]||'',gen:(a[2]||'').toUpperCase().charAt(0)}});
  var bad=list.filter(function(s){return!s.roll||s.roll.length>7});if(bad.length){alert('রোল সর্বোচ্চ ৭ ডিজিটের সংখ্যা হতে হবে। ভুল লাইন: '+bad.length);return false}
  if(!list.length)for(var i=0;i<Math.min(500,Math.max(1,+c.num||1));i++)list.push({roll:'',name:'',gen:''});
- var reg=ls('eo_reg')||{},fixed=c.ser?c.ser.split(',').map(function(x){return x.trim()}).filter(Boolean):[];
+ var reg=ls('eo_reg')||{},fixed=c.ser?c.ser.split(',').map(function(x){return en(x.trim())}).filter(Boolean):[];if(fixed.some(function(x){return!/^\d{6}$/.test(x)})){alert('সিরিয়াল ৬ ডিজিটের সংখ্যা হতে হবে');return false}
  if(fixed.length){if(c.list.trim()&&list.length>fixed.length){alert('নির্বাচিত সিরিয়ালের চেয়ে শিক্ষার্থী বেশি');return false}if(!c.list.trim())list=fixed.map(function(){return{roll:'',name:'',gen:''}})}
- pages=list.map(function(s,i){var ser;if(fixed.length)ser=fixed[i];else do{ser=String(Math.floor(100000+Math.random()*900000))}while(reg[ser]);
+ pages=list.map(function(s,i){var ser;if(fixed.length)ser=fixed[i];else do{ser=String(Math.floor(100000+Math.random()*900000))}while(reg[ser]||(window.__serUsed&&__serUsed(ser)));
   var st={ser:ser,roll:s.roll?s.roll.padStart(7,'0'):'',name:s.name,gen:s.gen,set:''};reg[ser]={roll:st.roll,name:st.name};return sheet(c,st)});
  ls('eo_reg',reg);
  $('#eo-prev').innerHTML=pages.slice(0,3).join('');$('#eo-msg').textContent=pages.length+'টি শিট তৈরি হয়েছে'+(pages.length>3?' (প্রথম ৩টি দেখানো হচ্ছে)':'');return true}
@@ -8117,10 +8117,10 @@ const CSS=`.pg{box-sizing:border-box;background:#fff;color:#000;overflow:hidden;
 .pg .hdw{padding-bottom:1.5mm;line-height:1.25;font-size:9pt}.mhd{display:flex;align-items:center;gap:2.5mm}.hl{width:16mm;flex:none}.hl img{display:block;width:16mm;height:20mm;object-fit:contain}.hm{flex:1;text-align:center;min-width:0}.og{font-weight:700;font-size:14pt;line-height:1.2}.ex{font-weight:700;font-size:11pt;margin-top:.3mm}.dt{font-size:8.5pt;margin-top:.6mm}.dt span{margin:0 1.6mm;white-space:nowrap}
 .hq{display:flex;gap:2mm;flex:none}.qb{width:17mm;text-align:center;font-size:6.2pt;line-height:1.15;font-weight:700}.qr{width:15mm;height:15mm;margin:0 auto .5mm}.qr img,.qr canvas{width:15mm!important;height:15mm!important;display:block}
 .mbc{display:flex;flex-wrap:wrap;align-items:center;gap:1mm 4.5mm;font-size:8.5pt;padding:1.1mm 0;border-top:.5px solid #000;border-bottom:.9px solid #000;margin-top:1.6mm}.mbc>*{display:inline-block!important;margin:0!important;float:none!important;width:auto}.mbc>svg{height:7mm;width:34mm}.mbc b{font-weight:700}.dt span{display:inline-block!important}.hm div,.hq div{display:block!important}.qb{display:block!important}
-.cols{position:relative;column-fill:auto;overflow:hidden}.pf{position:absolute;left:50%;top:0;bottom:0;width:3.2mm;margin-left:-1.6mm;border-left:.4px solid #000;border-right:.4px solid #000;writing-mode:vertical-rl;font:700 4.2pt Arial,'Kalpurush',sans-serif;white-space:nowrap;overflow:hidden;text-align:center;letter-spacing:.7px;color:#000;line-height:3mm}
+.cols{position:relative;column-fill:auto;overflow:hidden}.pf{position:absolute;left:50%;top:0;bottom:0;width:3.2mm;margin-left:-1.6mm;writing-mode:vertical-rl;font:700 4.2pt Arial,'Kalpurush',sans-serif;white-space:nowrap;overflow:hidden;text-align:center;letter-spacing:.7px;color:#000;line-height:3mm}
 .q{break-inside:avoid;page-break-inside:avoid;margin:0 0 var(--qg,1.8mm)}.qt{font-weight:700;padding-left:5.2mm;text-indent:-5.2mm}.op{margin:.5mm 0 0 5.2mm;font-weight:400}.op i{font-style:normal}.op.m span{display:inline-block;white-space:nowrap;margin-right:3mm}
 .op.g5{display:flex;justify-content:space-between;gap:2mm}.op.g5 span{white-space:nowrap}.op.g3{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.3mm 2mm}.op.g2{display:grid;grid-template-columns:1fr 1fr;gap:.3mm 2mm}.op.g1 span{display:block}
-.pg mjx-container{margin:0!important;white-space:nowrap}.pg mjx-container[display="true"]{display:inline-block!important}
+.pg mjx-container,.pg mjx-container[display="true"],.pg mjx-container[jax]{display:inline-block!important;margin:0!important;white-space:nowrap;vertical-align:middle;text-align:left!important;min-width:0!important}.pg .op span,.pg .qt{line-height:inherit}
 .pn{position:absolute;left:0;right:0;bottom:2.5mm;text-align:center;font:8pt Arial,'Kalpurush',sans-serif}.ak{display:grid;grid-template-columns:repeat(5,1fr);gap:1mm 3mm}`;
 let Q0=[],cur=[],lastP=null;
 const panel=document.createElement('div');panel.id='emq_p';panel.hidden=true;
@@ -8202,7 +8202,7 @@ for(let i=0;i<40&&!(window.MathJax&&MathJax.typesetPromise);i++)await new Promis
 const target=qm?Math.ceil(Q0.length/p.qpp):p.pg;let fs=99;for(const s of S){fs=Math.min(fs,solveFs(s,p,g,target,qm));say(`ফন্ট মাপা হচ্ছে… (সেট ${s.lab})`);await tick()}
 const warn=[];let msg=[];
 for(const s of S){let v={fs,lh:p.lh,qg:p.qg};if(!qm&&p.fill)v=fillSp(s,p,g,fs,target);const pages=paginate(s,p,g,v,qm);if(!qm&&pages.length>target)warn.push(`সেট ${s.lab}: ${bn(pages.length)} পৃষ্ঠা লাগছে (চেয়েছেন ${bn(target)})`);
-const url=await ansURL(s,p);const w=document.createElement('div');w.className='emqset';pages.forEach((pg,k)=>{const cols=pg.querySelector('.cols');if(k==pages.length-1){cols.style.height='auto';cols.style.columnFill='balance'}if(p.cols==2){const f=document.createElement('div');f.className='pf';f.textContent=Array(14).fill(' ✦ '+p.org+' ').join('');cols.appendChild(f)}pg.querySelector('.pn').textContent='পৃষ্ঠা '+bn(k+1)+' / '+bn(pages.length);w.appendChild(pg)});
+const url=await ansURL(s,p);const w=document.createElement('div');w.className='emqset';pages.forEach((pg,k)=>{const cols=pg.querySelector('.cols');if(k==pages.length-1){cols.style.height='auto';cols.style.columnFill='balance'}if(p.cols==2){const f=document.createElement('div');f.className='pf';f.textContent=Array(14).fill(p.org).join('  • • • •  ');cols.appendChild(f)}pg.querySelector('.pn').textContent='পৃষ্ঠা '+bn(k+1)+' / '+bn(pages.length);w.appendChild(pg)});
 if(p.ak){const a=document.createElement('section');a.className='pg';a.style.cssText=`width:${g.w}mm;height:${g.h}mm;font-family:${FF[p.ff]};font-size:${Math.min(fs,12)}pt`;a.innerHTML=`<div class="in" style="padding:${p.mg}mm"><div class="og" style="text-align:center">উত্তরমালা — সেট ${s.lab} · সিরিয়াল ${s.ser}</div><div class="ak" style="margin-top:4mm">${s.qs.map((q,i)=>`<span>${bn(i+1)}. <b>${q.a<0?'—':LB[p.lb][q.a]}</b></span>`).join('')}</div></div>`;w.appendChild(a)}
 res.appendChild(w);
 w.querySelectorAll('[data-qs]').forEach(e=>{if(p.url)try{new QRCode(e,{text:p.url.split('#')[0],width:128,height:128,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
@@ -8235,5 +8235,26 @@ function host(){var mp=document.getElementById('mp');if(!mp)return null;var h=do
 function run(){var h=host();if(h)ids.forEach(function(id){if(done[id])return;var e=document.getElementById(id);if(!e)return;var d=document.createElement('details');d.style.margin='6px 0';var lg=e.querySelector(':scope>legend'),s=document.createElement('summary');s.style.cssText='cursor:pointer;font-weight:700;padding:6px 0';s.textContent=lg?lg.textContent:id;if(lg)lg.hidden=true;d.appendChild(s);d.appendChild(e);h.appendChild(d);done[id]=1;e.hidden=false});
 if(++tries<80&&ids.some(function(i){return!done[i]}))setTimeout(run,400)}
 run()})();
+</script>
+<script id="ser-pick">/* সব সিরিয়াল (লিখিত · বহু নির্বাচনী · OMR) এক ভান্ডারে */
+(function(){function lg(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}}
+function esc(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function all(){var W=lg('en_reg'),M=lg('enmcq_keys'),O=lg('eo_reg'),R={};
+function add(s,tag,txt,t){var r=R[s]||(R[s]={s:s,tags:[],tx:'',t:0});if(r.tags.indexOf(tag)<0)r.tags.push(tag);if(txt&&!r.tx)r.tx=txt;r.t=Math.max(r.t,t||0)}
+Object.keys(W).forEach(function(s){add(s,'✍ লিখিত',[W[s].exam,W[s].lab?'সেট '+W[s].lab:''].filter(Boolean).join(' · '),W[s].t)});
+Object.keys(M).forEach(function(s){add(s,'☑ MCQ',[M[s].exam,M[s].sub,'সেট '+M[s].set].filter(Boolean).join(' · '),M[s].t)});
+Object.keys(O).forEach(function(s){add(s,'🧾 OMR','',0)});
+return Object.keys(R).map(function(k){return R[k]}).sort(function(a,b){return b.t-a.t})}
+window.__serUsed=function(s){var W=lg('en_reg'),M=lg('enmcq_keys');return!!(W[s]||M[s])};
+window.__serPick=function(el,fn){if(!el)return;el.innerHTML='<div style="font-size:14px;margin:4px 0"><b>সংরক্ষিত সিরিয়াল (ক্লিক করে বসান):</b> <button type="button" data-sp="">স্বয়ংক্রিয়</button> <button type="button" data-sp="*">সর্বশেষ লিখিতের সবগুলো</button></div><input placeholder="🔍 সিরিয়াল / পরীক্ষা সার্চ" style="width:100%;margin:3px 0"><div class="spl" style="max-height:150px;overflow:auto;font-size:13px"></div>';
+var q=el.querySelector('input'),l=el.querySelector('.spl');
+function draw(){var t=q.value.replace(/[০-৯]/g,function(d){return'০১২৩৪৫৬৭৮৯'.indexOf(d)}).toLowerCase();l.innerHTML=all().filter(function(r){return!t||(r.s+' '+r.tx+' '+r.tags.join(' ')).toLowerCase().indexOf(t)>-1}).map(function(r){return'<div data-sp="'+r.s+'" style="cursor:pointer;padding:3px 6px;border-bottom:1px solid #8884"><b>'+r.s+'</b> '+r.tags.join(' ')+' '+esc(r.tx)+'</div>'}).join('')||'<i>কোনো সংরক্ষিত সিরিয়াল নেই</i>'}
+q.oninput=draw;draw();
+el.onclick=function(e){var b=e.target.closest('[data-sp]');if(!b)return;var v=b.dataset.sp;if(v=='*'){var W=lg('en_reg'),k=Object.keys(W),t=0;k.forEach(function(x){t=Math.max(t,W[x].t||0)});v=k.filter(function(x){return t-(W[x].t||0)<3000}).join(', ')}fn(v)}};
+var tries=0;(function mount(){var ss=document.getElementById('en_ss'),sm=document.getElementById('en_sm');if(!ss||!sm){if(++tries<30)setTimeout(mount,400);return}
+var lab=ss.closest('label'),d=document.createElement('div');d.id='en_sp2';d.style.cssText='grid-column:1/-1';lab.after(d);
+function fill(){window.__serPick(d,function(v){ss.value=v.split(',')[0].trim();sm.value=v?'custom':'auto';['input','change'].forEach(function(n){ss.dispatchEvent(new Event(n,{bubbles:true}));sm.dispatchEvent(new Event(n,{bubbles:true}))})})}
+fill();document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-e="enGen"]'))setTimeout(fill,400)})})();
+})();
 </script>
 </body></html>
