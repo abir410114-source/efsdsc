@@ -6339,7 +6339,7 @@ const opt=a=>a.map(x=>`<option>${E(x)}</option>`).join('');
 const lg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){alert('সংরক্ষণের জায়গা শেষ');return false}};
 const bar=document.createElement('div');bar.id='xc_bar';bar.className='no-print';bar.innerHTML='<button data-a="q" class="p">📝 খাতা / প্রশ্নপত্র</button><button data-a="a">🎫 অ্যাডমিট কার্ড</button>';
 const w=document.createElement('div');w.id='xc_wrap';w.hidden=true;
-w.innerHTML=`<fieldset><legend>অ্যাডমিট কার্ড (ভর্তি পরীক্ষা) — A4</legend><div class="g">
+w.innerHTML=`<fieldset><legend>ইঞ্জিনিয়ারিং প্রস্তুতি — অ্যাডমিট কার্ড (সাদা-কালো · ৫টি QR + বারকোড) — A4</legend><div class="g">
 <label>শিক্ষাবর্ষ<input id="xc_yr" list="xc_yrs" value="২০২৫-২০২৬"></label><datalist id="xc_yrs"><option value="২০২৪-২০২৫"><option value="২০২৫-২০২৬"><option value="২০২৬-২০২৭"><option value="২০২৭-২০২৮"></datalist>
 <label>প্রতিষ্ঠানের নাম<input id="xc_org" value="ইএমডি ফাউন্ডেশন স্কিল ডেভেলপমেন্ট স্কুল ও কলেজ, রাজশাহী"></label>
 <label>গ্রুপ<select id="xc_gr">${opt(GR)}</select></label>
@@ -6358,9 +6358,23 @@ w.innerHTML=`<fieldset><legend>অ্যাডমিট কার্ড (ভর�
 <label>বিল্ডিং নাম<input id="xc_bl" list="xc_bls"></label><datalist id="xc_bls"><option value="Academic Building 1"><option value="Academic Building 2"><option value="Science Building"><option value="Main Building"><option value="Admin Building"><option value="Arts Building"></datalist>
 <label>ফ্লোর নং<input id="xc_fl" list="xc_fls"></label><datalist id="xc_fls"><option value="Ground Floor"><option value="1st Floor"><option value="2nd Floor"><option value="3rd Floor"><option value="4th Floor"></datalist>
 <label>রুম নং<input id="xc_rm" list="xc_rms"></label><datalist id="xc_rms"><option value="101"><option value="102"><option value="201"><option value="202"><option value="301"><option value="302"></datalist>
-<label>QR-এর ড্রাইভ লিংক (স্ক্যানে কার্ড খুলবে)<input id="xc_qr" placeholder="https://drive.google.com/…"></label>
+<label>কার্ড ডাউনলোড QR-এর লিংক (Google Drive ফাইল লিংক দিলে নিজে ডাউনলোড-লিংকে বদলাবে; খালি = ওয়েবসাইট থেকে স্বয়ংক্রিয় PDF)<input id="xc_qr" placeholder="https://drive.google.com/file/d/…"></label>
 <label>ওয়েবসাইট URL (বিঃদ্রঃ-তে)<input id="xc_url" placeholder="https://…"></label>
 <label>ডিরেক্টরের স্বাক্ষর (ছবি; খালি = নিজে সই)<input id="xc_sg" type="file" accept="image/*"></label>
+<label>পরীক্ষার নাম / শিরোনাম<input id="xc_ex" placeholder="যেমন: মডেল টেস্ট ০৫"></label>
+<label>পরীক্ষার ধরন<select id="xc_ty"><option>বহু নির্বাচনী (MCQ)</option><option>লিখিত (Written)</option><option>MCQ + লিখিত</option></select></label>
+<label>বিষয়ের নাম (কমা দিয়ে)<input id="xc_sb" list="xc_sbs" placeholder="পদার্থবিজ্ঞান, রসায়ন, উচ্চতর গণিত"></label><datalist id="xc_sbs"><option value="পদার্থবিজ্ঞান"><option value="রসায়ন"><option value="উচ্চতর গণিত"><option value="পদার্থবিজ্ঞান, রসায়ন, উচ্চতর গণিত"><option value="ইংরেজি"></datalist>
+<label>অধ্যায়ের নাম<input id="xc_ch" list="dl_ch" placeholder="যেমন: ভেক্টর, গতিবিদ্যা"></label>
+<label>টপিক (ঐচ্ছিক)<input id="xc_tp"></label>
+<label>পরীক্ষার সময়কাল<input id="xc_du" placeholder="যেমন: ৯০ মিনিট"></label>
+<label>পূর্ণমান<input id="xc_fm" placeholder="যেমন: ১০০"></label>
+<label>নেগেটিভ মার্কিং<input id="xc_ng" placeholder="যেমন: প্রতি ভুলে ০.২৫"></label>
+<label>হল নং<input id="xc_hl"></label>
+<label>সিট নং<input id="xc_st"></label>
+<label>ভেনু ম্যাপ লিংক (QR; খালি = ভেনু নাম থেকে Google Maps)<input id="xc_mp" placeholder="https://maps.google.com/…"></label>
+<label>ফলাফল / উত্তরপত্র লিংক (QR; খালি = ওয়েবসাইট)<input id="xc_rs" placeholder="https://…"></label>
+<label>হেল্পলাইন নম্বর<input id="xc_hp" placeholder="01XXXXXXXXX"></label>
+
 </div>
 <details><summary>জরুরি তথ্যাবলী ও বিঃদ্রঃ (সম্পাদনযোগ্য; প্রতি লাইনে একটি)</summary><textarea id="xc_inf" style="width:100%;min-height:200px"></textarea><textarea id="xc_nt" style="width:100%;min-height:70px"></textarea></details>
 <div class="bar" style="margin-top:8px"><button type="button" id="xc_pv" class="p">কার্ড দেখুন</button><button type="button" id="xc_sv">💾 সংরক্ষণ (তারিখ ও পরীক্ষা নং সহ)</button><button type="button" id="xc_pr">🖨️ A4 প্রিন্ট / PDF</button><button type="button" id="xc_all">🖨️ এই পরীক্ষার সব সংরক্ষিত কার্ড</button></div>
@@ -6371,7 +6385,7 @@ document.getElementById('xc_inf').value=INFO.join('\n');document.getElementById(
 const g=id=>document.getElementById(id);let PH='',SG='';
 const rd=f=>new Promise(r=>{if(!f)return r('');const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
 g('xc_ph').onchange=async e=>PH=await rd(e.target.files[0]);g('xc_sg').onchange=async e=>SG=await rd(e.target.files[0]);
-['xc_yr','xc_org','xc_dp','xc_url','xc_qr','xc_gr','xc_md','xc_t1','xc_t2','xc_vn'].forEach(id=>{try{const v=localStorage.getItem('xc_p_'+id);if(v!=null)g(id).value=v}catch(_){}g(id).addEventListener('change',()=>{try{localStorage.setItem('xc_p_'+id,g(id).value)}catch(_){}})});
+['xc_yr','xc_org','xc_dp','xc_url','xc_qr','xc_gr','xc_md','xc_t1','xc_t2','xc_vn','xc_ex','xc_ty','xc_sb','xc_ch','xc_tp','xc_du','xc_fm','xc_ng','xc_mp','xc_rs','xc_hp'].forEach(id=>{try{const v=localStorage.getItem('xc_p_'+id);if(v!=null)g(id).value=v}catch(_){}g(id).addEventListener('change',()=>{try{localStorage.setItem('xc_p_'+id,g(id).value)}catch(_){}})});
 const REG=()=>lg('xc_reg',{}),dayEn=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-US',{weekday:'long'}):'',dEn=d=>d?new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'',t12=t=>{if(!t)return'';let[h,m]=t.split(':').map(Number);const a=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+a};
 const usedSer=()=>{const s=new Set(),R=REG();Object.values(R).forEach(x=>x.items.forEach(i=>s.add(i.serial)));try{Object.keys(lg('en_reg',{})).forEach(k=>s.add(k))}catch(_){}return s};
 function newSer(){const u=usedSer();let v;do{v=String(100000+Math.floor(Math.random()*900000))}while(u.has(v));return v}
@@ -6379,20 +6393,35 @@ g('xc_gen').onclick=()=>g('xc_ser').value=newSer();
 function lookup(r){r=EN(r);let ST=lg('sr_st',{}),f=null;for(const k in ST){const s=ST[k];if(k==r||EN(s.roll)==r||EN(s.appId)==r){f=s;break}}
 if(!f){const R=REG();for(const k in R)for(const i of R[k].items)if(i.roll==r){f=i;break}}return f}
 g('xc_roll').addEventListener('input',()=>{const r=EN(g('xc_roll').value);if(r.length!=7)return;const s=lookup(r);if(!s)return;g('xc_nm').value=s.nameEn||s.name||s.nameBn||'';g('xc_fa').value=s.fName||s.father||'';g('xc_mo').value=s.mName||s.mother||'';g('xc_dob').value=s.dob||'';if(s.photo)PH=s.photo});
-const cur=()=>({date:g('xc_dt').value,no:g('xc_no').value,serial:EN(g('xc_ser').value),roll:EN(g('xc_roll').value),name:g('xc_nm').value,father:g('xc_fa').value,mother:g('xc_mo').value,dob:g('xc_dob').value,group:g('xc_gr').value,module:g('xc_md').value,t1:g('xc_t1').value,t2:g('xc_t2').value,gate:g('xc_gt').value,venue:g('xc_vn').value,building:g('xc_bl').value,floor:g('xc_fl').value,room:g('xc_rm').value});
-function card(c,ph){const lgo=(typeof L!=='undefined'&&L[0])||(document.querySelector('img[data-L="0"]')||{}).src||'',url=g('xc_url').value.trim()||'—',inf=g('xc_inf').value.split('\n').filter(x=>x.trim()),nt=g('xc_nt').value.replace('{URL}',E(url));
-const qt=g('xc_qr').value.trim()||('EFSDSC|'+c.serial+'|'+c.roll);
-return`<div class="sheet xcs"><div class="x_hdr"><img src="${lgo}"><div class="x_hr"><div class="x_t">ADMIT CARD</div><div class="x_s">ভর্তি পরীক্ষা ${E(g('xc_yr').value)} শিক্ষাবর্ষ</div><div class="x_o">${E(g('xc_org').value)}</div></div></div>
+const cur=()=>({date:g('xc_dt').value,no:g('xc_no').value,serial:EN(g('xc_ser').value),roll:EN(g('xc_roll').value),name:g('xc_nm').value,father:g('xc_fa').value,mother:g('xc_mo').value,dob:g('xc_dob').value,group:g('xc_gr').value,module:g('xc_md').value,t1:g('xc_t1').value,t2:g('xc_t2').value,gate:g('xc_gt').value,venue:g('xc_vn').value,building:g('xc_bl').value,floor:g('xc_fl').value,room:g('xc_rm').value,exam:g('xc_ex').value,type:g('xc_ty').value,subj:g('xc_sb').value,chap:g('xc_ch').value,topic:g('xc_tp').value,dur:g('xc_du').value,full:g('xc_fm').value,neg:g('xc_ng').value,hall:g('xc_hl').value,seat:g('xc_st').value,extra:[1,2,3].map(i=>[g('xc_l'+i).value,g('xc_v'+i).value]).filter(x=>x[1].trim())});
+const mkQR=(el,t,z)=>{const u=/^https?:/.test(t);for(let k=0;k<8;k++){try{new QRCode(el,{text:u?t:t+' '.repeat(k),width:z||300,height:z||300,correctLevel:QRCode.CorrectLevel.L});return}catch(e){el.innerHTML='';if(u)return}}};
+const dlLink=u=>{u=(u||'').trim();if(!u)return'';const m=u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/)||(u.indexOf('drive.google.com')>-1&&u.match(/[?&]id=([^&]+)/));return m?'https://drive.google.com/uc?export=download&id='+m[1]:u};
+const b64u=u=>{let t='';for(let i=0;i<u.length;i+=8192)t+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const ub64=t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';const b=atob(t),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u};
+async function packC(o){const u=new TextEncoder().encode(JSON.stringify(o));if(window.CompressionStream){try{const c=new CompressionStream('deflate-raw'),w=c.writable.getWriter();w.write(u);w.close();return'z'+b64u(new Uint8Array(await new Response(c.readable).arrayBuffer()))}catch(_){}}return'j'+b64u(u)}
+async function unpackC(t){const k=t[0],u=ub64(t.slice(1));if(k=='z'){const c=new DecompressionStream('deflate-raw'),w=c.writable.getWriter();w.write(u);w.close();return JSON.parse(new TextDecoder().decode(new Uint8Array(await new Response(c.readable).arrayBuffer())))}return JSON.parse(new TextDecoder().decode(u))}
+const S0=()=>({org:g('xc_org').value,yr:g('xc_yr').value,dp:g('xc_dp').value,url:g('xc_url').value.trim(),qr:g('xc_qr').value.trim(),mp:g('xc_mp').value.trim(),rs:g('xc_rs').value.trim(),hp:g('xc_hp').value.trim(),inf:g('xc_inf').value.split('\n').filter(x=>x.trim()),nt:g('xc_nt').value});
+const infoTxt=(c,s)=>['EFSDSC ADMIT CARD',s.org,s.yr,'Name: '+c.name,'Roll: '+c.roll+'  Serial: '+c.serial,'Group: '+c.group+'  Module: '+c.module,c.exam?'Exam: '+c.exam:'',c.subj?'Subjects: '+c.subj:'',c.chap?'Chapters: '+c.chap:'','Date: '+dEn(c.date)+' ('+dayEn(c.date)+')','Report: '+t12(c.t1)+'  Start: '+t12(c.t2),'Hall: '+(c.hall||'-')+'  Room: '+(c.room||'-')+'  Seat: '+(c.seat||'-')+'  Gate: '+(c.gate||'-'),'Venue: '+[c.venue,c.building,c.floor].filter(Boolean).join(', '),s.hp?'Helpline: '+s.hp:''].filter(Boolean).join('\n');
+async function qrSet(c,s){const slim={};Object.keys(c).forEach(k=>{if(c[k]&&k!='extra')slim[k]=c[k]});let dl=dlLink(s.qr);if(!dl&&s.url){const p=await packC({s:{org:s.org,yr:s.yr,dp:s.dp,url:s.url,hp:s.hp},c:slim});dl=s.url.split('#')[0]+'#xcd='+p}
+let inf2;if(s.url){const I={};['name','roll','serial','group','module','date','t1','t2','hall','room','seat','gate','venue','building','floor','exam','subj','chap','dur'].forEach(k=>{if(c[k])I[k]=c[k]});inf2=s.url.split('#')[0]+'#xcs='+await packC({s:{org:s.org,yr:s.yr,hp:s.hp},c:I})}else inf2=encodeURI(infoTxt(c,s));
+const mp=s.mp||('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([c.building,c.venue].filter(Boolean).join(' ')||s.org));
+return[['ওয়েবসাইট','Official Website',s.url],['আসন ও পরীক্ষার্থীর তথ্য','Seat & Candidate Info',inf2],['কার্ড ডাউনলোড','Download This Card',dl],['কেন্দ্রের ম্যাপ','Venue Location',mp],['ফলাফল ও উত্তরপত্র','Result & Answer Key',s.rs||s.url]]}
+function card(c,ph,s,Q){s=s||S0();const lgo=(typeof L!=='undefined'&&L[0])||(document.querySelector('img[data-L="0"]')||{}).src||'',inf=s.inf,nt=String(s.nt||'').replace('{URL}',E(s.url||'—')),sg=typeof SG!=='undefined'?SG:'';Q=Q||[];
+const qc=(q,i)=>`<div class="x3q"><div class="x3qr" data-q="${E(q[2]||'')}">${q[2]?'':'<i>লিংক দিন</i>'}</div><b>${q[0]}</b><small>${q[1]}</small></div>`;
+return`<div class="sheet xcs x3"><div class="x_hdr"><img src="${lgo}"><div class="x_hr"><div class="x_t">ADMIT CARD</div><div class="x_s">${E(c.exam||'ভর্তি পরীক্ষা')} · ${E(s.yr)} শিক্ষাবর্ষ</div><div class="x_o">${E(s.org)}</div></div></div>
 <div class="x_r1"><div class="x_bx"><div class="x_gp"><div class="x_v">গ্রুপ</div><div class="x_l">${E(c.group)}</div></div><div class="x_dt">Date: ${E(dEn(c.date))}<br>${E(dayEn(c.date))}</div></div>
-<div><div class="x_dp">${E(g('xc_dp').value)}</div><table class="x_sch"><tr><td>Schedule</td><td style="width:38mm;text-align:center">Module ${E(c.module)}</td></tr><tr><td>Time to report to examination hall</td><td style="text-align:center">${t12(c.t1)}</td></tr><tr><td>Examination Commencement</td><td style="text-align:center">${t12(c.t2)}</td></tr></table></div></div>
-<div class="x_r2"><div class="x_bx x_ph">${ph?`<img src="${ph}">`:''}</div><div><table class="x_nm"><tr><td>Name</td><td>${E(c.name)}</td></tr><tr><td>Father's Name</td><td>${E(c.father)}</td></tr><tr><td>Mother's Name</td><td>${E(c.mother)}</td></tr><tr><td>Date of Birth</td><td>${E(c.dob)}</td></tr>${[1,2,3].map(i=>g('xc_v'+i).value.trim()?`<tr><td>${E(g('xc_l'+i).value)}</td><td>${E(g('xc_v'+i).value)}</td></tr>`:'').join('')}</table><table class="x_sn"><tr><td>Application Serial No.</td><td>Admission Test Roll No.</td></tr><tr><td class="x_big">${E(c.serial)}</td><td class="x_big">${E(c.roll)}</td></tr></table></div></div>
-<div class="x_r2"><div class="x_bx x_qr" data-q="${E(qt)}"></div><div><div class="x_gate"><div>Gate No.</div><div>${E(c.gate)}</div></div><table class="x_seat" style="margin-top:0"><tr><td colspan="2">Seat Location</td></tr><tr><td>Venue</td><td>${E(c.venue)}</td></tr><tr><td>Building Name</td><td>${E(c.building)}</td></tr><tr><td>Floor No.</td><td>${E(c.floor)}</td></tr><tr><td>Room No.</td><td>${E(c.room)}</td></tr></table></div></div>
+<div><div class="x_dp">${E(s.dp)}</div><table class="x_sch"><tr><td>Schedule</td><td style="width:38mm;text-align:center">Module ${E(c.module)}</td></tr><tr><td>Time to report to examination hall</td><td style="text-align:center">${t12(c.t1)}</td></tr><tr><td>Examination Commencement</td><td style="text-align:center">${t12(c.t2)}</td></tr></table></div></div>
+<div class="x_r2"><div class="x_bx x_ph">${ph?`<img src="${ph}">`:''}</div><div><table class="x_nm"><tr><td>Name</td><td>${E(c.name)}</td></tr><tr><td>Father's Name</td><td>${E(c.father)}</td></tr><tr><td>Mother's Name</td><td>${E(c.mother)}</td></tr><tr><td>Date of Birth</td><td>${E(c.dob)}</td></tr>${(c.extra||[]).map(x=>`<tr><td>${E(x[0])}</td><td>${E(x[1])}</td></tr>`).join('')}</table><table class="x_sn"><tr><td>Application Serial No.</td><td>Admission Test Roll No.</td></tr><tr><td class="x_big">${E(c.serial)}</td><td class="x_big">${E(c.roll)}</td></tr></table></div></div>
+<table class="x_nm x3ex"><tr><td>Exam / ধরন</td><td>${E(c.exam)}${c.type?' · '+E(c.type):''}</td><td>Duration</td><td>${E(c.dur)}</td></tr><tr><td>Subjects / বিষয়</td><td colspan="3">${E(c.subj)}</td></tr><tr><td>Chapters / অধ্যায়</td><td colspan="3">${E(c.chap)}${c.topic?' — '+E(c.topic):''}</td></tr><tr><td>Full Marks / পূর্ণমান</td><td>${E(c.full)}</td><td>Negative</td><td>${E(c.neg)}</td></tr></table>
+<div class="x_r2" style="margin-top:3mm"><div class="x3qcol">${Q[1]?qc(Q[1]):''}</div><div><div class="x_gate"><div>Gate No.</div><div>${E(c.gate)}</div></div><table class="x_seat" style="margin-top:0"><tr><td colspan="2">Seat Location</td></tr><tr><td>Venue</td><td>${E(c.venue)}</td></tr><tr><td>Building Name</td><td>${E(c.building)}</td></tr><tr><td>Floor No.</td><td>${E(c.floor)}</td></tr><tr><td>Hall No. / Room No.</td><td>${E(c.hall)}${c.hall&&c.room?' / ':''}${E(c.room)}</td></tr><tr><td>Seat No.</td><td style="font-weight:700;font-size:12pt">${E(c.seat)}</td></tr></table></div></div>
+<div class="x3bc"><div><svg data-bc="${E(c.roll||c.serial)}"></svg></div><div><svg data-bc="${E((c.serial||'')+(c.roll||''))}"></svg></div></div>
+<div class="x3qs">${[0,2,3,4].map(i=>Q[i]?qc(Q[i]):'').join('')}</div>
 <h4>জরুরি তথ্যাবলীঃ</h4><ol>${inf.map(x=>`<li>${E(x)}</li>`).join('')}</ol>
-<div class="x_sg">${SG?`<img src="${SG}">`:''}<b>ডিরেক্টরের স্বাক্ষর</b></div>
-<div class="x_nt"><b>বিঃদ্রঃ</b> ${nt}</div></div>`}
-async function show(list){const m=document.getElementById('mout');document.body.dataset.mode='m';m.innerHTML=list.map(([c,p])=>card(c,p)).join('');
+<div class="x_sg">${sg?`<img src="${sg}">`:''}<b>ডিরেক্টরের স্বাক্ষর</b></div>
+<div class="x_nt"><b>বিঃদ্রঃ</b> ${nt}${s.hp?` হেল্পলাইন: <b>${E(s.hp)}</b>`:''}</div></div>`}
+async function show(list,S){const m=document.getElementById('mout');document.body.dataset.mode='m';S=S||S0();const QS=await Promise.all(list.map(([c])=>qrSet(c,S)));m.innerHTML=list.map(([c,p],k)=>card(c,p,S,QS[k])).join('');
 const r=document.documentElement.style;r.setProperty('--w','210mm');r.setProperty('--h','296.4mm');const pg=document.getElementById('pg');if(pg)pg.textContent='@page{size:A4 portrait;margin:0}';
-m.querySelectorAll('[data-q]').forEach(d=>{try{new QRCode(d,{text:d.dataset.q,width:120,height:120,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
+m.querySelectorAll('[data-q]').forEach(d=>{if(!d.dataset.q)return;mkQR(d,d.dataset.q)});m.querySelectorAll('[data-bc]').forEach(e=>{if(e.dataset.bc)try{JsBarcode(e,e.dataset.bc,{format:'CODE128',height:34,displayValue:true,fontSize:11,margin:0,width:1.7})}catch(_){}});
 try{await document.fonts.ready}catch(_){}m.scrollIntoView({behavior:'smooth'})}
 function validate(c){if(c.roll&&!/^\d{7}$/.test(c.roll)){alert('রোল ৭ ডিজিটের হতে হবে');return false}if(c.serial&&!/^\d{6}$/.test(c.serial)){alert('সিরিয়াল ৬ ডিজিটের হতে হবে');return false}return true}
 g('xc_pv').onclick=()=>{const c=cur();if(validate(c))show([[c,PH]])};
@@ -6405,9 +6434,27 @@ g('xc_sv').onclick=()=>{if(save())alert('সংরক্ষিত: সিরি�
 g('xc_all').onclick=async()=>{const k=g('xc_dt').value+'|'+(g('xc_no').value||'-'),x=REG()[k];if(!x||!x.items.length)return alert('এই তারিখ/পরীক্ষা নং-এ সংরক্ষিত কার্ড নেই');
 await show(x.items.map(c=>{const s=lookup(c.roll);return[c,(s&&s.photo)||'']}));setTimeout(()=>window.print(),500)};
 function draw(){const R=REG(),ks=Object.keys(R).sort().reverse();g('xc_list').innerHTML=ks.length?'<h4>সংরক্ষিত পরীক্ষা</h4>'+ks.map(k=>`<details><summary>${E(R[k].date)} · পরীক্ষা নং ${E(R[k].no||'-')} · ${R[k].items.length}টি</summary><table style="border-collapse:collapse"><tr><th>সিরিয়াল</th><th>রোল</th><th>নাম</th><th>গ্রুপ</th><th></th></tr>${R[k].items.map(i=>`<tr><td>${i.serial}</td><td>${E(i.roll)}</td><td>${E(i.name)}</td><td>${E(i.group)}</td><td><button type="button" data-ld="${k}|${i.serial}">খুলুন</button> <button type="button" data-dl="${k}|${i.serial}">মুছুন</button></td></tr>`).join('')}</table></details>`).join(''):''}
-g('xc_list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[k,s]=(b.dataset.ld||b.dataset.dl).split(/\|(?=\d{6}$)/),R=REG();if(b.dataset.ld){const i=R[k].items.find(x=>x.serial==s);g('xc_dt').value=i.date;g('xc_no').value=i.no||'';g('xc_ser').value=i.serial;g('xc_roll').value=i.roll;g('xc_nm').value=i.name;g('xc_fa').value=i.father;g('xc_mo').value=i.mother;g('xc_dob').value=i.dob;['gr:group','md:module','t1:t1','t2:t2','gt:gate','vn:venue','bl:building','fl:floor','rm:room'].forEach(p=>{const[a,b]=p.split(':');g('xc_'+a).value=i[b]||''});const x=lookup(i.roll);PH=(x&&x.photo)||''}
+g('xc_list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const[k,s]=(b.dataset.ld||b.dataset.dl).split(/\|(?=\d{6}$)/),R=REG();if(b.dataset.ld){const i=R[k].items.find(x=>x.serial==s);g('xc_dt').value=i.date;g('xc_no').value=i.no||'';g('xc_ser').value=i.serial;g('xc_roll').value=i.roll;g('xc_nm').value=i.name;g('xc_fa').value=i.father;g('xc_mo').value=i.mother;g('xc_dob').value=i.dob;['gr:group','md:module','t1:t1','t2:t2','gt:gate','vn:venue','bl:building','fl:floor','rm:room','ex:exam','ty:type','sb:subj','ch:chap','tp:topic','du:dur','fm:full','ng:neg','hl:hall','st:seat'].forEach(p=>{const[a,b]=p.split(':');g('xc_'+a).value=i[b]||''});const x=lookup(i.roll);PH=(x&&x.photo)||''}
 else if(confirm('মুছবেন?')){R[k].items=R[k].items.filter(x=>x.serial!=s);if(!R[k].items.length)delete R[k];ls('xc_reg',R);draw()}};
 draw();
+
+/* QR স্ক্যানে কার্ড ডাউনলোড (ওয়েবসাইট থেকে স্বয়ংক্রিয় PDF) */
+async function xcView(){const m=location.hash.match(/^#xcd=(.+)$/);if(!m)return;let d;try{d=await unpackC(m[1])}catch(e){return}
+const S=Object.assign({inf:INFO,nt:NOTE,qr:'',mp:'',rs:''},d.s),ov=document.createElement('div');ov.id='xcv';ov.style.cssText='position:fixed;inset:0;z-index:99998;background:#ddd;overflow:auto;padding:8px';
+ov.innerHTML='<div style="position:sticky;top:0;z-index:2;text-align:center;padding:6px"><button type="button" id="xcv_d" style="padding:10px 18px;font-weight:700">⬇ PDF ডাউনলোড</button> <button type="button" id="xcv_p" style="padding:10px 18px">🖨 প্রিন্ট</button> <button type="button" id="xcv_x" style="padding:10px 18px">বন্ধ</button> <span id="xcv_s"></span></div><div id="xcv_c" style="width:210mm;margin:0 auto;background:#fff"></div>';document.body.appendChild(ov);
+const QS=await qrSet(d.c,S);ov.querySelector('#xcv_c').innerHTML=card(d.c,'',S,QS);
+ov.querySelectorAll('[data-q]').forEach(e=>{if(e.dataset.q)mkQR(e,e.dataset.q)});ov.querySelectorAll('[data-bc]').forEach(e=>{if(e.dataset.bc)try{JsBarcode(e,e.dataset.bc,{format:'CODE128',height:34,displayValue:true,fontSize:11,margin:0,width:1.7})}catch(_){}});
+const ld=u=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=u;x.onload=ok;x.onerror=no;document.head.appendChild(x)});
+async function pdf(){const st=ov.querySelector('#xcv_s');st.textContent='PDF তৈরি হচ্ছে…';try{if(!window.html2canvas)await ld('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');const el=ov.querySelector('.sheet'),cv=await html2canvas(el,{scale:2.2,backgroundColor:'#fff',useCORS:true}),P=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});P.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',0,0,210,297);P.save('AdmitCard_'+(d.c.roll||d.c.serial||'card')+'.pdf');st.textContent='✅ ডাউনলোড হয়েছে'}catch(e){st.textContent='⚠ সরাসরি ডাউনলোড হয়নি — “প্রিন্ট” থেকে Save as PDF করুন'}}
+ov.querySelector('#xcv_d').onclick=pdf;ov.querySelector('#xcv_p').onclick=()=>{document.body.dataset.xcv='1';window.print();setTimeout(()=>delete document.body.dataset.xcv,500)};ov.querySelector('#xcv_x').onclick=()=>{ov.remove();history.replaceState(null,'',location.href.split('#')[0])};
+setTimeout(pdf,900)}
+xcView();window.addEventListener('hashchange',xcView);
+
+async function xcInfo(){const m=location.hash.match(/^#xcs=(.+)$/);if(!m)return;let d;try{d=await unpackC(m[1])}catch(e){return}const c=d.c,s=d.s||{},bx=(l,v,i)=>`<div style="border:2px solid #000;border-radius:0;padding:8px;text-align:center;${i?'background:#000;color:#fff':''}"><small>${l}</small><div style="font:800 26px Arial">${E(v||'—')}</div></div>`;
+const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:99998;background:#fff;color:#000;overflow:auto;padding:14px;font-family:Arial,Kalpurush,sans-serif';
+ov.innerHTML=`<div style="max-width:560px;margin:0 auto"><div style="font-weight:700;text-align:center">${E(s.org||'')}</div><h2 style="text-align:center;margin:4px 0">ADMIT CARD · আসন ও পরীক্ষার তথ্য</h2><div style="background:#000;color:#fff;border-radius:0;padding:8px;font-weight:700;display:flex;justify-content:space-between"><span>${E(c.exam||'')}</span><span>গ্রুপ ${E(c.group||'')} · Module ${E(c.module||'')}</span></div><h3 style="margin:10px 0 2px">${E(c.name||'')}</h3><div>রোল: <b>${E(c.roll||'—')}</b> · সিরিয়াল: <b>${E(c.serial||'—')}</b></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">${bx('হল / HALL',c.hall)}${bx('রুম / ROOM',c.room)}${bx('সিট / SEAT',c.seat,1)}${bx('গেট / GATE',c.gate)}</div><div style="line-height:1.6">📍 ${E([c.venue,c.building,c.floor].filter(Boolean).join(' · ')||'—')}<br>📅 ${E(dEn(c.date))} (${E(dayEn(c.date))})<br>⏰ রিপোর্টিং ${E(t12(c.t1))} · শুরু ${E(t12(c.t2))}${c.dur?' · সময় '+E(c.dur):''}${c.subj?'<br>📚 '+E(c.subj):''}${c.chap?'<br>📖 '+E(c.chap):''}${s.hp?'<br>☎ হেল্পলাইন: '+E(s.hp):''}</div><button type="button" style="margin-top:12px;padding:10px 18px">বন্ধ</button></div>`;
+document.body.appendChild(ov);ov.querySelector('button').onclick=()=>{ov.remove();history.replaceState(null,'',location.href.split('#')[0])}}
+xcInfo();window.addEventListener('hashchange',xcInfo);
 const tabs=a=>{const on=a=='a';sec.classList.toggle('xc-on',on);w.hidden=!on;bar.querySelectorAll('button').forEach(b=>b.classList.toggle('p',b.dataset.a==a));if(!on){const z=document.getElementById('sz');if(z){z.value='Legal';z.dispatchEvent(new Event('change'))}}};
 bar.onclick=e=>{const b=e.target.closest('button');if(b)tabs(b.dataset.a)};
 /* প্রশ্নপত্রে অ্যাডমিট কার্ডের সিরিয়াল ব্যবহার */
@@ -7792,11 +7839,12 @@ var gen='<div class="eo-p" id="eo-gen"><div class="eo-g">'+F.map(function(f){ret
 var scan='<div class="eo-p" id="eo-scan"><p><b>কোন অংশ স্ক্যান করবেন?</b></p><div class="eo-row" id="eo-modes">'+['প্রথম অংশ স্ক্যান','দ্বিতীয় অংশ স্ক্যান','তৃতীয় অংশ স্ক্যান','সম্পূর্ণ OMR স্ক্যান'].map(function(t,i){return'<button type="button" data-m="'+i+'" class="'+(i==3?'p':'')+'">'+t+'</button>'}).join('')+'</div>'+
 '<div class="eo-row"><button type="button" id="eo-cam">🎥 লাইভ ক্যামেরা</button><button type="button" id="eo-shot" hidden>📸 ছবি তুলে পড়ুন</button><button type="button" id="eo-stop" hidden>বন্ধ</button><span><input type="checkbox" id="eo-auto" checked style="width:auto"> স্বয়ংক্রিয় স্ক্যান</span><label>📁 ছবি / PDF আপলোড<input type="file" id="eo-file" accept="image/*,application/pdf" multiple></label></div>'+
 '<video id="eo-video" playsinline muted hidden></video><div id="eo-st" style="margin:8px 0;font-weight:700"></div><div id="eo-chk"></div><p>ভুল পড়া হলে ফলাফলের সারিতে ক্লিক করে সেট ও উত্তর সংশোধন করা যাবে।</p>'+
+'<details open id="eo-kd"><summary><b>📚 সংরক্ষিত বহু নির্বাচনী উত্তরমালা — সিরিয়াল দিয়ে খুঁজুন</b></summary><div class="eo-row"><input id="eo-ks" placeholder="🔍 সিরিয়াল / বিষয় / পরীক্ষার নাম" style="flex:1;min-width:200px"><button type="button" id="eo-kr">🔄 তালিকা হালনাগাদ</button></div><div id="eo-kl" class="eo-t" style="max-height:260px;overflow:auto"></div><p style="font-size:13px;opacity:.8">যেসব সিরিয়ালের প্রশ্নপত্র “বহু নির্বাচনী প্রশ্নপত্র তৈরি” থেকে বানিয়েছেন সেগুলোর উত্তর এখানে বিষয়সহ দেখাবে। স্ক্যান করা OMR-এর সিরিয়াল এর সাথে মিললে নিজে থেকেই ওই বিষয়ের অংশ মূল্যায়ন হবে; চাইলে “বসাও” চেপে নিচের সেট-উত্তরমালায় (বিষয়ের ৪০টির অংশে) বসাতে পারেন।</p></details>'+
 '<details open><summary><b>উত্তরমালা (প্রতি সেটে ১২০টি A/B/C/D; বাদ দিতে X)</b></summary><div class="eo-g">'+SET.split('').map(function(k){return'<label>সেট '+k+'<textarea data-key="'+k+'" rows="3"></textarea></label>'}).join('')+'</div><div class="eo-g"><label>প্রতি সঠিক উত্তরে নম্বর<input id="eo-mark" type="number" step="0.25" value="1"></label><label>প্রতি ভুলে কাটা<input id="eo-neg" type="number" step="0.05" value="0.25"></label></div></details>'+
 '<div class="eo-row"><button type="button" id="eo-csv">⬇️ ফলাফল CSV</button><button type="button" id="eo-clr">ফলাফল মুছুন</button></div><div class="eo-t" id="eo-res"></div></div>';
 var ana='<div class="eo-p" id="eo-ana"><p>স্ক্যান করা অনেকগুলো সম্পূর্ণ OMR শিটের PDF দিন (প্রতি পৃষ্ঠায় একটি শিট)। আগে স্ক্যানার ট্যাবে উত্তরমালা বসিয়ে নিন।</p><input type="file" id="eo-pdf" accept="application/pdf"><div id="eo-ast" style="margin:8px 0;font-weight:700"></div><div class="eo-t" id="eo-an"></div></div>';
 sec.insertBefore(bar_,sec.firstChild);bar_.insertAdjacentHTML('afterend',gen+scan+ana);
-bar_.onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.k;if(k)sec.dataset.eo=k;else delete sec.dataset.eo;bar_.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x==b)});var pb=document.getElementById('pb');if(pb)pb.style.display=k?'none':'';if(k=='gen')showW();if(k!='scan')stopCam();if(k=='ana')analyse()};
+bar_.onclick=function(e){var b=e.target.closest('button');if(!b)return;var k=b.dataset.k;if(k)sec.dataset.eo=k;else delete sec.dataset.eo;bar_.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x==b)});var pb=document.getElementById('pb');if(pb)pb.style.display=k?'none':'';if(k=='gen')showW();if(k=='scan')kl();if(k!='scan')stopCam();if(k=='ana')analyse()};
 
 var pages=[];
 function written(){var r=ls('en_reg')||{},k=Object.keys(r),t=0;k.forEach(function(x){t=Math.max(t,r[x].t)});return k.filter(function(x){return t-r[x].t<3000}).sort(function(a,b){return(r[a].ord||0)-(r[b].ord||0)})}
@@ -7880,14 +7928,16 @@ function read(src,mode){
 /* ---------- results ---------- */
 var res=ls('eo_res')||{};
 function keyOf(k){var e=$('[data-key="'+k+'"]');return e?e.value.toUpperCase().replace(/[^ABCDEX]/g,''):''}
-function grade(r){var k=r.set&&keyOf(r.set);if(!r.ans||!k||k.length!=120)return null;var m=+$('#eo-mark').value||0,n=+$('#eo-neg').value||0,o={c:0,w:0,sub:[0,0,0],total:0};
+function segOf(sub){sub=String(sub||'');for(var j=0;j<3;j++)if(sub.indexOf(SUB[j])>-1&&sub.indexOf(' + ')<0)return j;return -1}
+function keyFor(r){var base=r.set?keyOf(r.set):'';base=base.length==120?base:'';var K=ls('enmcq_keys')||{},sv=K[r.ser];if(!sv)return base;var out=(base||Array(121).join('X')).split(''),j=segOf(sv.sub),st=j<0?0:j*40,mx=j<0?120:40;for(var i=0;i<Math.min(sv.ans.length,mx);i++)out[st+i]=sv.ans[i]<0?'X':OPT[sv.ans[i]];return out.join('')}
+function grade(r){var k=keyFor(r);if(!r.ans||!k||k.length!=120)return null;var m=+$('#eo-mark').value||0,n=+$('#eo-neg').value||0,o={c:0,w:0,sub:[0,0,0],total:0};
  for(var i=0;i<120;i++){if(k[i]=='X'||r.ans[i]=='-')continue;var j=Math.floor(i/40);if(r.ans[i]==k[i]){o.c++;o.sub[j]+=m}else{o.w++;o.sub[j]-=n}}
  o.total=Math.round((o.sub[0]+o.sub[1]+o.sub[2])*100)/100;return o}
 function overlay(o,r){if(!o.M)return;var S=5,p0=o.parts.length==3?0:o.parts[0]-1,x0=X[p0],wm=o.parts.length==3?W:X[p0+1]-x0;
  var c=document.createElement('canvas');c.width=Math.round(wm*S);c.height=H*S;var x=c.getContext('2d'),d=x.createImageData(c.width,c.height),im=o.im;
  for(var j=0;j<c.height;j++)for(var i=0;i<c.width;i++){var p=o.M(x0+i/S,j/S),a=Math.round(p[0]),b=Math.round(p[1]),v=(a>=0&&b>=0&&a<im.w&&b<im.h)?im.g[b*im.w+a]:255,n=(j*c.width+i)*4;d.data[n]=d.data[n+1]=d.data[n+2]=v;d.data[n+3]=255}
  x.putImageData(d,0,0);
- if(o.ans){var key=r.set&&keyOf(r.set);if(key&&key.length!=120)key='';x.lineWidth=3;
+ if(o.ans){var key=keyFor(r);x.lineWidth=3;
   var ring=function(pt,col){x.strokeStyle=col;x.beginPath();x.arc((pt[0]-x0)*S,pt[1]*S,2.3*S,0,7);x.stroke()};
   for(var q=0;q<120;q++){var m=OPT.indexOf(o.ans[q]),k=key?OPT.indexOf(key[q]):-1;if(m>=0)ring(G.ans(q,m),!key?'#06c':m==k?'#090':'#d00');if(k>=0&&m!=k)ring(G.ans(q,k),'#f80')}}
  var box=$('#eo-chk');box.innerHTML='<p>যাচাই ছবি — সবুজ: সঠিক, লাল: ভুল, কমলা: সঠিক উত্তরটি, নীল: উত্তরমালা ছাড়া পড়া দাগ</p>';c.style.cssText='width:100%;border:1px solid #999';box.appendChild(c)}
@@ -7910,6 +7960,16 @@ function csv(){var q=function(x){return'"'+String(x).replace(/"/g,'""')+'"'},t='
 $('#eo-csv').onclick=csv;$('#eo-clr').onclick=function(){if(confirm('সব স্ক্যান ফলাফল মুছবেন?')){res={};ls('eo_res',res);draw()}};
 var keys=ls('eo_key')||{};sec.querySelectorAll('[data-key],#eo-mark,#eo-neg').forEach(function(e){var k=e.dataset.key||e.id;if(keys[k]!=null)e.value=keys[k];e.addEventListener('input',function(){keys[k]=e.value;ls('eo_key',keys);draw()})});
 
+
+/* ---------- সংরক্ষিত MCQ উত্তরমালা তালিকা ---------- */
+function kl(){var K=ls('enmcq_keys')||{},q=en($('#eo-ks').value).trim().toLowerCase(),ks=Object.keys(K).sort(function(a,b){return(K[b].t||0)-(K[a].t||0)}).filter(function(x){return!q||(x+' '+(K[x].exam||'')+' '+(K[x].sub||'')).toLowerCase().indexOf(q)>-1});
+ $('#eo-kl').innerHTML=ks.length?'<table><tr><th>সিরিয়াল</th><th>পরীক্ষা</th><th>বিষয়</th><th>সেট</th><th>প্রশ্ন</th><th>উত্তর</th><th>সেট-উত্তরমালায় বসাও</th></tr>'+ks.map(function(x){var v=K[x],j=segOf(v.sub),ans=v.ans.map(function(a){return a<0?'-':OPT[a]}).join('');
+  return'<tr data-ks="'+x+'"><td><b>'+x+'</b></td><td>'+esc(v.exam||'')+'</td><td>'+esc(v.sub||'—')+'</td><td>'+esc(v.set||'')+'</td><td>'+v.n+'</td><td style="max-width:260px;word-break:break-all;font-size:12px">'+ans+'</td><td><select data-kt>'+SET.split('').map(function(c){return'<option'+(c==v.set?' selected':'')+'>'+c+'</option>'}).join('')+'</select> <select data-kj><option value="-1"'+(j<0?' selected':'')+'>১২০টির শুরু থেকে</option>'+SUB.map(function(n,i){return'<option value="'+i+'"'+(i==j?' selected':'')+'>'+n+' (১–৪০)</option>'}).join('')+'</select> <button type="button" data-kg>বসাও</button></td></tr>'}).join('')+'</table>':'<p>কোনো সংরক্ষিত বহু নির্বাচনী উত্তরমালা নেই — আগে “বহু নির্বাচনী প্রশ্নপত্র তৈরি” থেকে সেট বানান।</p>'}
+$('#eo-ks').oninput=kl;$('#eo-kr').onclick=kl;
+$('#eo-kl').onclick=function(e){var b=e.target.closest('[data-kg]');if(!b)return;var tr=b.closest('tr'),K=ls('enmcq_keys')||{},v=K[tr.dataset.ks];if(!v)return;var t=tr.querySelector('[data-kt]').value,j=+tr.querySelector('[data-kj]').value,ta=$('[data-key="'+t+'"]'),cur=ta.value.toUpperCase().replace(/[^ABCDEX]/g,'');cur=cur.length==120?cur:Array(121).join('X');var out=cur.split(''),st=j<0?0:j*40,mx=j<0?120:40;
+ for(var i=0;i<Math.min(v.ans.length,mx);i++)out[st+i]=v.ans[i]<0?'X':OPT[v.ans[i]];ta.value=out.join('');ta.dispatchEvent(new Event('input',{bubbles:true}));st_('✅ সিরিয়াল '+tr.dataset.ks+' ('+(v.sub||'সব')+') এর '+Math.min(v.ans.length,mx)+'টি উত্তর সেট '+t+'-এ বসেছে')};
+function st_(t){var x=$('#eo-st');if(x)x.textContent=t}
+kl();window.addEventListener('storage',kl);
 /* ---------- inputs: buttons, camera, files, PDF ---------- */
 var mode=3,stream=null,st=function(t){$('#eo-st').textContent=t};
 $('#eo-modes').onclick=function(e){var b=e.target.closest('button');if(!b)return;mode=+b.dataset.m;this.querySelectorAll('button').forEach(function(x){x.classList.toggle('p',x==b)})};
@@ -7933,7 +7993,7 @@ $('#eo-pdf').onchange=async function(){await batch(Array.from(this.files),3,func
 function analyse(){var v=rows().filter(function(x){return x.g}),el=$('#eo-an');if(!v.length){el.innerHTML='<p>বিশ্লেষণের মতো ফলাফল নেই (উত্তরমালা ও স্ক্যান দরকার)।</p>';return}
  var t=v.map(function(x){return x.g.total}),sum=function(a){return a.reduce(function(p,q){return p+q},0)},f=function(n){return Math.round(n*100)/100};
  var h='<h3>সারসংক্ষেপ</h3>'+table(['পরীক্ষার্থী','গড়','সর্বোচ্চ','সর্বনিম্ন'].concat(SUB.map(function(s){return'গড় '+s})),[[v.length,f(sum(t)/v.length),Math.max.apply(0,t),Math.min.apply(0,t)].concat([0,1,2].map(function(j){return f(sum(v.map(function(x){return x.g.sub[j]}))/v.length)}))]);
- var q=[];for(var i=0;i<120;i++){var c=0,w=0,e=0,N=0;v.forEach(function(x){var k=keyOf(x.r.set)[i],a=x.r.ans[i];if(k=='X')return;N++;if(a=='-')e++;else if(a==k)c++;else w++});q.push([i+1,SUB[Math.floor(i/40)],c,w,e,N?Math.round(c*100/N)+'%':'—'])}
+ var q=[];for(var i=0;i<120;i++){var c=0,w=0,e=0,N=0;v.forEach(function(x){var k=keyFor(x.r)[i],a=x.r.ans[i];if(k=='X')return;N++;if(a=='-')e++;else if(a==k)c++;else w++});q.push([i+1,SUB[Math.floor(i/40)],c,w,e,N?Math.round(c*100/N)+'%':'—'])}
  h+='<h3>মেধাতালিকা</h3>'+table(HEAD.slice(0,-1),v.map(function(x,i){return line(x,i).slice(0,-1)}))+'<h3>প্রশ্নভিত্তিক বিশ্লেষণ (প্রশ্ন নম্বর অনুযায়ী)</h3>'+table(['প্রশ্ন','বিষয়','সঠিক','ভুল','ফাঁকা','সঠিকের হার'],q)+'<div class="eo-row"><button type="button" class="p" id="eo-csv2">⬇️ CSV ডাউনলোড</button></div>';
  el.innerHTML=h;$('#eo-csv2').onclick=csv}
 draw();document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('click',function(){stopCam();var pb=document.getElementById('pb');if(pb)pb.style.display=b.dataset.t=='i'&&sec.dataset.eo?'none':''})});
@@ -8096,6 +8156,23 @@ document.querySelectorAll('nav button').forEach(function(b){b.addEventListener('
 bar.addEventListener('click',function(e){if(e.target.closest('[data-enst]')&&document.querySelector('#srout .rh-pg')){busy++;document.getElementById('srout').innerHTML='';q('#rh_s').innerHTML=''}});
 })();
 </script>
+<style id="xc2css">
+.xcs.x3{padding:6mm 10mm 5mm!important;font-size:9pt;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact;overflow:hidden}
+.x3 .x_hdr{height:19mm}.x3 .x_hdr img{height:17mm}.x3 .x_hr .x_t{font-size:21pt}.x3 .x_hr .x_s{font-size:10.5pt}.x3 .x_hr .x_o{font-size:10.5pt}
+.x3 .x_r1{margin-top:2mm}.x3 .x_gp{height:18mm}.x3 .x_gp .x_l{font-size:44pt}.x3 .x_dt{height:9mm;font-size:9.5pt;padding:1mm 2mm}.x3 .x_dp{height:13mm;font-size:10.5pt}
+.x3 .x_r2{margin-top:2.5mm}.x3 .x_ph{min-height:32mm}.x3 .x_nm td{height:4.7mm;font-size:9.5pt}.x3 .x_big{font-size:18pt;height:10.5mm}
+.x3 .x3ex{margin-top:3mm}.x3 .x3ex td{height:4.7mm;font-size:9pt}.x3 .x3ex td:first-child{width:37mm;font-weight:700;font-size:8pt}.x3 .x3ex td:nth-child(3){width:22mm;font-weight:700;font-size:8pt}
+.x3 .x_gate{height:9mm;font-size:12pt}.x3 .x_gate div:last-child{font-size:12pt}.x3 .x_seat td{height:4.7mm;font-size:9.5pt}
+.x3 .x3qcol{border:1px solid #000;display:flex;align-items:center;justify-content:center}
+.x3 .x3q{text-align:center;padding:1.2mm}.x3 .x3q b{display:block;font-size:7.4pt;line-height:1.15}.x3 .x3q small{display:block;font-size:6pt}
+.x3 .x3qr{width:25mm;height:25mm;margin:0 auto 1mm;display:flex;align-items:center;justify-content:center;font-size:7pt}.x3 .x3qr img,.x3 .x3qr canvas{width:25mm!important;height:25mm!important}
+.x3 .x3qs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #000;margin-top:2mm}.x3 .x3qs .x3q+*{}.x3 .x3qs>.x3q{border-left:1px solid #000}.x3 .x3qs>.x3q:first-child{border-left:0}
+.x3 .x3qs .x3qr{width:22mm;height:22mm}.x3 .x3qs .x3qr img,.x3 .x3qs .x3qr canvas{width:22mm!important;height:22mm!important}
+.x3 .x3bc{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-top:2.5mm;text-align:center}.x3 .x3bc svg{height:9mm;max-width:100%}
+.x3 h4{margin:3mm 0 1mm;font-size:9.5pt}.x3 ol{columns:2;column-gap:5mm;margin:0}.x3 li{break-inside:avoid;font-size:6.8pt;line-height:1.2;margin:.2mm 0}
+.x3 .x_sg{margin-top:1.5mm;height:9mm}.x3 .x_nt{font-size:7.4pt;margin-top:1.5mm;line-height:1.35}
+body[data-xcv="1"]>*:not(#xcv){display:none!important}body[data-xcv="1"] #xcv{position:static!important;background:#fff!important;padding:0!important}body[data-xcv="1"] #xcv>div:first-child{display:none}
+</style>
 <script id="emq-js">/* ===== ইঞ্জিনিয়ারিং প্রস্তুতি: বহু নির্বাচনী প্রশ্নপত্র তৈরি (v2: পৃষ্ঠা-ফিট · ২ QR · সিরিয়াল ভান্ডার · সাইটের ভিতরেই প্রিন্ট) ===== */
 (function(){
 const sec=document.getElementById('i');if(!sec||window.__emq)return;const bar=sec.querySelector(':scope>.bar');if(!bar)return;window.__emq=1;
