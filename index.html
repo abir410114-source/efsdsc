@@ -8825,7 +8825,7 @@ function addMM(){
   ov.querySelector('.mmg').innerHTML=SUBS.map(function(t,i){return '<button type="button" data-i="'+i+'"><span class="sbi" style="color:#ff6a00"><svg viewBox="0 0 24 24">'+__o.P[SI[i]]+'</svg></span><b>'+t+'</b></button>'}).join('');
   sb.innerHTML=SUBS.map(function(t,i){return '<button type="button" data-i="'+i+'">'+(i+1)+'. '+t+'</button>'}).join('');
   function pick(i){ov.classList.remove('on');sb.hidden=false;sb.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',+b.dataset.i===i)});
-   bd.innerHTML='<div class="mmph"><span class="sbi" style="color:#ff6a00"><svg viewBox="0 0 24 24">'+__o.P[SI[i]]+'</svg></span><h3>'+SUBS[i]+'</h3><p>এই বিভাগটি তৈরি করা আছে, ফিচার পরে যুক্ত হবে।</p></div>';if(window.mmOmr&&(i===1||i===2))try{window.mmOmr.mount(i,bd)}catch(e){console.error(e)}}
+   bd.innerHTML='<div class="mmph"><span class="sbi" style="color:#ff6a00"><svg viewBox="0 0 24 24">'+__o.P[SI[i]]+'</svg></span><h3>'+SUBS[i]+'</h3><p>এই বিভাগটি তৈরি করা আছে, ফিচার পরে যুক্ত হবে।</p></div>';if(window.mmOmr&&(i<4))try{window.mmOmr.mount(i,bd)}catch(e){console.error(e)}}
   ov.querySelector('.mmg').onclick=function(e){var b=e.target.closest('button');if(b)pick(+b.dataset.i)};
   sb.onclick=function(e){var b=e.target.closest('button');if(b)pick(+b.dataset.i)};
   ov.querySelector('.mmx').onclick=home;
@@ -9615,7 +9615,7 @@ function mountCss(){if(!document.getElementById('mmo-css')){const s=document.cre
 async function paint(cv,kind,sc){await fontsReady();const bf=bodyFont(),logo=await getLogo(),dpr=Math.max(1,Math.min(2,window.devicePixelRatio||1)),S=(sc||4.4)*dpr;cv.width=Math.round(W*S);cv.height=Math.round(H*S);cv.style.width=Math.round(W*(sc||4.4))+'px';const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);const d=pen(x,S,0,0);d.__ox=0;d.__oy=0;
 if(kind=='omr')drawOMR(d,cfg,String(1000000000+Math.floor(Math.random()*9e9)),logo,bf);else drawIns(d,cfg,logo,bf)}
 let tm=0;
-function mount(i,bd){mountCss();if(i===1)mountCreate(bd);else if(i===2)mountDl(bd)}
+function mount(i,bd){mountCss();if(i===1)mountCreate(bd);else if(i===2)mountDl(bd);else if(window.mmQp)window.mmQp.mount(i,bd)}
 function mountCreate(bd){const v=(k)=>esc(cfg[k]);
 bd.innerHTML=`<div class="mmo"><fieldset><legend>OMR শীট তৈরি — কাস্টমাইজ (মেডিকেল, A4 Landscape-এ ২টি)</legend>
 <div class="g" style="grid-template-columns:1fr"><label>মূল শিরোনাম<input data-k="title" value="${v('title')}"></label><label>ছোট লেখা (ব্র্যাকেটে)<input data-k="title2" value="${v('title2')}"></label>
@@ -9653,4 +9653,272 @@ st.textContent='✅ PDF তৈরি — '+(r.ids.length)+'টি ইউনি�
 if(w&&!w.closed)w.location.href=url;else st.textContent+=' — পপ-আপ আটকানো, নিচের বোতাম চাপুন'}catch(e){st.textContent='⚠ সমস্যা: '+(e&&e.message||e);if(w)try{w.close()}catch(_){}}}}
 window.mmOmr={mount,geo,drawOMR,drawIns,buildPdf,get cfg(){return cfg},sheets:sheetsLog,layout:geo};
 })();
+</script><script id="mm-qp">/* ===== মেডিকেল মডেল টেস্ট: ১. প্রশ্নপত্র তৈরি  +  ৪. OMR শীট স্ক্যান (সেট কোড দিয়ে মূল্যায়ন) ===== */
+(function(){
+if(window.mmQp)return;
+const BN='০১২৩৪৫৬৭৮৯',bn=n=>String(n).replace(/\d/g,d=>BN[d]),en=s=>String(s==null?'':s).replace(/[০-৯]/g,d=>BN.indexOf(d));
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=(r,s)=>r.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const PX=96/25.4,LSC='mm_qp_cfg',LSS='mm_qp_sets',LSM='mm_qp_master',LSI='mm_qp_in';
+const SUBJ=[['phy','পদার্থবিজ্ঞান'],['chem','রসায়ন'],['bio','জীববিজ্ঞান'],['hm','উচ্চতর গণিত'],['gk','সাধারণ জ্ঞান'],['eng','ইংরেজি']];
+const LET='abcd';
+const TNR="font-family:'Times New Roman',Times,'Liberation Serif',serif!important";
+const lg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const DEF={exam:'মেডিকেল মডেল টেস্ট ১',title:'প্রশ্নপত্র',full:'',time:'১ ঘন্টা ১৫ মিনিট',mark:1,neg:0.25,nsets:2,paper:'A4',orient:'landscape',cols:3,font:9.5,fmin:5.5,fmax:12,pages:2,margin:7,gap:6,lh:1.28,qgap:1.4,optMode:'auto',footer:'',showFt:true,ch:{}};
+let cfg=Object.assign({},DEF,lg(LSC,{}));cfg.ch=cfg.ch||{};
+const save=()=>ls(LSC,cfg);
+const ST={sets:[],Q:[],G:null,cur:0,lastFallback:0};
+
+/* ---------- CSS ---------- */
+function css(){if(document.getElementById('mmqp-css'))return;const s=document.createElement('style');s.id='mmqp-css';s.textContent=`
+.mqpui .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.mqpui label{display:flex;flex-direction:column;gap:3px;font-size:13px}
+.mqpui .sb{border:1px solid #e4d2c4;border-radius:12px;padding:8px;margin:8px 0;background:#fff}.mqpui .sb .hd2{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}.mqpui .sb textarea{width:100%;min-height:110px;font:12px/1.4 monospace;box-sizing:border-box;border:1px solid #d9c3b3;border-radius:8px;padding:6px}
+.mqpui .bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.mqpui .cp{border:1px solid #ff6a00;background:#fff;color:#ff6a00;border-radius:8px;cursor:pointer;padding:3px 9px;font-size:13px}
+.mqpui .ok{color:#0a7a2f}.mqpui .er{color:#b00020}.mqpui table.t{border-collapse:collapse;font-size:13px;width:100%}.mqpui table.t td,.mqpui table.t th{border:1px solid #ddd;padding:3px 6px;text-align:left}
+#qp_pv{background:#8883;padding:10px;overflow:auto;border-radius:10px}#qp_pv .mmqpg{margin:0 auto 10px;box-shadow:0 2px 10px #0004}
+.mmqpg{position:relative;background:#fff;overflow:hidden;color:#000}.mmqpg .mmqcol{position:absolute;overflow:hidden}.mmqpg .mmqrule{position:absolute;width:0;border-left:.3mm solid #000}
+.mmqpg .mmqft{position:absolute;border:.4mm solid #000;display:flex;align-items:center;justify-content:center;font-weight:700;text-align:center;padding:0 3mm}
+.mqp{line-height:var(--lh,1.28);color:#000;background:#fff;font-size:var(--fs,9.5pt)}.mqp *{box-sizing:border-box}
+.mqp .mmq{display:grid;grid-template-columns:2.2em 1fr}.mqp .mmn{font-weight:700;white-space:nowrap}.mqp .mmqt{font-weight:700;overflow-wrap:anywhere}
+.mqp .mmop{margin-left:-.35em;font-weight:400}.mqp .mmoi{display:flex;gap:.38em;align-items:baseline;min-width:0}.mqp .mmoi .mmol{flex:none}.mqp .mmot{min-width:0;overflow-wrap:anywhere}
+.mqp .mmop.mmr1{display:flex;justify-content:space-between;column-gap:2.2mm}.mqp .mmop.mmr2{display:grid;grid-template-columns:1fr 1fr;column-gap:3.2mm}.mqp .mmop.mmr4{display:block}
+.mqp .mmop.mmr1 .mmoi,.mqp .mmop.mmr2 .mmoi{white-space:nowrap}.mqp .mmop.mmp{display:block}.mqp .mmop.mmp .mmoi{display:inline-flex;white-space:nowrap}
+.mqp mjx-container,.mqp mjx-container[display]{display:inline-block!important;margin:0!important;text-indent:0!important;white-space:nowrap;vertical-align:middle;min-width:0!important;text-align:left!important}
+.mqp .mmqt math,.mqp .mmqt .cmath,.mqp .mmqt mjx-container{font-weight:700}.mqp .mmqe{color:#b00}
+.mqp img{max-width:100%;max-height:30mm;vertical-align:middle}
+.mqp .mmhd{border-bottom:.35mm solid #000;padding-bottom:1mm;margin-bottom:2.2mm}.mqp .mmh1{position:relative;display:flex;justify-content:space-between;align-items:flex-start;height:12.5mm}
+.mqp .mmh1 .mmbi{width:29mm;height:11mm;image-rendering:pixelated;object-fit:fill}.mqp .mmh1 .mmqi{width:13mm;height:13mm;image-rendering:pixelated}.mqp .mmh1 .mmttl{position:absolute;left:0;right:0;top:0;text-align:center;font-size:22pt;font-weight:700;line-height:1.05;pointer-events:none}
+.mqp .mmhd .mmsc{margin:.6mm 0 1.4mm 9mm;font-size:11.5pt;letter-spacing:.4px;line-height:1.1}.mqp .mmhd .mmh3{display:flex;justify-content:space-between;font-weight:700;font-size:10.5pt}
+.mqpm{position:absolute;left:-99999px;top:0;visibility:hidden}
+#mmqp_pr{display:none}body.mmqp-pr>*:not(#mmqp_pr){display:none!important}body.mmqp-pr #mmqp_pr{display:block!important}
+@media print{body.mmqp-pr #mmqp_pr .mmqpg{margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always}body.mmqp-pr #mmqp_pr .mmqpg:last-child{break-after:auto;page-break-after:auto}}
+#qp_ov{position:fixed;inset:0;background:#000b;z-index:99999;display:flex;flex-direction:column}#qp_ov .bb{padding:8px;display:flex;gap:8px;background:#222;color:#fff;align-items:center}#qp_ov iframe,#qp_ov video{flex:1;border:0;background:#fff;width:100%;min-height:0}
+.mqpui .ra{font-size:12px;line-height:1.5;word-break:break-all;max-height:130px;overflow:auto}`;document.head.appendChild(s)}
+
+/* ---------- প্রম্পট ---------- */
+const PROMPT=(sub)=>`তুমি একজন অভিজ্ঞ মেডিকেল ভর্তি পরীক্ষার প্রশ্ন প্রণেতা। নিচে আমার ${sub||'বিভিন্ন বিষয়ের'} বহুনির্বাচনী প্রশ্নগুলো দিচ্ছি। এগুলো থেকে একটি স্বয়ংসম্পূর্ণ .html ফাইল বানিয়ে ডাউনলোডযোগ্য ফাইল হিসেবে দাও। কঠোর নিয়ম:
+১. প্রতিটি প্রশ্ন হুবহু এই কাঠামোয় হবে: <div class="q" data-ans="c"><div class="qt">প্রশ্ন</div><div class="o">অপশন ১</div><div class="o">অপশন ২</div><div class="o">অপশন ৩</div><div class="o">অপশন ৪</div></div> — ঠিক ৪টি অপশন (a b c d ক্রমে)।
+২. data-ans এ সঠিক উত্তরের ইংরেজি ছোট হাতের অক্ষর (a/b/c/d) দাও। প্রতিটি প্রশ্ন নিজে ধাপে ধাপে সমাধান করে উত্তর বসাও। আমার দেওয়া উত্তর থাকলে মিলিয়ে দেখো। কোনো প্রশ্নের উত্তর কখনোই ফাঁকা রাখবে না; নিশ্চিত না হলেও সবচেয়ে কাছাকাছি/সবচেয়ে সম্ভাব্য উত্তরটি বসাও। কোনো "দ্রষ্টব্য", মন্তব্য, ব্যাখ্যা বা সতর্কবার্তা ফাইলে বা প্রশ্নে লিখবে না।
+৩. প্রশ্নে অপশন না দেওয়া থাকলে নিজে ৪টি যুক্তিসঙ্গত অপশন বানাও।
+৪. সব সমীকরণ, সূচক/নিম্নলিপি, একক, রাসায়নিক সংকেত (যেমন H₂O, Ca²⁺, ms⁻¹, x², √, ভগ্নাংশ, গ্রিক অক্ষর) শুদ্ধ LaTeX এ লেখো এবং সবসময় ইনলাইন \\( ... \\) এর ভেতরে রাখো (আলাদা লাইনের \\[ \\] বা $$ নয়) — যাতে সমীকরণ পাশের লেখার সাথে একই লাইনে থাকে। উদাহরণ: \\(\\mathrm{H_2O}\\), \\(\\frac{1}{2}mv^2\\), \\(200\\ \\mathrm{kg\\,ms^{-1}}\\)। Unicode গাণিতিক চিহ্ন, ছবি বা ভাঙা সমীকরণ চলবে না। HTML এ < > লিখতে &lt; &gt; ব্যবহার করো।
+৫. অপশনে "(a)", "ক." ইত্যাদি লেবেল, প্রশ্ন নম্বর বা বোল্ড ট্যাগ লিখবে না — সিস্টেম নিজে নম্বর, বোল্ড প্রশ্ন ও অপশন সাজাবে।
+৬. ফাইলে কোনো CSS, স্ক্রিপ্ট, হেডার, ফুটার বা লোগো দেবে না; <body> এ শুধু .q ব্লকগুলো থাকবে।
+৭. প্রশ্নের ক্রম ও সংখ্যা বদলাবে না, কোনোটি বাদ দেবে না; ভাষা (বাংলা/ইংরেজি) যেমন আছে তেমন রাখো।
+৮. শেষে চ্যাটে শুধু জানাও মোট কয়টি প্রশ্ন তৈরি হলো।
+
+আমার প্রশ্নগুলো:
+`;
+
+/* ---------- পার্সিং ---------- */
+const ansIdx=v=>{v=en(String(v||'')).replace(/[()\s.]/g,'').toLowerCase();const m={a:0,'ক':0,'1':0,b:1,'খ':1,'2':1,c:2,'গ':2,'3':2,d:3,'ঘ':3,'4':3};return v[0] in m?m[v[0]]:-1};
+function parseText(src){const ls=String(src).replace(/\r/g,'').split('\n'),R=[];let q=null,lastO=null;
+const fin=()=>{if(q&&q.o.length>=2){while(q.o.length<4)q.o.push('—');R.push({t:q.t,o:q.o.slice(0,4),a:q.a})}q=null};
+ls.forEach(l=>{let m;if((m=/^\s*(?:প্রশ্ন\s*)?([0-9০-৯]+)\s*[.)।:]\s*(.+)$/.exec(l))&&!/^\s*\(?[a-dA-Dক-ঘ]\)/.test(l)){fin();q={t:esc(m[2]),o:[],a:-1};lastO=null;return}
+if(!q)return;if((m=/^\s*\(?([a-dA-Dক-ঘ])[).।]\s*(.*)$/.exec(l))){q.o.push(esc(m[2]));lastO=q.o.length-1;return}
+if((m=/^\s*(?:ans|answer|উত্তর)\s*[:：-]\s*\(?([a-dA-Dক-ঘ১-৪1-4])/i.exec(l))){q.a=ansIdx(m[1]);return}
+if(l.trim()){if(lastO!=null)q.o[lastO]+=' '+esc(l.trim());else q.t+=' '+esc(l.trim())}});fin();return R}
+function parseQ(src){src=String(src||'').trim();if(!src)return[];const d=new DOMParser().parseFromString(src,'text/html'),R=[];
+d.querySelectorAll('.q').forEach(q=>{const t=q.querySelector('.qt'),os=[...q.querySelectorAll('.o')];if(!t||os.length<2)return;const o=os.slice(0,4).map(x=>x.innerHTML.trim());while(o.length<4)o.push('—');R.push({t:t.innerHTML.trim(),o,a:ansIdx(q.getAttribute('data-ans'))})});
+return R.length?R:parseText(src)}
+
+/* ---------- সমীকরণ + টেক্সট (Cambria Math MathML — সাইটের বিদ্যমান প্যাচ) ---------- */
+async function mathReady(){for(let i=0;i<60;i++){const M=window.MathJax;if(M&&M.__cm&&typeof M.tex2svg=='function')return true;await sleep(200)}return !!(window.MathJax&&MathJax.tex2svg)}
+function mathHtml(tex){const M=window.MathJax;if(!M||typeof M.tex2svg!='function')return esc(tex);try{const n=M.tex2svg(tex.trim(),{display:false});if(n.querySelector&&n.querySelector('merror,mjx-merror,[data-mml-node="merror"]'))return'<span class="mmqe">'+esc(tex)+'</span>';return'<span class="mmmath" data-tex="'+esc(tex.trim())+'">'+(n.outerHTML||esc(tex))+'</span>'}catch(_){return esc(tex)}}
+const RX=/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$([^$\n]+?)\$/g;
+const LAT=/[A-Za-z0-9](?:[A-Za-z0-9 .,'’‘“”"!?:;()\/%+\-–—=°μ_]*[A-Za-z0-9.?!)'’”"])?/g;
+function rich(html){const tp=document.createElement('template');tp.innerHTML=String(html||'');const ALLOW={B:1,I:1,U:1,SUB:1,SUP:1,BR:1,STRONG:1,EM:1,IMG:1};
+tp.content.querySelectorAll('script,style').forEach(x=>x.remove());
+(function clean(n){[...n.childNodes].forEach(c=>{if(c.nodeType==3)return;if(c.nodeType!=1){c.remove();return}clean(c);if(!ALLOW[c.tagName]){while(c.firstChild)c.parentNode.insertBefore(c.firstChild,c);c.remove();return}
+[...c.attributes].forEach(a=>{if(!(c.tagName=='IMG'&&a.name=='src'&&/^data:image/.test(a.value)))c.removeAttribute(a.name)});if(c.tagName=='IMG'&&!c.getAttribute('src'))c.remove()})})(tp.content);
+const w=document.createTreeWalker(tp.content,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())L.push(w.currentNode);
+L.forEach(n=>{const t=n.nodeValue;let h='',i=0,m;RX.lastIndex=0;const plain=s=>{let o='',k=0,mm;LAT.lastIndex=0;while((mm=LAT.exec(s))){o+=esc(s.slice(k,mm.index))+'<span style="'+TNR+'">'+esc(mm[0])+'</span>';k=mm.index+mm[0].length}return o+esc(s.slice(k))};
+while((m=RX.exec(t))){h+=plain(t.slice(i,m.index));h+=mathHtml(m[1]!=null?m[1]:m[2]!=null?m[2]:m[3]!=null?m[3]:m[4]);i=m.index+m[0].length}
+h+=plain(t.slice(i));const s=document.createElement('span');s.innerHTML=h;n.replaceWith(...s.childNodes)});
+const d=document.createElement('div');d.appendChild(tp.content);return d.innerHTML}
+
+/* ---------- শাফল / সেট ---------- */
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const P24=(()=>{const o=[];const f=(a,b)=>{if(!b.length){o.push(a);return}b.forEach((x,i)=>f(a.concat(x),b.filter((_,j)=>j!=i)))};f([],[0,1,2,3]);return o})();
+function makeSets(Q,N){const n=Q.length,orders=[],perms=[];
+for(let k=0;k<N;k++){let ord=shuf([...Array(n).keys()]);
+for(let pass=0;pass<8;pass++){let bad=0;for(let p=0;p<n;p++){if(orders.some(o=>o[p]===ord[p])){let done=false;for(let t=0;t<40&&!done;t++){const q=(Math.random()*n)|0;if(q===p)continue;if(!orders.some(o=>o[p]===ord[q]||o[q]===ord[p])){[ord[p],ord[q]]=[ord[q],ord[p]];done=true}}if(!done)bad++}}if(!bad)break}
+orders.push(ord);const pk=[];
+for(let qi=0;qi<n;qi++){const prev=perms.map(pp=>pp[qi]),a=Q[qi].a;let best=null,bs=1e9;
+for(const pm of shuf(P24.slice())){let s=0;for(const pv of prev){for(let pos=0;pos<4;pos++)if(pv[pos]===pm[pos])s++;if(a>=0&&pv.indexOf(a)===pm.indexOf(a))s+=3}if(s<bs){bs=s;best=pm;if(!s)break}}pk.push(best)}
+perms.push(pk)}
+return orders.map((order,k)=>({order,perm:perms[k]}))}
+function newCode(used){const all=lg(LSS,{});let c;do{c=String(1000000000+Math.floor(Math.random()*9000000000))}while(all[c]||used.has(c));used.add(c);return c}
+
+/* ---------- জ্যামিতি ---------- */
+function geom(c){const P=c.paper=='Legal'?[215.9,355.6]:[210,297];let w=P[0],h=P[1];if(c.orient=='landscape')[w,h]=[h,w];const m=+c.margin||7,g=+c.gap||6,cols=Math.max(1,Math.min(4,+c.cols||3));return{w,h,m,g,cols,cw:(w-2*m-g*(cols-1))/cols,ch:h-2*m}}
+function qHtml(num,pq,mode){return`<div class="mmq"><div class="mmn" style="${TNR}">${String(num).padStart(2,'0')}.</div><div class="mmb"><div class="mmqt">${pq.th}</div><div class="mmop mm${mode}">${pq.oh.map((o,i)=>`<div class="mmoi"><span class="mmol" style="${TNR}">(${LET[i]})</span><span class="mmot">${o}</span></div>`).join('')}</div></div></div>`}
+function bcImg(code){const cv=document.createElement('canvas');try{JsBarcode(cv,code,{format:'CODE128',displayValue:false,margin:0,width:4,height:110})}catch(_){}return cv.toDataURL('image/png')}
+function qrUrl(code,meta){const base=/^https?:/.test(location.protocol)?location.origin+location.pathname:'';return base?base+'#mmqp='+code+'&n='+meta.n+'&set='+meta.set:'EFSDSC|MMQP|'+code+'|n='+meta.n+'|set='+meta.set}
+function qrImg(text,px){const d=document.createElement('div');try{new QRCode(d,{text,width:px,height:px,correctLevel:QRCode.CorrectLevel.M});const cv=d.querySelector('canvas');if(cv)return cv.toDataURL('image/png')}catch(_){}return''}
+function headHtml(s,c){const full=c.full?en(c.full):(s.full);return`<div class="mmhd"><div class="mmh1"><img class="mmbi" src="${bcImg(s.code)}"><div class="mmttl">${esc(c.title)}</div><img class="mmqi" src="${qrImg(qrUrl(s.code,{n:s.n,set:s.set}),300)}"></div><div class="mmsc" style="font-family:'Courier New',Courier,monospace!important">Set Code: ${s.code}</div><div class="mmh3"><span>পূর্ণমানঃ ${bn(full)}</span><span>সময়ঃ ${esc(c.time)}</span></div></div>`}
+
+/* ---------- লেআউট ইঞ্জিন (প্রশ্ন/অপশন কখনো ভাঙে না; ফন্ট নিজে ঠিক হয়) ---------- */
+let MEAS=null;
+function meas(){if(!MEAS){MEAS=document.createElement('div');MEAS.className='mqpm';document.body.appendChild(MEAS)}return MEAS}
+function chooseMode(ws,bodyW,pref){const gp=2.4*PX,g2=3.4*PX,sum=ws.reduce((a,b)=>a+b,0),mx=Math.max(...ws);
+const f1=sum+3*gp<=bodyW,f2=mx<=(bodyW-g2)/2;let order=pref=='r1'?['r1','r2','r4']:pref=='r2'?['r2','r4']:pref=='r4'?['r4']:['r1','r2','r4'];
+for(const m of order){if(m=='r1'&&f1)return{m,fb:pref!='auto'&&pref!='r1'?0:(pref=='r1'?0:0)};if(m=='r2'&&f2)return{m,fb:pref=='r1'?1:0};if(m=='r4')return{m,fb:(pref=='r1'||pref=='r2')?1:0}}return{m:'r4',fb:0}}
+function layout(items,fs,c,G,hdrH,ftH){const M=meas();M.className='mqpm mqp';M.style.cssText='width:'+G.cw+'mm;--fs:'+fs+'pt;--lh:'+c.lh;
+M.innerHTML=items.map(it=>qHtml(it.num,it.pq,'p')).join('');const els=[...M.children];
+const info=els.map(e=>({ws:[...e.querySelectorAll('.mmoi')].map(x=>x.getBoundingClientRect().width),bw:e.querySelector('.mmop').getBoundingClientRect().width}));
+let fb=0;const modes=info.map(i=>{const r=chooseMode(i.ws,i.bw,c.optMode);fb+=r.fb;return r.m});
+M.innerHTML=items.map((it,i)=>qHtml(it.num,it.pq,modes[i])).join('');
+const gapPx=(+c.qgap||0)*PX,hs=[...M.children].map(e=>e.getBoundingClientRect().height+gapPx);
+const capOf=(p,ci,res)=>G.ch*PX*.985-(p==0&&ci==0?hdrH:0)-(p==res?ftH:0);
+const place=res=>{const pages=[];const np=()=>pages.push({cols:Array.from({length:G.cols},()=>({it:[],used:0}))});np();let pi=0,ci=0;
+for(let i=0;i<hs.length;i++){for(;;){const col=pages[pi].cols[ci],cap=capOf(pi,ci,res);if(col.used+hs[i]<=cap+.6||!col.it.length){col.it.push(i);col.used+=hs[i];break}ci++;if(ci>=G.cols){ci=0;pi++;np()}}}return pages};
+let res=-1,pages=place(-1);for(let t=0;t<5;t++){const last=pages.length-1;if(res===last)break;res=last;pages=place(res)}
+let cap=0,used=0;pages.forEach((p,pi)=>p.cols.forEach((col,ci)=>{cap+=capOf(pi,ci,res);used+=col.used}));
+return{pages,modes,hs,res,fb,fill:used/(cap||1),capOf:(p,ci)=>capOf(p,ci,res)}}
+function solve(items,c,G,hdrH,ftH){const L0=layout(items,+c.font,c,G,hdrH,ftH),mx=+c.pages||2;let best=L0,fs=+c.font;
+if(L0.pages.length>mx){let lo=+c.fmin,hi=+c.font,ok=null;const Lm=layout(items,lo,c,G,hdrH,ftH);if(Lm.pages.length>mx){return{L:Lm,fs:lo,over:true}}
+for(let i=0;i<11;i++){const mid=(lo+hi)/2,L=layout(items,mid,c,G,hdrH,ftH);if(L.pages.length<=mx){lo=mid;ok=L}else hi=mid}
+fs=lo;best=ok||Lm;return{L:best,fs,over:false}}
+if(L0.pages.length==mx&&L0.fill>=.8){let lo=+c.font,hi=+c.fmax;if(hi>lo){let ok=L0;for(let i=0;i<9;i++){const mid=(lo+hi)/2,L=layout(items,mid,c,G,hdrH,ftH);if(L.pages.length<=mx){lo=mid;ok=L}else hi=mid}fs=lo;best=ok}}
+return{L:best,fs,over:false}}
+function buildPages(s,c,G,sol,hdr,ftText){const{L,fs}=sol,pages=[];const last=L.pages.length-1;const ftH=ftText?9:0;
+L.pages.forEach((pg,pi)=>{const el=document.createElement('div');el.className='mmqpg mqp';el.style.cssText=`width:${G.w}mm;height:${G.h}mm;--fs:${fs}pt;--lh:${c.lh}`;let h='';
+pg.cols.forEach((col,ci)=>{const x=G.m+ci*(G.cw+G.g),isLastCol=pi==last&&(ci==G.cols-1||!pg.cols[ci+1].it.length);const cap=L.capOf(pi,ci),slack=Math.max(0,cap-col.used),gaps=col.it.length-1;
+let ex=!isLastCol&&gaps>0?Math.min(slack/gaps/PX,2.6):0;
+h+=`<div class="mmqcol" style="left:${x}mm;top:${G.m}mm;width:${G.cw}mm;height:${G.ch}mm">`+(pi==0&&ci==0?hdr:'')+col.it.map(i=>`<div style="margin-bottom:${(+c.qgap+ex).toFixed(3)}mm">${qHtml(s.items[i].num,s.items[i].pq,L.modes[i])}</div>`).join('')+'</div>';
+if(ci>0)h+=`<div class="mmqrule" style="left:${x-G.g/2}mm;top:${G.m}mm;height:${G.ch-(pi==last?ftH+1.5:0)}mm"></div>`});
+if(pi==last&&ftText)h+=`<div class="mmqft" style="left:${G.m}mm;width:${G.w-2*G.m}mm;bottom:${G.m}mm;height:${ftH}mm;font-size:${Math.max(8,Math.min(11,fs+1))}pt">${esc(ftText)}</div>`;
+el.innerHTML=h;pages.push(el)});return pages}
+
+/* ---------- সেট → পৃষ্ঠা ---------- */
+function footerText(){if(cfg.footer&&cfg.footer.trim())return cfg.footer.trim();if(!cfg.showFt)return'';const u=SUBJ.filter(([k])=>ST.Q.some(q=>q.sub==k));if(!u.length)return'';return u.map(([k,n])=>'বিষয়ঃ '+n+(cfg.ch[k]?'  |  অধ্যায়ঃ '+cfg.ch[k]:'')).join('     ◆     ')}
+async function settle(root){try{await document.fonts.ready}catch(_){}const im=[...root.querySelectorAll('img')];await Promise.all(im.map(i=>i.decode?i.decode().catch(()=>0):0));await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))}
+async function renderSet(k){const s=ST.sets[k],c=cfg,G=ST.G=geom(c),ftText=footerText(),ftH=ftText?9:0;
+s.items=s.order.map((qi,p)=>({num:p+1,pq:permuted(ST.Q[qi],s.perm[qi])}));
+const M=meas();M.className='mqpm mqp';M.style.cssText='width:'+G.cw+'mm;--fs:'+c.font+'pt;--lh:'+c.lh;const hdr=headHtml(s,c);M.innerHTML=hdr;await settle(M);const hdrH=M.firstChild.getBoundingClientRect().height+2.2*PX;
+const sol=solve(s.items,c,G,hdrH,ftH*PX+1.5*PX),pages=buildPages(s,c,G,sol,hdr,ftText);s.sol={fs:sol.fs,pages:pages.length,over:sol.over,fb:sol.L.fb};return pages}
+function permuted(q,perm){return{th:q.th,oh:perm.map(i=>q.oh[i])}}
+
+/* ---------- PDF / প্রিন্ট ---------- */
+const addJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=()=>no(new Error('লাইব্রেরি লোড হয়নি: '+u));document.head.appendChild(s)});
+async function libs(){if(!window.html2canvas)await addJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');if(!window.jspdf)await addJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')}
+let idb=null;function idbo(){return idb||(idb=new Promise(r=>{try{const q=indexedDB.open('mm_qp_db',1);q.onupgradeneeded=()=>q.result.createObjectStore('pdf',{keyPath:'code'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(_){r(null)}}))}
+async function idbPut(code,blob){const d=await idbo();if(!d)return false;return new Promise(r=>{const t=d.transaction('pdf','readwrite');t.objectStore('pdf').put({code,blob,t:Date.now()});t.oncomplete=()=>r(true);t.onerror=()=>r(false)})}
+async function idbGet(code){const d=await idbo();if(!d)return null;return new Promise(r=>{const q=d.transaction('pdf').objectStore('pdf').get(code);q.onsuccess=()=>r(q.result?q.result.blob:null);q.onerror=()=>r(null)})}
+function svgMath(root){const M=window.MathJax;if(!M||!M.__svg)return;try{if(!document.getElementById('cm_mj')&&M.svgStylesheet){const c=M.svgStylesheet();c.id='cm_mj';document.head.appendChild(c)}}catch(_){}
+root.querySelectorAll('.mmmath').forEach(e=>{try{const n=M.__svg(e.dataset.tex,{display:false});e.innerHTML=n.outerHTML}catch(_){}})}
+async function exportPdf(say){await libs();const G=geom(cfg),host=document.createElement('div');host.style.cssText='position:fixed;left:0;top:0;z-index:-1;background:#fff;visibility:visible!important;display:block!important';document.body.appendChild(host);
+const fmt=[G.w,G.h],ori=G.w>G.h?'l':'p',all=new jspdf.jsPDF({unit:'mm',format:fmt,orientation:ori,compress:true});let firstAll=true;
+try{for(let k=0;k<ST.sets.length;k++){say&&say('PDF তৈরি হচ্ছে… সেট '+(k+1)+'/'+ST.sets.length);const pages=await renderSet(k);host.innerHTML='';pages.forEach(p=>host.appendChild(p));await settle(host);svgMath(host);await settle(host);if(window.MathJax&&MathJax.typesetPromise)try{await MathJax.typesetPromise([host])}catch(_){}
+const per=new jspdf.jsPDF({unit:'mm',format:fmt,orientation:ori,compress:true});
+for(let i=0;i<pages.length;i++){const cv=await html2canvas(pages[i],{scale:3,backgroundColor:'#fff',useCORS:true,logging:false}),u=cv.toDataURL('image/jpeg',.95);if(i)per.addPage(fmt,ori);per.addImage(u,'JPEG',0,0,G.w,G.h);if(!firstAll)all.addPage(fmt,ori);firstAll=false;all.addImage(u,'JPEG',0,0,G.w,G.h)}
+await idbPut(ST.sets[k].code,per.output('blob'))}}finally{host.remove()}
+const blob=all.output('blob'),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=('প্রশ্নপত্র-'+cfg.exam+'-'+ST.sets.length+'-সেট').replace(/[\\/:*?"<>|]/g,'-')+'.pdf';document.body.appendChild(a);a.click();a.remove();return blob}
+async function printAll(say){let box=document.getElementById('mmqp_pr');if(!box){box=document.createElement('div');box.id='mmqp_pr';document.body.appendChild(box)}box.innerHTML='';
+for(let k=0;k<ST.sets.length;k++){say&&say('প্রিন্ট প্রস্তুত… '+(k+1)+'/'+ST.sets.length);(await renderSet(k)).forEach(p=>box.appendChild(p))}
+const G=ST.G;let st=document.getElementById('mmqp_pg');if(!st){st=document.createElement('style');st.id='mmqp_pg';document.head.appendChild(st)}st.textContent=`@page{size:${G.w}mm ${G.h}mm;margin:0}`;
+box.style.display='block';await settle(box);if(window.MathJax&&MathJax.typesetPromise)try{await MathJax.typesetPromise([box])}catch(_){}
+document.body.classList.add('mmqp-pr');const done=()=>{document.body.classList.remove('mmqp-pr');box.style.display='';box.innerHTML='';window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);setTimeout(()=>window.print(),150)}
+
+/* ---------- QR স্ক্যান করে পিডিএফ দেখা ---------- */
+async function viewPdf(code){const b=await idbGet(code),ov=document.createElement('div');ov.id='qp_ov';
+if(!b){ov.innerHTML=`<div class="bb"><b>সেট কোড ${esc(code)}</b><span>— এই ডিভাইস/ব্রাউজারে এই প্রশ্নপত্রের PDF সংরক্ষিত নেই। যে ডিভাইসে প্রশ্নপত্র তৈরি করা হয়েছে সেখানে খুলুন।</span><button type="button" id="qp_x">✖ বন্ধ</button></div>`}
+else{const u=URL.createObjectURL(b);ov.innerHTML=`<div class="bb"><b>সেট কোড ${esc(code)}</b><a href="${u}" download="QuestionPaper-${esc(code)}.pdf" style="color:#fff">⬇ ডাউনলোড</a><button type="button" id="qp_x">✖ বন্ধ</button></div><iframe src="${u}"></iframe>`}
+document.body.appendChild(ov);ov.querySelector('#qp_x').onclick=()=>ov.remove()}
+function hashOpen(){const m=/mmqp=(\d{10})/.exec(location.hash||'');if(m)setTimeout(()=>viewPdf(m[1]),600)}
+window.addEventListener('hashchange',hashOpen);hashOpen();
+
+/* ---------- ইনপুট প্যানেল ---------- */
+function collect(root){const Q=[];SUBJ.forEach(([k,nm])=>{const ta=$(root,'[data-sub="'+k+'"]');parseQ(ta?ta.value:'').forEach(q=>Q.push({sub:k,t:q.t,o:q.o,a:q.a}))});return Q}
+function mountQP(bd){css();const inp=lg(LSI,{});
+const L=(t,h)=>`<label>${t}${h}</label>`,I=(k,ex)=>`<input data-c="${k}" value="${esc(cfg[k])}" ${ex||''}>`,S=(k,o)=>`<select data-c="${k}">${o.map(([v,t])=>`<option value="${v}"${String(cfg[k])==String(v)?' selected':''}>${t}</option>`).join('')}</select>`;
+bd.innerHTML=`<div class="mqpui"><fieldset><legend>প্রশ্নপত্র তৈরি — মেডিকেল মডেল টেস্ট (সর্বোচ্চ ১০০ প্রশ্ন · ৬ বিষয় · সেট · ইউনিক ১০ ডিজিট সেট কোড)</legend>
+<div class="g">${L('পরীক্ষার নাম (রেজাল্টে এই নামে সেভ হবে)',I('exam'))}${L('শিরোনাম',I('title'))}${L('পূর্ণমান (ফাঁকা = প্রশ্ন × মান)',I('full'))}${L('সময়',I('time'))}${L('প্রতি সঠিক উত্তরের নম্বর',I('mark','type="number" step="0.25"'))}${L('প্রতি ভুলে কর্তন',I('neg','type="number" step="0.05"'))}${L('সেট সংখ্যা (১–৫০০)',I('nsets','type="number" min="1" max="500"'))}
+${L('কাগজ',S('paper',[['A4','A4'],['Legal','Legal']]))}${L('অবস্থান',S('orient',[['landscape','ল্যান্ডস্কেপ'],['portrait','পোর্ট্রেট']]))}${L('কলাম সংখ্যা',S('cols',[1,2,3,4].map(x=>[x,bn(x)+'টি'])))}${L('অপশন বিন্যাস',S('optMode',[['auto','স্বয়ংক্রিয়'],['r1','১ সারিতে (৪টি পাশাপাশি)'],['r2','২ সারিতে (২ কলাম)'],['r4','৪ সারিতে (১ কলাম)']]))}
+${L('পছন্দের ফন্ট (pt) — জায়গা না হলে নিজে কমবে',I('font','type="number" step="0.25"'))}${L('সর্বনিম্ন ফন্ট',I('fmin','type="number" step="0.25"'))}${L('সর্বোচ্চ ফন্ট (পুরো পৃষ্ঠা ভরাটে)',I('fmax','type="number" step="0.25"'))}${L('সর্বোচ্চ পৃষ্ঠা',I('pages','type="number" min="1" max="6"'))}${L('লাইন স্পেসিং',I('lh','type="number" step="0.02"'))}${L('প্রশ্নের মাঝের ফাঁক (মিমি)',I('qgap','type="number" step="0.1"'))}${L('কলামের ফাঁক (মিমি)',I('gap','type="number" step="0.5"'))}${L('মার্জিন (মিমি)',I('margin','type="number" step="0.5"'))}</div>
+<div class="bar"><label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" data-c="showFt" ${cfg.showFt?'checked':''}>শেষ পৃষ্ঠার নিচে বিষয়/অধ্যায়ের বক্স</label></div>
+${L('নিচের বক্সের লেখা (ফাঁকা = বিষয় + অধ্যায় থেকে নিজে বসবে)',I('footer','placeholder="যেমন: বিষয়ঃ পদার্থবিজ্ঞান  |  অধ্যায়ঃ ২য় অধ্যায় — ভেক্টর"'))}</fieldset>
+<fieldset><legend>প্রশ্ন ইনপুট — ৬টি বিষয় (AI-এর বানানো HTML ফাইল পেস্ট করুন বা ফাইল বেছে নিন)</legend><div class="note">প্রতি বিষয়ের পাশের 📋 বোতামে চাপলে AI-এর জন্য প্রম্পট কপি হবে। সেই প্রম্পট + আপনার প্রশ্ন AI-কে দিলে উত্তরসহ একটি HTML ফাইল দেবে; সেটি এখানে দিলেই প্রশ্ন, সমীকরণ ও উত্তর বসে যাবে। যেকোনো বিষয় ফাঁকা রাখা যাবে; সব মিলিয়ে সর্বোচ্চ ১০০টি।</div>
+<div class="bar"><button type="button" class="cp" id="qp_pall">📋 মাস্টার প্রম্পট (সব বিষয় মিশ্র)</button></div>
+${SUBJ.map(([k,n])=>`<div class="sb"><div class="hd2"><b>${n}</b><button type="button" class="cp" data-p="${k}" title="${n}-এর প্রম্পট কপি">📋 প্রম্পট</button><label style="flex-direction:row;gap:5px;align-items:center">📂 HTML ফাইল<input type="file" data-f="${k}" accept=".html,.htm,.txt"></label><input data-ch="${k}" placeholder="অধ্যায়ের নাম (নিচের বক্সের জন্য)" value="${esc(cfg.ch[k]||'')}" style="flex:1;min-width:160px"><span data-st="${k}"></span></div><textarea data-sub="${k}" placeholder="${n}-এর HTML (বা সাধারণ লেখা) এখানে পেস্ট করুন">${esc(inp[k]||'')}</textarea></div>`).join('')}</fieldset>
+<div class="bar"><button type="button" class="p" id="qp_go">⚙ সেট তৈরি করুন</button><button type="button" id="qp_pdf" disabled>⬇ PDF (সব সেট)</button><button type="button" id="qp_pr" disabled>🖨 প্রিন্ট</button><button type="button" id="qp_key" disabled>🔑 উত্তরমালা CSV</button><label>প্রিভিউ সেট<select id="qp_sel" disabled></select></label><span id="qp_msg"></span></div>
+<div id="qp_tb"></div><div id="qp_pv"></div></div>`;
+const root=$(bd,'.mqpui'),say=t=>{$(root,'#qp_msg').textContent=t},save2=()=>{const o={};SUBJ.forEach(([k])=>o[k]=$(root,'[data-sub="'+k+'"]').value);ls(LSI,o)};
+const cnt=()=>{let tot=0;SUBJ.forEach(([k])=>{const q=parseQ($(root,'[data-sub="'+k+'"]').value),a=q.filter(x=>x.a>=0).length,e=$(root,'[data-st="'+k+'"]');tot+=q.length;e.innerHTML=q.length?`<span class="${a==q.length?'ok':'er'}">${bn(q.length)}টি প্রশ্ন · উত্তর ${bn(a)}টি</span>`:''});say('মোট প্রশ্ন: '+bn(tot)+(tot>100?' ⚠ সর্বোচ্চ ১০০':''))};
+root.addEventListener('input',e=>{const t=e.target;if(t.dataset.c){cfg[t.dataset.c]=t.type=='checkbox'?t.checked:(t.type=='number'?(parseFloat(t.value)||0):t.value);save()}else if(t.dataset.ch){cfg.ch[t.dataset.ch]=t.value;save()}else if(t.dataset.sub){save2();clearTimeout(root._t);root._t=setTimeout(cnt,300)}});
+root.addEventListener('change',e=>{const t=e.target;if(t.dataset.c&&t.type=='checkbox'){cfg[t.dataset.c]=t.checked;save()}if(t.dataset.f){const f=t.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$(root,'[data-sub="'+t.dataset.f+'"]').value=String(r.result);save2();cnt()};r.readAsText(f,'utf-8')}});
+const copy=async(t,m)=>{try{await navigator.clipboard.writeText(t)}catch(_){const x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();try{document.execCommand('copy')}catch(__){}x.remove()}say(m)};
+root.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=SUBJ.find(s=>s[0]==b.dataset.p)[1];copy(PROMPT(n),'✅ '+n+'-এর প্রম্পট কপি হয়েছে — AI-তে প্রম্পট + আপনার প্রশ্ন দিন')});
+$(root,'#qp_pall').onclick=()=>copy(PROMPT(''),'✅ মাস্টার প্রম্পট কপি হয়েছে');
+const sel=$(root,'#qp_sel'),pv=$(root,'#qp_pv');
+async function show(k){ST.cur=k;say('প্রিভিউ তৈরি হচ্ছে…');await mathReady();const pages=await renderSet(k);pv.innerHTML='';pages.forEach(p=>pv.appendChild(p));await settle(pv);
+const z=Math.min(1,(pv.clientWidth-24)/(ST.G.w*PX));pv.querySelectorAll('.mmqpg').forEach(p=>p.style.zoom=z);const s=ST.sets[k];
+say(`সেট ${bn(s.set)} · কোড ${s.code} · ফন্ট ${s.sol.fs.toFixed(2)}pt · ${bn(s.sol.pages)} পৃষ্ঠা`+(s.sol.over?' ⚠ সর্বনিম্ন ফন্টেও জায়গা হয়নি — অতিরিক্ত পৃষ্ঠা যোগ হয়েছে':'')+(s.sol.fb?` · ${bn(s.sol.fb)}টি প্রশ্নে চাওয়া বিন্যাস না ধরায় স্বয়ংক্রিয় বিন্যাস`:''))}
+sel.onchange=()=>show(+sel.value);
+$(root,'#qp_go').onclick=async()=>{save2();const rows=collect(root);if(!rows.length)return say('⚠ কোনো প্রশ্ন নেই');if(rows.length>100)return say('⚠ সর্বোচ্চ ১০০টি প্রশ্ন — আপনি দিয়েছেন '+rows.length+'টি');
+say('সমীকরণ প্রস্তুত হচ্ছে…');const ok=await mathReady();if(!ok)say('⚠ সমীকরণ ইঞ্জিন লোড হয়নি (ইন্টারনেট দেখুন) — তবু চলছে');
+ST.Q=rows.map(r=>({sub:r.sub,a:r.a,th:rich(r.t),oh:r.o.map(rich)}));
+const miss=ST.Q.filter(q=>q.a<0).length,N=Math.max(1,Math.min(500,parseInt(cfg.nsets)||2)),ss=makeSets(ST.Q,N),used=new Set(),n=ST.Q.length,full=+(n*(+cfg.mark||1)).toFixed(2),all=lg(LSS,{});
+ST.sets=ss.map((s,k)=>{const code=newCode(used),ans=s.order.map(qi=>{const a=ST.Q[qi].a;return a<0?-1:s.perm[qi].indexOf(a)}),sb=s.order.map(qi=>ST.Q[qi].sub);
+const rec={code,set:k+1,n,exam:cfg.exam,mark:+cfg.mark||1,neg:+cfg.neg||0,full:cfg.full?+en(cfg.full)||full:full,time:cfg.time,ans,sb,t:Date.now()};all[code]=rec;return Object.assign({},rec,{order:s.order,perm:s.perm})});
+ls(LSS,all);ls(LSM,{t:Date.now(),exam:cfg.exam,items:ST.Q.map(q=>({sub:q.sub,a:q.a}))});
+sel.innerHTML=ST.sets.map((s,k)=>`<option value="${k}">সেট ${bn(s.set)} — ${s.code}</option>`).join('');sel.disabled=false;['qp_pdf','qp_pr','qp_key'].forEach(i=>$(root,'#'+i).disabled=false);
+$(root,'#qp_tb').innerHTML=`<table class="t"><tr><th>সেট</th><th>সেট কোড (১০ ডিজিট)</th><th>উত্তরমালা</th></tr>${ST.sets.slice(0,60).map(s=>`<tr><td>${bn(s.set)}</td><td><b>${s.code}</b></td><td class="ra">${s.ans.map((a,i)=>(i+1)+(a<0?'?':LET[a])).join(' ')}</td></tr>`).join('')}</table>`+(ST.sets.length>60?'<div class="note">প্রথম ৬০টি সেট দেখানো হলো; সব সেটের উত্তর সংরক্ষিত।</div>':'')+(miss?`<div class="er">⚠ ${bn(miss)}টি প্রশ্নের উত্তর ফাঁকা (AI-কে সব উত্তর দিতে বলুন)</div>`:'');
+await show(0)};
+$(root,'#qp_pdf').onclick=async()=>{try{await mathReady();const b=await exportPdf(say);say('✅ PDF তৈরি — QR স্ক্যান করলে এই ডিভাইসে প্রতিটি সেটের PDF খুলবে ('+Math.round(b.size/1024)+' KB)')}catch(e){say('⚠ '+(e&&e.message||e))}};
+$(root,'#qp_pr').onclick=async()=>{try{await mathReady();await printAll(say)}catch(e){say('⚠ '+(e&&e.message||e))}};
+$(root,'#qp_key').onclick=()=>{let c='\ufeffset_code,set,q,answer\n';ST.sets.forEach(s=>s.ans.forEach((a,i)=>c+=s.code+','+s.set+','+(i+1)+','+(a<0?'':LET[a].toUpperCase())+'\n'));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([c],{type:'text/csv'}));a.download='answer-keys.csv';a.click()};
+cnt()}
+
+/* ================= OMR স্ক্যান ================= */
+const OW=148.5,OH=210,PPM=8;
+function findQuad(C,w,h){const asp=(OW-14.5)/(OH-14.5);const cand=C.filter(c=>{const bw=c.x1-c.x0+1,bh=c.y1-c.y0+1,r=bw/bh;return bw>=7&&bh>=7&&r>.55&&r<1.8&&c.a/(bw*bh)>.42&&bw<w*.12&&bh<h*.12}).sort((a,b)=>b.a-a.a).slice(0,22);if(cand.length<4)return null;
+let best=null;const d=(p,q)=>Math.hypot(p.cx-q.cx,p.cy-q.cy);
+for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let k=j+1;k<cand.length;k++)for(let l=k+1;l<cand.length;l++){const q=[cand[i],cand[j],cand[k],cand[l]],mx=(q[0].cx+q[1].cx+q[2].cx+q[3].cx)/4,my=(q[0].cy+q[1].cy+q[2].cy+q[3].cy)/4;q.sort((a,b)=>Math.atan2(a.cy-my,a.cx-mx)-Math.atan2(b.cy-my,b.cx-mx));
+const ar=q.map(c=>c.a);if(Math.max(...ar)/Math.min(...ar)>2.4)continue;let sg=0,ok=true;for(let t=0;t<4;t++){const a=q[t],b=q[(t+1)%4],c=q[(t+2)%4],cr=(b.cx-a.cx)*(c.cy-b.cy)-(b.cy-a.cy)*(c.cx-b.cx);if(!sg)sg=Math.sign(cr);else if(Math.sign(cr)!=sg){ok=false;break}}if(!ok)continue;
+const s0=d(q[0],q[1]),s1=d(q[1],q[2]),s2=d(q[2],q[3]),s3=d(q[3],q[0]);if(Math.max(s0,s2)/Math.min(s0,s2)>1.3||Math.max(s1,s3)/Math.min(s1,s3)>1.3)continue;
+const A=(s0+s2)/2,B=(s1+s3)/2,r1=Math.min(A,B)/Math.max(A,B);if(Math.abs(r1-asp)/asp>.3)continue;const area=Math.abs((q[2].cx-q[0].cx)*(q[3].cy-q[1].cy)-(q[3].cx-q[1].cx)*(q[2].cy-q[0].cy))/2;if(!best||area>best.area)best={area,q}}
+return best}
+function inkRect(wg,Wt,x0,y0,x1,y1,thr){let n=0,d=0;for(let y=Math.round(y0*PPM);y<Math.round(y1*PPM);y++)for(let x=Math.round(x0*PPM);x<Math.round(x1*PPM);x++){n++;if(wg[y*Wt+x]<thr)d++}return n?d/n:0}
+function readSheet(img,n){const E=window.__uoEng;if(!E)return{ok:false,err:'OMR ইঞ্জিন লোড হয়নি'};const mo=window.mmOmr;if(!mo)return{ok:false,err:'OMR মডিউল নেই'};
+const G=E.toGray(img,2200),bin=E.binarize(G),C=E.comps(bin,G.w,G.h),quad=findQuad(C,G.w,G.h);if(!quad)return{ok:false,err:'চারটি কোণার কালো বর্গ পাওয়া যায়নি — পুরো OMR অংশ, সমান আলোয় ছবিতে আনুন'};
+const cs=quad.q.map(c=>[c.cx,c.cy]),Wt=Math.round(OW*PPM),Ht=Math.round(OH*PPM),dst=[[7.25,7.25],[OW-7.25,7.25],[OW-7.25,OH-7.25],[7.25,OH-7.25]].map(p=>[p[0]*PPM,p[1]*PPM]);let best=null;
+for(let sh=0;sh<4;sh++){const src=[0,1,2,3].map(i=>cs[(i+sh)%4]),H=E.solveH(src,dst);if(!H)continue;const wg=E.warp(G,H,Wt,Ht),hist=new Uint32Array(256);for(let i=0;i<wg.length;i+=7)hist[wg[i]]++;let c=0,ink=0,pap=255,tot=Math.ceil(wg.length/7);for(let v=0;v<256;v++){c+=hist[v];if(!ink&&c>=tot*.025)ink=v;if(c>=tot*.6){pap=v;break}}
+const thr=ink+Math.max(30,pap-ink)*.52,sc=inkRect(wg,Wt,118.5,10.5,136.5,28.5,thr)+inkRect(wg,Wt,60,25,110,30,thr)*.3;if(!best||sc>best.sc)best={sc,wg,thr}}
+if(!best||best.sc<.12)return{ok:false,err:'শিটের দিক শনাক্ত হয়নি — ফোকাস/আলো দেখুন'};
+const g=mo.geo(n),wg=best.wg,thr=best.thr,P=PPM,rd=1.05*P;
+const pick=arr=>{const f=arr.map(p=>E.discFrac(wg,Wt,p[0]*P,p[1]*P,rd,thr)),mx=Math.max(...f),i=f.indexOf(mx),o=f.filter((v,j)=>j!=i&&v>=.4).length;return{f,i,mx,ok:mx>=.5&&o==0,blank:mx<.4}};
+const dig=t=>{const o=[];for(let c=0;c<t.cols;c++){const cx=t.x+(c+.5)*t.cw,arr=[];for(let r=0;r<10;r++)arr.push([cx,t.bub0+(r+.5)*t.pitch]);const r=pick(arr);o.push(r.ok?String(r.i):(r.blank?'':'?'))}return o.join('')};
+const setCode=dig(g.set),roll=dig(g.roll),ans=[];
+for(let q=0;q<n;q++){const b=g.bubble(q),f=[0,1,2,3].map(j=>E.discFrac(wg,Wt,(b.x+j*b.dx)*P,b.y*P,rd,thr)),on=f.map((v,i)=>v>=.5?i:-1).filter(i=>i>=0);let a=-1;if(on.length==1)a=on[0];else if(on.length>1)a=-2;else{const mx=Math.max(...f),i=f.indexOf(mx),sec=Math.max(...f.filter((_,j)=>j!=i));if(mx>=.4&&mx-sec>=.18)a=i}ans.push(a)}
+return{ok:true,setCode,roll,ans}}
+async function loadImg(f){if(window.createImageBitmap){try{return await createImageBitmap(f,{imageOrientation:'from-image'})}catch(_){}}return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=u})}
+function grade(rec,ans){let c=0,w=0,b=0,m=0;ans.slice(0,rec.n).forEach((a,i)=>{const k=rec.ans[i];if(a==-2){m++;return}if(a<0){b++;return}if(k<0)return;if(a==k)c++;else w++});return{c,w,b,m,got:+(c*rec.mark-w*rec.neg).toFixed(2)}}
+function mountScan(bd){css();bd.innerHTML=`<div class="mqpui"><fieldset><legend>OMR শীট স্ক্যান ও মূল্যায়ন</legend>
+<div class="bar"><label style="flex-direction:row;gap:6px;align-items:center"><b>সেট কোড নাম্বার সার্চ করুন</b><input id="sc_code" inputmode="numeric" maxlength="10" placeholder="১০ ডিজিটের সেট কোড" style="width:190px"></label><button type="button" class="p" id="sc_find">🔍 খুঁজুন</button></div><div id="sc_info" class="note"></div>
+<div class="bar"><button type="button" id="sc_cam">📷 লাইভ ক্যামেরা</button><label class="cp" style="display:inline-block">🖼 ফাইল / গ্যালারি / সাদা-কালো ছবি<input id="sc_file" type="file" accept="image/*" multiple style="display:none"></label><label class="cp" style="display:inline-block">📸 ফোন ক্যামেরায় তুলুন<input id="sc_cap" type="file" accept="image/*" capture="environment" style="display:none"></label><label style="flex-direction:row;gap:6px;align-items:center"><input type="checkbox" id="sc_auto" checked>ফলাফল নিজে সেভ করো</label></div>
+<div class="note">সেট কোড খুঁজে নিলে সেই সেটের উত্তরমালা দিয়েই মূল্যায়ন হবে। ফাঁকা রাখলে OMR-এর সেট কোডের বৃত্ত থেকে নিজে পড়বে। রোল নম্বর OMR-এর বৃত্ত থেকে পড়া হয়; ভুল হলে নিচে ঠিক করে সেভ করুন। সেভ হলে ফলাফল “মার্কশিট ও বিশ্লেষণ”-এ শিক্ষার্থীর রোলে পরীক্ষার নামে (যেমন “মেডিকেল মডেল টেস্ট ১”) যুক্ত হবে।</div>
+<div id="sc_st"></div><div id="sc_res"></div></fieldset></div>`;
+const root=$(bd,'.mqpui'),st=t=>$(root,'#sc_st').innerHTML=t,rows=[];let cur=null;
+const setOf=code=>lg(LSS,{})[code];
+$(root,'#sc_find').onclick=()=>{const c=en($(root,'#sc_code').value).replace(/\D/g,'');const r=setOf(c);cur=r||null;$(root,'#sc_info').innerHTML=r?`✅ <b>${esc(r.exam)}</b> — সেট ${bn(r.set)} · ${bn(r.n)}টি প্রশ্ন · পূর্ণমান ${bn(r.full)} · সঠিক +${r.mark}, ভুল −${r.neg}`:'<span class="er">এই সেট কোড পাওয়া যায়নি</span>'};
+function render(){$(root,'#sc_res').innerHTML=rows.length?`<table class="t"><tr><th>#</th><th>রোল</th><th>সেট কোড</th><th>সঠিক</th><th>ভুল</th><th>স্কিপ</th><th>একাধিক</th><th>প্রাপ্ত/পূর্ণ</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${bn(i+1)}</td><td><input data-r="${i}" value="${esc(r.roll)}" style="width:100px"></td><td>${esc(r.code)}</td>${r.err?`<td colspan="5" class="er">${esc(r.err)}</td>`:`<td>${bn(r.g.c)}</td><td>${bn(r.g.w)}</td><td>${bn(r.g.b)}</td><td>${bn(r.g.m)}</td><td><b>${bn(r.g.got)}</b> / ${bn(r.rec.full)}</td>`}<td>${r.err?'':r.saved?'<span class="ok">✔ সেভ</span>':`<button type="button" data-s="${i}">সেভ</button>`}</td></tr>`).join('')}</table>`:''}
+async function saveRow(r){const X=window.__SRX;if(!X||!X.putEx){r.err='রেজাল্ট ডেটাবেজ পাওয়া যায়নি';return}let roll=String(r.roll||'').trim();roll=X.nr?X.nr(roll):roll;if(!roll||/\?/.test(roll)){r.err='রোল নম্বর ঠিক করুন';return}
+const rec=r.rec,pass=+(rec.full*.75).toFixed(2);await X.putEx({id:'mmqp_'+r.code+'_'+roll,roll,exam:rec.exam,etype:'',cat:'মেডিকেল',date:new Date().toISOString().slice(0,10),sub:'মিশ্র (MCQ)',full:rec.full,got:r.g.got,passm:pass,partPass:'',grace:'',remark:'',c:String(r.g.c),w:String(r.g.w),b:String(r.g.b+r.g.m),negl:rec.neg,serial:r.code,t:Date.now(),u:Date.now()});r.saved=true;r.err=''}
+root.addEventListener('click',async e=>{const b=e.target.closest('[data-s]');if(!b)return;const r=rows[+b.dataset.s];await saveRow(r);render()});
+root.addEventListener('input',e=>{if(e.target.dataset.r!=null)rows[+e.target.dataset.r].roll=e.target.value});
+async function proc(src,name){const rec0=cur,n=rec0?rec0.n:(window.mmOmr?+window.mmOmr.cfg.n||100:100);let r=readSheet(src,n);if(!r.ok){rows.push({roll:'',code:'-',err:name+': '+r.err});render();return false}
+let code=rec0?rec0.code:r.setCode,rec=rec0||setOf(code);if(!rec){rows.push({roll:r.roll,code:code||'?',err:name+': সেট কোড "'+code+'" সংরক্ষিত নেই — আগে সেট কোড সার্চ করুন বা প্রশ্নপত্র তৈরি করুন'});render();return false}
+if(!rec0&&rec.n!==n){r=readSheet(src,rec.n)}const g=grade(rec,r.ans),row={roll:r.roll,code:rec.code,rec,g,saved:false,err:''};rows.push(row);if($(root,'#sc_auto').checked&&!/[?]/.test(row.roll)&&row.roll)await saveRow(row);render();return true}
+async function files(fs){let ok=0;for(const f of fs){if(!/^image\//.test(f.type)){continue}st('স্ক্যান হচ্ছে: '+esc(f.name));await sleep(30);try{if(await proc(await loadImg(f),f.name))ok++}catch(x){rows.push({roll:'',code:'-',err:f.name+': পড়া যায়নি'});render()}}st('<b>'+bn(ok)+'টি শিট মূল্যায়ন হয়েছে।</b>')}
+$(root,'#sc_file').onchange=e=>files([...e.target.files]);$(root,'#sc_cap').onchange=e=>files([...e.target.files]);
+$(root,'#sc_cam').onclick=async()=>{let stream;try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}})}catch(e){return st('<span class="er">ক্যামেরা চালু হয়নি: '+esc(e.message||e)+'</span>')}
+const ov=document.createElement('div');ov.id='qp_ov';ov.innerHTML='<div class="bb"><b>OMR শীটটি পুরো ফ্রেমে আনুন — নিজে স্ক্যান হবে</b><button type="button" id="qc_snap">📸 এখনই স্ক্যান</button><button type="button" id="qc_x">✖ বন্ধ</button></div><video autoplay playsinline muted></video>';document.body.appendChild(ov);const v=$(ov,'video');v.srcObject=stream;let live=true,busy=false;
+const stop=()=>{live=false;stream.getTracks().forEach(t=>t.stop());ov.remove()};$(ov,'#qc_x').onclick=stop;
+const shot=async manual=>{if(busy||!v.videoWidth)return;busy=true;const cv=document.createElement('canvas');cv.width=v.videoWidth;cv.height=v.videoHeight;cv.getContext('2d').drawImage(v,0,0);try{const n=cur?cur.n:100,r=readSheet(cv,cur?cur.n:n);if(r.ok&&(manual||(r.roll&&!/\?/.test(r.roll)&&(cur||r.setCode&&setOf(r.setCode))))){if(await proc(cv,'ক্যামেরা'))st('✅ স্ক্যান হয়েছে — পরের শিট আনুন');if(!manual)await sleep(1800)}else if(manual)st('<span class="er">'+esc(r.err||'শিট পড়া যায়নি')+'</span>')}catch(_){}busy=false};
+$(ov,'#qc_snap').onclick=()=>shot(true);(async()=>{while(live){await sleep(900);if(live)await shot(false)}})()}}
+
+window.mmQp={_read:readSheet,mount(i,bd){if(i===0)mountQP(bd);else if(i===3)mountScan(bd)},parseQ,makeSets,geom};
+})();
+
 </script></body></html>
