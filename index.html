@@ -10957,10 +10957,10 @@ document.getElementById('m2ov')?.remove();/* আলাদা ফ্রেম: �
 const fr=document.createElement('iframe');fr.id='m2ov';fr.title='মার্কশিট';fr.style.cssText='position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;border:0!important;margin:0!important;z-index:2147483000!important;display:block!important;visibility:visible!important;opacity:1!important;background:#eef1f7';document.body.appendChild(fr);
 const d=fr.contentDocument;d.open();d.write('<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap"><style>body{margin:0}</style></head><body><div id="m2ov"></div></body></html>');d.close();const o=d.getElementById('m2ov');
 const HINT={inst:'মার্কশিটের একদম ওপরে বড় করে ছাপা হবে',addr:'প্রতিষ্ঠানের নামের নিচে বসবে',title:'কোন ধরনের মার্কশিট',session:'যেমন ২০২৫-২০২৬',year:'পরীক্ষার সাল',cls:'শিক্ষার্থী যে কোর্সে পড়ে',group:'একাডেমিক বিভাগ',sec:'শাখা বা ব্যাচের নাম',name:'সার্টিফিকেট অনুযায়ী পুরো নাম',father:'পিতার পুরো নাম',mother:'মাতার পুরো নাম',reg:'রেজিস্ট্রেশন নম্বর থাকলে লিখুন',dob:'দিন/মাস/সাল, যেমন 05/03/2008',gender:'তালিকা থেকে বাছুন',religion:'তালিকা থেকে বাছুন',blood:'তালিকা থেকে বাছুন',mobile:'১১ সংখ্যার নম্বর',address:'গ্রাম/রোড, থানা, জেলা',pass:'শতকরা কত পেলে পাস',merit:'না থাকলে ফাঁকা রাখুন',attend:'ক্লাসে উপস্থিতির হার',conduct:'আচরণের মূল্যায়ন',remark:'তালিকা থেকে নিন বা নিজের ভাষায় লিখুন',date:'মার্কশিট দেওয়ার তারিখ',t1:'প্রথম স্বাক্ষরের নিচে যে পদবি থাকবে',t2:'মাঝের স্বাক্ষরের পদবি',t3:'শেষ স্বাক্ষরের পদবি',site:'এই ঠিকানা দিয়ে QR কোড তৈরি হবে',margin:'কাগজের চারপাশের ফাঁকা জায়গা (সাধারণত ১০)',font:'ছোট করলে এক পৃষ্ঠায় বেশি ধরবে (সাধারণত ১২)'};
-const INFO=['মার্কশিটের শিরোনাম অংশে যা ছাপা হবে।','যার মার্কশিট, তার পরিচয়। ফাঁকা ঘর ছাপা হবে না।','পাস নম্বর, আচরণ ও মন্তব্য।','পদবি লিখুন, আর স্বাক্ষরের পরিষ্কার ছবি দিন।','QR কোড এবং A4 কাগজে প্রিন্টের মাপ।'],ICON=['🏫','🎓','📝','✍️','🖨️'];
+const INFO=['যেটুকু জানা আছে শুধু সেটুকু দিন।','মার্কশিটের শিরোনাম অংশে যা ছাপা হবে।','যার মার্কশিট, তার পরিচয়। ফাঁকা ঘর ছাপা হবে না।','পাস নম্বর, আচরণ ও মন্তব্য।','পদবি লিখুন, আর স্বাক্ষরের পরিষ্কার ছবি দিন।','QR কোড এবং A4 কাগজে প্রিন্টের মাপ।'],ICON=['➕','🏫','🎓','📝','✍️','🖨️'];
 const fld=k=>{const x=F.find(y=>y[0]===k);if(!x)return'';const[,l,op]=x,wide=['inst','addr','address','remark','site'].includes(k);return`<div class="f${wide?' wide':''}"><label for="m2_${k}">${l}</label><div class="cb"><input id="m2_${k}" data-k="${k}" value="${e(String(v[k]??''))}" placeholder="${op?'লিখুন বা ▾ থেকে বাছুন':'এখানে লিখুন'}">${op?`<select data-s="${k}" aria-label="${l} তালিকা"><option value="">▾</option>${op.map(y=>`<option>${e(String(y))}</option>`).join('')}</select>`:''}</div><small>${HINT[k]||''}</small></div>`};
 const sigBox=([k,l])=>`<label class="up f"><b>${l}</b><span id="pv_${k}">${v[k]?`<img src="${v[k]}">`:'📷 ছবি বাছতে চাপুন'}</span><small>সাদা কাগজে সই করে ছবি তুলুন</small><input type="file" accept="image/*" data-sig="${k}" hidden></label>`;
-function form(){o.innerHTML=`<style>${CSS}</style><div class="ui"><div class="hd"><div><b>মার্কশিটের তথ্য</b><span>রোল ${e(roll)}</span></div><button data-a="x">✕ বন্ধ</button></div><nav class="st">${GR.map(([t],i)=>`<button data-j="${i}">${ICON[i]} ${t}</button>`).join('')}</nav><div class="wrap"><p class="how">ঘরে সরাসরি লিখুন, অথবা ডান পাশের ▾ চেপে তালিকা থেকে বাছুন। সব শেষে নিচের কমলা বাটন চাপুন।</p>${GR.map(([t,ks],i)=>`<section id="m2s${i}"><h4><i>${ICON[i]}</i><span>${t}<small>${INFO[i]}</small></span></h4><div class="fm">${ks.map(fld).join('')}${i===3?SIG.map(sigBox).join(''):''}</div></section>`).join('')}</div><div class="ft"><button data-a="x">বাতিল</button><button class="p" data-a="go">📄 মার্কশিট তৈরি করুন</button></div></div>`;o.scrollTop=0}
+function form(){o.innerHTML=`<style>${CSS}</style><div class="ui"><div class="hd"><div><b>মার্কশিটের তথ্য</b><span>রোল ${e(roll)}</span></div><button data-a="x">✕ বন্ধ</button></div><nav class="st">${GR.map(([t],i)=>`<button data-j="${i}">${ICON[i]} ${t}</button>`).join('')}</nav><div class="wrap"><p class="how">ঘরে সরাসরি লিখুন, অথবা ডান পাশের ▾ চেপে তালিকা থেকে বাছুন। সব শেষে নিচের কমলা বাটন চাপুন।</p>${GR.map(([t,ks],i)=>`<section id="m2s${i}"><h4><i>${ICON[i]}</i><span>${t}<small>${INFO[i]}</small></span></h4><div class="fm">${ks.map(fld).join('')}${i===3?SIG.map(sigBox).join(''):''}</div></section>`).join('')}</div><div class="ft"><button data-a="x">বাতিল</button><button class="p" data-a="go">📄 মার্কশিট তৈরি করুন</button></div></div>`;o.scrollTop=0;window.__m2x&&__m2x({o,X,roll,R,type,pass,F,all})}
 function sheet(){const P=+v.pass||33,G=p=>p<P?['F',0]:p>=80?['A+',5]:p>=70?['A',4]:p>=60?['A-',3.5]:p>=50?['B',3]:p>=40?['C',2]:['D',1];
 const D=R.map(r=>{const p=r.full?r.score/r.full*100:0,q=r.hasQ;return{r,p,g:G(p),q,c:+r.c||0,w:+r.w||0,s:(+r.b||0)+(+r.m||0)}}),sum=(a,k)=>a.reduce((t,x)=>t+k(x),0),got=sum(D,x=>+x.r.score||0),full=sum(D,x=>+x.r.full||0),pct=full?got/full*100:0,fail=D.filter(x=>x.p<P).length,gpa=fail?0:sum(D,x=>x.g[1])/D.length;
 const serial=('MS'+String(roll).replace(/[^0-9A-Za-z]/g,'')+'-'+(R.reduce((h,r)=>[...String(r.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,h),7)).toString(36)).toUpperCase(),M=Math.min(25,Math.max(5,+v.margin||10)),FS=Math.min(16,Math.max(9,+v.font||12)),site=v.site||location.href,sig=(k,t)=>`<div>${v[k]?`<img src="${v[k]}">`:'<br><br>'}<span>${t}</span></div>`,bc=c=>`<svg class="bc" data-bc="${e(c)}"></svg>`;
@@ -11118,4 +11118,67 @@ d.addEventListener('paste',e=>{const c=e.clipboardData;if((c&&c.files.length)||(
 lock(document);
 new MutationObserver(()=>{const f=document.getElementById('m2ov');if(f&&f.contentDocument){const d=f.contentDocument;lock(d);if(d.head&&!d.getElementById('nc')){const s=d.createElement('style');s.id='nc';s.textContent='body *{-webkit-user-select:none;user-select:none}';d.head.appendChild(s)}}}).observe(document.body,{childList:true,subtree:true});
 })();</script>
+<script id="m2x-js">(function(){
+const nums=(a,b)=>Array.from({length:b-a+1},(_,i)=>String(a+i)),Y=new Date().getFullYear();
+const DIS='রাজশাহী,বগুড়া,নাটোর,নওগাঁ,চাঁপাইনবাবগঞ্জ,পাবনা,সিরাজগঞ্জ,জয়পুরহাট,ঢাকা,গাজীপুর,নারায়ণগঞ্জ,টাঙ্গাইল,ফরিদপুর,ময়মনসিংহ,জামালপুর,রংপুর,দিনাজপুর,গাইবান্ধা,কুড়িগ্রাম,কুষ্টিয়া,যশোর,খুলনা,বরিশাল,পটুয়াখালী,সিলেট,মৌলভীবাজার,কুমিল্লা,নোয়াখালী,চট্টগ্রাম,কক্সবাজার'.split(',');
+const P='রাজশাহী কলেজ,নিউ গভ. ডিগ্রী কলেজ রাজশাহী,রাজশাহী সরকারি সিটি কলেজ,রাজশাহী ক্যান্টনমেন্ট পাবলিক স্কুল ও কলেজ,রাজশাহী কলেজিয়েট স্কুল,সরকারি আজিজুল হক কলেজ বগুড়া'.split(',');
+const O={
+shift:['সকাল','বিকাল'],medium:['ইংলিশ মিডিয়াম','মাদ্রাসা','কারিগরি'],board:['মাদ্রাসা বোর্ড','কারিগরি বোর্ড'],college:P,
+relation:['দাদা','দাদি','নানা','নানি','খালা','ফুফু','স্বামী'],
+target:['স্যার সলিমুল্লাহ মেডিকেল কলেজ','শহীদ সোহরাওয়ার্দী মেডিকেল কলেজ','চট্টগ্রাম মেডিকেল কলেজ','ময়মনসিংহ মেডিকেল কলেজ','সিলেট এমএজি ওসমানী মেডিকেল কলেজ','শের-ই-বাংলা মেডিকেল কলেজ','রংপুর মেডিকেল কলেজ','শহীদ জিয়াউর রহমান মেডিকেল কলেজ','ঢাকা ডেন্টাল কলেজ','চুয়েট','কুয়েট','জাহাঙ্গীরনগর বিশ্ববিদ্যালয়','চট্টগ্রাম বিশ্ববিদ্যালয়','গুচ্ছ বিশ্ববিদ্যালয়'],
+center:['ক্লাস রুম','কক্ষ ১০১','কক্ষ ১০২','কক্ষ ২০১'],period:['দৈনিক','অধ্যায়ভিত্তিক','মডেল টেস্ট','প্রি-টেস্ট','টেস্ট'],
+days:['৬','২৪','২৬','৬০','৯০','১২০','১৮০','২২০'],present:['৫','২০','২২','২৪','২৬','৫৫','৮৫','১১০','১৭০','২০০'],
+strong:['পড়ায় ধারাবাহিকতা','দ্রুত উত্তর করা','মুখস্থ ও মনে রাখা','জীববিজ্ঞানে ভালো','রসায়নে ভালো','পদার্থবিজ্ঞানে ভালো','গণিতে ভালো','ইংরেজিতে ভালো'],
+weak:['মৌলিক ধারণা','ইংরেজি','সাধারণ জ্ঞান','জীববিজ্ঞান','রসায়ন','পদার্থবিজ্ঞান','লিখিত উত্তর','নিয়মিত উপস্থিতি'],
+next:['মেধাতালিকায় প্রথম ১০','মেধাক্রমে ১ম হওয়া','GPA-5 অর্জন','মেডিকেলে ভর্তি','প্রকৌশল বিশ্ববিদ্যালয়ে ভর্তি','নেগেটিভ নম্বর অর্ধেক করা'],
+addr:DIS,address:DIS,session:[0,1,2,3].map(i=>(Y-i)+'-'+(Y-i+1)),year:nums(Y-4,Y+2),
+cls:['নবম','দশম','একাদশ','দ্বাদশ','HSC ১ম বর্ষ','HSC ২য় বর্ষ','মেডিকেল ভর্তি কোচিং','বিশ্ববিদ্যালয় ভর্তি কোচিং','ইঞ্জিনিয়ারিং ভর্তি কোচিং'],
+group:['বিজ্ঞান','মানবিক','ব্যবসায় শিক্ষা'],sec:['A','B','C','D','ক','খ','গ','ঘ'],
+merit:nums(4,100),attend:['৯৫%','৮৫%','৭৫%','৬০%','৫০%'],conduct:['চমৎকার','ভালো','মোটামুটি'],
+remark:['চমৎকার ফলাফল। এই ধারা বজায় রাখো।','খুব ভালো। আরও ভালো করা সম্ভব।','ভালো, তবে নিয়মিত রিভিশন প্রয়োজন।','দুর্বল বিষয়গুলোতে বেশি সময় দাও।','নিয়মিত ক্লাস ও পরীক্ষায় উপস্থিত থাকো।'],
+date:[new Date().toLocaleDateString('en-GB')],t1:['বিষয় শিক্ষক','পরীক্ষক','কোর্স সমন্বয়ক'],t2:['পরীক্ষা কমিটির আহ্বায়ক','সমন্বয়ক'],t3:['উপাধ্যক্ষ','প্রধান শিক্ষক','পরিচালক'],
+margin:['5','20'],font:['10','15','16']};
+const date=d=>/^\d{4}-\d\d-\d\d$/.test(d)?d.split('-').reverse().join('/'):d;
+const addr=(s,p)=>['Vil','Post','Up','Dis'].map(k=>s[p+k]).filter(Boolean).join(', ');
+/* ভর্তি ফর্মের ঘর → মার্কশিটের ঘর */
+const info=(s,roll)=>({sid:s.sid,admroll:s.appId||roll,shift:s.shift,board:s.hscBoard||s.sscBoard,college:s.prevInst||s.sscInst,
+guardian:s.gName||s.fName,relation:s.gRel||(!s.gName&&s.fName?'পিতা':''),gmobile:s.gMobile||s.fMobile,email:s.email,target:s.aim,
+name:s.nameBn||s.nameEn,father:s.fName||s.father||s.fname,mother:s.mName||s.mother||s.mname,reg:s.reg||s.hscReg,dob:date(s.dob),gender:s.gender,
+religion:s.religion,blood:s.blood,mobile:s.mobile,address:addr(s,'pre')||addr(s,'per'),cls:s.cls,group:s.grp,sec:s.sec,session:s.ses});
+let pending=null;
+window.__m2x=function(c){
+ const {o,X,roll,R,type,pass,F,all}=c,d=o.ownerDocument,ST=X.S.ST(),e=X.S.esc;
+ const fill=()=>{const v=info(ST[roll]||{},roll);let n=0;for(const k in v){const i=o.querySelector('[data-k="'+k+'"]');if(i&&v[k]){i.value=v[k];n++}}return n};
+ /* প্রতিটি ঘরে তালিকা: আগে সেভ করা মান + সাধারণ অপশন */
+ const old=Object.values(all).concat(Object.entries(ST).map(([r,s])=>info(s,r)));
+ o.querySelectorAll('[data-k]').forEach(i=>{const k=i.dataset.k,box=i.parentNode;let sel=box.querySelector('select');
+  const base=sel?[...sel.options].slice(1).map(x=>x.value):((F.find(x=>x[0]===k)||[])[2]||[]);
+  const list=[...new Set([...base,...old.map(x=>x[k]),...(O[k]||[])].filter(Boolean).map(String))];
+  if(!list.length)return;
+  if(!sel){sel=d.createElement('select');sel.dataset.s=k;sel.setAttribute('aria-label','তালিকা');box.appendChild(sel);i.placeholder='লিখুন বা ▾ থেকে বাছুন'}
+  sel.innerHTML='<option value="">▾</option>'+list.map(x=>'<option>'+e(x)+'</option>').join('')});
+ /* রোল বাছাই */
+ const has=r=>X.S.all().filter(x=>x.roll==r&&!x.nokey),nm=r=>(ST[r]||{}).nameBn||(ST[r]||{}).nameEn||'';
+ const rolls=[...new Set(Object.keys(ST).concat(String(roll)))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+ const box=d.createElement('section');
+ box.innerHTML='<h4><i>🔎</i>শিক্ষার্থীর রোল</h4><div class="cb"><input id="m2pick" autocomplete="off" placeholder="চাপ দিন, তারপর রোল বা নাম বাছুন"></div><div id="m2list" hidden style="max-height:260px;overflow:auto;border:1px solid #c5cbe0;border-radius:10px;margin-top:4px;background:#fff"></div><div id="m2msg" role="status" style="margin-top:6px"></div>';
+ o.querySelector('section').before(box);
+ const inp=box.querySelector('#m2pick'),ls=box.querySelector('#m2list'),msg=box.querySelector('#m2msg');
+ const show=q=>{ls.hidden=false;ls.innerHTML=rolls.filter(r=>(r+' '+nm(r)).toLowerCase().includes(q.toLowerCase())).map(r=>'<button type="button" data-r="'+e(r)+'" style="display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;border-radius:0">'+e(r)+' — '+e(nm(r)||'নাম নেই')+(has(r).length?'':' (পরীক্ষা নেই)')+'</button>').join('')||'<div style="padding:8px">কোনো শিক্ষার্থী পাওয়া যায়নি</div>'};
+ inp.onfocus=inp.onclick=()=>show('');inp.oninput=()=>show(inp.value);
+ const done=()=>{const n=fill();msg.textContent=n>1?'✅ রোল '+roll+' — '+n+'টি ঘর পূরণ হয়েছে।':'এই রোলের ভর্তি ফর্মে তথ্য সেভ করা নেই।'};
+ ls.addEventListener('click',ev=>{const b=ev.target.closest('[data-r]');if(!b)return;ev.stopPropagation();const r=b.dataset.r;ls.hidden=true;inp.value=r;
+  if(r==roll)return done();
+  const rec=has(r);if(!rec.length){msg.textContent='রোল '+r+'-এর কোনো পরীক্ষার ফলাফল নেই, তাই মার্কশিট তৈরি হবে না।';return}
+  pending=r;window.__ms2(type,r,rec,pass,{S:X.S,st:ST[r]||{},name:nm(r)||'—'})});
+ if(pending==roll){pending=null;inp.value=roll;done()}
+};
+})();</script>
+<style id="smooth-css">
+a,button,select,input,label,summary,[onclick],[role="button"],[role="tab"]{touch-action:manipulation}
+@media screen{
+html.efs-sc *,html.efs-sc *::before,html.efs-sc *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:none!important}
+html,body{background-attachment:scroll!important}
+}
+</style>
 </body></html>
