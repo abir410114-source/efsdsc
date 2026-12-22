@@ -17,7 +17,7 @@ try{var ls=window.localStorage,K=[];for(var i=0;i<ls.length;i++)K.push(ls.key(i)
 (function(){
 var P=Storage.prototype,gi=P.getItem,si=P.setItem,ri=P.removeItem,ky=P.key,ld=Object.getOwnPropertyDescriptor(P,'length');
 var LS;try{LS=window.localStorage;LS.length}catch(e){return}
-var BIG=function(k){return /^(mhq_img|qimg|uo_img|mp_img|omr_scan|sig_store)$|^ef_font_/.test(k)};
+var BIG=function(k){return /^(mhq_img|qimg|uo_img|mp_img|omr_scan|sig_store|sig_vault)$|^ef_font_/.test(k)};
 var mem=new Map(),touched=new Set(),subs=[],db=null,loaded=false,last=Promise.resolve(),warned=false;
 function native(){var a=[],n=ld.get.call(LS);for(var i=0;i<n;i++)a.push(ky.call(LS,i));return a}
 function warn(){if(warned)return;warned=true;alert('ছবি সেভ করা যায়নি। ডিভাইসের জায়গা বা ব্রাউজার সেটিং দেখুন (Private/Incognito মোড বন্ধ রাখুন)।')}
@@ -10881,6 +10881,29 @@ function ensure(){ANCH.forEach(id=>{let t=document.getElementById(id);if(!t)retu
 document.addEventListener('click',()=>setTimeout(ensure,200),true);ensure();setTimeout(ensure,1500);
 })();
 </script>
+<script id="sig_save">(function(){
+var IMG=function(v){return typeof v=='string'&&v.indexOf('data:image')==0};
+function collect(){var found=[],byId={},noRoll=0;
+ function walk(v,d){if(!v||typeof v!='object'||d>4)return;
+  var g={},sg=v.sig;if(IMG(v.cand))g.st=v.cand;if(IMG(v.inv))g.inv=v.inv;
+  if(IMG(sg))g.st=sg;else if(sg&&typeof sg=='object')['st','inv','head','exm'].forEach(function(k){if(IMG(sg[k]))g[k]=sg[k]});
+  if(Object.keys(g).length||v.id){var e={id:v.id,roll:v.roll,ser:v.ser||v.serial||'',t:v.t||v.u||v.ts||v.date,sig:g};if(Object.keys(g).length){if(+e.roll)found.push(e);else noRoll++}else if(+v.roll)byId[v.id]=e}
+  Object.keys(v).forEach(function(k){var c=v[k];if(c&&typeof c=='object'){if(IMG(c.s))(byId['img:'+k]={s:c.s,id:k});walk(c,d+1)}})}
+ for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(/^(sig_vault|omr_scan|__glog)$/.test(k))continue;try{walk(JSON.parse(localStorage.getItem(k)),0)}catch(_){}}
+ Object.keys(byId).forEach(function(k){if(k.indexOf('img:'))return;var m=byId[k],e=byId[m.id];if(e)found.push({roll:e.roll,ser:e.ser,t:e.t,sig:{st:m.s}})});
+ return{found:found,noRoll:noRoll}}
+async function save(){var c=collect(),V={},done=0,fail=0;try{V=JSON.parse(localStorage.getItem('sig_vault'))||{}}catch(_){}
+ var rolls={};c.found.forEach(function(e){var r=+e.roll,day=new Date(e.t||Date.now()).toDateString(),a=V[r]=V[r]||[],x=a.find(function(y){return y.ser==e.ser&&y.day==day});if(!x)a.push(x={ser:e.ser,day:day,sig:{}});Object.assign(x.sig,e.sig);rolls[r]=1});
+ try{localStorage.setItem('sig_vault',JSON.stringify(V))}catch(_){return alert('সংরক্ষণ করা যায়নি — ব্রাউজারে জায়গা নেই')}
+ var X=window.__SRX;if(X&&X.EX&&X.putEx){var ex=X.EX().slice();for(var i=0;i<ex.length;i++){var y=ex[i],sg={},ys=y.serial||y.ser;c.found.forEach(function(e){if(ys&&e.ser==ys&&+e.roll==+y.roll)Object.assign(sg,e.sig)});if(Object.keys(sg).length){try{await X.putEx(Object.assign({},y,{sig:Object.assign({},y.sig,sg),u:Date.now()}));done++}catch(_){fail++}}}}
+ if(window.__big)await __big.flush();var online=window.__gauth&&__gauth.ok();if(online){try{await __gpush()}catch(_){online=false}}
+ var n=Object.keys(rolls);alert((n.length?'✔ '+n.length+' জন শিক্ষার্থীর স্বাক্ষর সংরক্ষিত হয়েছে। রোল: '+n.join(', '):'কোনো স্বাক্ষর পাওয়া যায়নি।')+(c.noRoll?'\n'+c.noRoll+'টি স্বাক্ষরে রোল না থাকায় বাদ গেছে — রোল ঠিক করে আবার চাপুন।':'')+'\nপরীক্ষার রেকর্ডে (সিরিয়াল মিলিয়ে) জমা: '+done+'টি'+(fail?', ব্যর্থ: '+fail+'টি':'')+(online?'':'\n⚠ Google Drive-এ যায়নি — আগে লগইন করুন।'))}
+async function refresh(){if(!window.__gauth||!__gauth.ok())return window.__gauth?__gauth.show():alert('আগে Google লগইন করুন');try{await __gsync(false);if(window.__big)await __big.flush();location.reload()}catch(e){alert('Drive থেকে আনা যায়নি: '+e.message)}}
+var IDS=['md_scres','os_res','us_msg','m5_res','n2_res','qo_tb','bx_msg','eo-res','sc_res'];
+function ensure(){IDS.forEach(function(id){var t=document.getElementById(id);if(!t)return;if(t.tagName=='TABLE')t=t.parentNode;
+ if(t.nextElementSibling&&t.nextElementSibling.classList.contains('sigsave'))return;
+ var b=document.createElement('button');b.type='button';b.className='sigsave no-print';b.textContent='💾 স্বাক্ষর সংরক্ষণ করুন';b.style.cssText='display:block;margin:8px 0;padding:11px 16px;border-radius:10px;border:2px solid #000;background:#fff;color:#000;font-weight:700;cursor:pointer';b.onclick=function(e){e.preventDefault();e.stopPropagation();(window.__big?window.__big.ready:Promise.resolve()).then(save)};t.parentNode.insertBefore(b,t.nextSibling);var r=b.cloneNode();r.className='no-print';r.textContent='🔄 Drive থেকে সব সিরিয়াল ও তথ্য আনুন';r.onclick=function(e){e.preventDefault();e.stopPropagation();refresh()};t.parentNode.insertBefore(r,b.nextSibling)})}
+document.addEventListener('click',function(){setTimeout(ensure,300)},true);setTimeout(ensure,500);setTimeout(ensure,2500)})();</script>
 <style id="ms_css">.msfab{position:fixed;right:14px;bottom:74px;z-index:90000;padding:11px 16px;border-radius:30px;border:0;background:#ff6a00;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
 .msbtn{padding:11px 16px;border-radius:10px;border:2px solid #ff6a00;background:#ff6a00;color:#fff;font-weight:700;cursor:pointer}.msbtn.alt{background:#fff;color:#c24f00}
 .msov{position:fixed;inset:0;z-index:99000;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:8px}
@@ -10914,7 +10937,7 @@ window.__omrKeys=function(ser,roll){var out=[];if(!ser)return out;var r=J('eo_re
 window.__scanSig=function(r,ser){var all=L('omrr_sc').map(function(z){return['om:',z]}).concat(L('mdscans').map(function(z){return['md:',z]})),id=String(r.id),day=function(t){return new Date(t).toDateString()},
  same=function(z){return r.roll!=null&&r.roll!==''&&+z.roll==+r.roll},
  hit=all.find(function(a){return a[1].id&&id.indexOf(a[1].id)>=0})||all.slice().reverse().find(function(a){return same(a[1])&&ser&&a[1].ser==ser})||all.slice().reverse().find(function(a){return same(a[1])&&!ser&&day(a[1].t)==day(r.ts||r.t)});
- var o={sig:{},key:''};if(hit){if(hit[1].cand)o.sig.st=hit[1].cand;if(hit[1].inv)o.sig.inv=hit[1].inv;o.key=hit[0]+hit[1].id}return o};
+ var o={sig:{},key:''};if(hit){if(hit[1].cand)o.sig.st=hit[1].cand;if(hit[1].inv)o.sig.inv=hit[1].inv;o.key=hit[0]+hit[1].id}(J('sig_vault')[+r.roll]||[]).forEach(function(v){if((ser&&v.ser==ser)||v.day==day(r.ts||r.t))Object.assign(o.sig,v.sig)});return o};
 window.__omrDocs=async function(host,r){if(!host||!r)return;var id=String(r.id),x=null;try{x=window.__SRX.EX().find(function(y){return 'ex:'+y.id==id||y.id==id})}catch(_){}
 var ser=(x&&x.serial)||r.ser||'',roll=r.roll;await ready();var store=J('omr_scan'),keys=((x&&x.omr)||[]).concat(window.__omrKeys(ser,roll));if(id.indexOf('md:')==0)keys.push(id);keys=keys.filter(function(k,i){return store[k]&&keys.indexOf(k)==i});
 var sig={};try{if(window.__sigOf)Object.assign(sig,__sigOf(ser,roll))}catch(_){}Object.assign(sig,J('sig_store')[ser+'|'+(+roll||roll)]);if(id.indexOf('md:')==0){var md=L('mdscans').find(function(z){return 'md:'+z.id==id});if(md){if(md.cand)sig.st=md.cand;if(md.inv)sig.inv=md.inv}}var sc=__scanSig(r,ser);Object.assign(sig,sc.sig,(x&&x.sig)||r.sig);if(store[sc.key]&&keys.indexOf(sc.key)<0)keys.push(sc.key);
@@ -11109,7 +11132,7 @@ for(let y=0;y<o.height;y++)for(let x=0;x<o.width;x++){const i=(y*o.width+x)*4,v=
 window.__sigPut=(ser,roll,st,inv)=>{if(!ser||!roll||(!st&&!inv))return;Promise.all([clean(st),clean(inv)]).then(([a,b])=>{if(!a&&!b)return;const S=J('sig_store'),k=ser+'|'+(+roll||roll);S[k]=Object.assign({},S[k],a?{st:a}:{},b?{inv:b}:{});try{localStorage.setItem('sig_store',JSON.stringify(S))}catch(_){}})};
 const sigOf=async r=>{let o={};try{Object.assign(o,window.__sigOf&&__sigOf(r.ser,r.roll))}catch(_){}
  const id=String(r.id);if(id.startsWith('md:')){let L=[];try{L=JSON.parse(localStorage.getItem('mdscans'))||[]}catch(_){}const s=L.find(x=>'md:'+x.id==id);if(s){if(s.cand)o.st=s.cand;if(s.inv)o.inv=s.inv}}
- Object.assign(o,J('sig_store')[r.ser+'|'+(+r.roll||r.roll)],r.sig);return{st:await clean(o.st),inv:await clean(o.inv),head:await clean(o.head),exm:await clean(o.exm)}};
+ Object.assign(o,J('sig_store')[r.ser+'|'+(+r.roll||r.roll)],window.__scanSig?__scanSig(r,r.ser).sig:{},r.sig);return{st:await clean(o.st),inv:await clean(o.inv),head:await clean(o.head),exm:await clean(o.exm)}};
 window.__sigFill=(root,R)=>Promise.all($$('[data-exsig]',root).map(async el=>{const g=await sigOf(R[+el.dataset.exsig]),d=el.querySelectorAll(':scope>div');const bcEl=el.querySelector(':scope>svg'),own=i=>{const im=d[i]&&d[i].querySelector('img');return im?im.src:''};g.exm=g.exm||own(0);g.st=g.st||own(d.length-1);el.style.display='block';el.innerHTML='<table style="table-layout:fixed;margin:3px 0 0;width:100%"><tr>'+[['st','শিক্ষার্থী'],['inv','ইনভিজিলেটর'],['head','হেড ইনভিজিলেটর'],['exm','পরীক্ষক']].map(([k,l])=>'<td style="vertical-align:bottom;height:13mm">'+(g[k]?'<img src="'+g[k]+'" style="max-height:9mm;max-width:100%">':'')+'<div style="border-top:1px solid #000;font-size:.85em">'+l+'</div></td>').join('')+'</tr></table>';if(bcEl){bcEl.style.cssText='display:block;margin:2px auto 0';el.appendChild(bcEl)}}));
 /* ---- বহু-বিষয় বিস্তারিত এন্ট্রি ---- */
 const SUBS=['বাংলা ১ম পত্র','বাংলা ২য় পত্র','ইংরেজি ১ম পত্র','ইংরেজি ২য় পত্র','পদার্থবিজ্ঞান','রসায়ন','জীববিজ্ঞান','উচ্চতর গণিত','সাধারণ গণিত','আইসিটি','সাধারণ জ্ঞান','ইংরেজি (ভর্তি)','মানবিক গুণাবলি','মানসিক দক্ষতা','হিসাববিজ্ঞান','ব্যবস্থাপনা','ফিন্যান্স','অর্থনীতি','পৌরনীতি','ইতিহাস','ভূগোল','ধর্ম শিক্ষা'];
