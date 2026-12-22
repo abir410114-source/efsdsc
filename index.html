@@ -17,7 +17,7 @@ try{var ls=window.localStorage,K=[];for(var i=0;i<ls.length;i++)K.push(ls.key(i)
 (function(){
 var P=Storage.prototype,gi=P.getItem,si=P.setItem,ri=P.removeItem,ky=P.key,ld=Object.getOwnPropertyDescriptor(P,'length');
 var LS;try{LS=window.localStorage;LS.length}catch(e){return}
-var BIG=function(k){return /^(mhq_img|qimg|uo_img|mp_img|omr_scan)$|^ef_font_/.test(k)};
+var BIG=function(k){return /^(mhq_img|qimg|uo_img|mp_img|omr_scan|sig_store)$|^ef_font_/.test(k)};
 var mem=new Map(),touched=new Set(),subs=[],db=null,loaded=false,last=Promise.resolve(),warned=false;
 function native(){var a=[],n=ld.get.call(LS);for(var i=0;i<n;i++)a.push(ky.call(LS,i));return a}
 function warn(){if(warned)return;warned=true;alert('ছবি সেভ করা যায়নি। ডিভাইসের জায়গা বা ব্রাউজার সেটিং দেখুন (Private/Incognito মোড বন্ধ রাখুন)।')}
@@ -10929,20 +10929,30 @@ const nameOf=roll=>stu(roll).nameBn||stu(roll).nameEn||'—';
 const R1=x=>Math.round(x*100)/100;
 const passMark=()=>+(($('mk_pass')||{}).value)||40;
 function log(roll,type,R){const a=lg('ms_log',[]),ids=R.map(r=>r.id),key=roll+'|'+type+'|'+ids.join();const i=a.findIndex(x=>x.roll+'|'+x.type+'|'+x.ids.join()==key);if(i>=0)a.splice(i,1);a.unshift({id:Date.now().toString(36),t:Date.now(),roll,type,ids,pass:passMark()});try{localStorage.setItem('ms_log',JSON.stringify(a.slice(0,500)))}catch(_){}}
+async function msExtra(root,R){if(window.__big)await window.__big.ready;
+ root.querySelectorAll('[data-msx]').forEach(el=>{const r=R[+el.dataset.msx],id=String(r.id),g={};let x=null;
+  try{x=X().EX().find(y=>'ex:'+y.id==id||y.id==id)}catch(_){}
+  const ser=(x&&x.serial)||r.ser||'';
+  try{if(window.__sigOf)Object.assign(g,__sigOf(ser,r.roll))}catch(_){}
+  Object.assign(g,lg('sig_store',{})[ser+'|'+(+r.roll||r.roll)]);
+  if(id.startsWith('md:')){const m=lg('mdscans',[]).find(z=>'md:'+z.id==id);if(m){if(m.cand)g.st=m.cand;if(m.inv)g.inv=m.inv}}
+  Object.assign(g,(x&&x.sig)||{},r.sig);
+  const q=(r.qs||[]).map((q,i)=>`<span style="display:inline-block;min-width:11mm;border:1px solid #000;margin:-1px 0 0 -1px;text-align:center">${X().bn(q.no||i+1)} ${q.r=='C'?'✓':q.r=='B'?'—':'✗'}</span>`).join('');
+  el.innerHTML=(q?`<div style="padding:3px;font-size:8pt">${q}<div>✓ সঠিক · ✗ ভুল · — স্কিপ</div></div>`:'')+'<table><tr>'+[['st','শিক্ষার্থী'],['inv','ইনভিজিলেটর'],['head','হেড ইনভিজিলেটর'],['exm','পরীক্ষক']].map(([k,l])=>`<td style="height:13mm;vertical-align:bottom">${g[k]?`<img src="${g[k]}" style="max-width:100%;max-height:9mm;filter:grayscale(1) contrast(1.6)"><br>`:''}${l}</td>`).join('')+'</tr></table>'})}
 function goMk(roll){X().openTab('mk');const i=$('mk_roll');if(i){i.value=roll;$('mk_find').click()}}
 function simple(roll,R,pass){const S=X(),b=S.bn,f=S.f2,e=S.esc,st=stu(roll),inst=(window.__mp&&__mp.cfg.inst)||'EMD FOUNDATION SKILLS DEVELOPMENT SCHOOL AND COLLEGE, RAJSHAHI';
  pass=pass||passMark();let got=0,full=0;
  const boxes=R.map((r,i)=>{got+=+r.score||0;full+=+r.full||0;const v=S.verdict(r,pass),q=r.hasQ,neg=q||r.negLoss;
   const c=[['প্রশ্ন',q?b(r.n):'—'],['সঠিক',q?b(r.c):'—'],['ভুল',q?b(r.w):'—'],['স্কিপ',q?b((+r.b||0)+(+r.m||0)):'—'],['নেগেটিভ',neg?b(f(r.negLoss||0)):'—'],['নেগেটিভ ছাড়া',neg?b(f(r.score+(r.negLoss||0))):'—'],['প্রাপ্ত',b(f(r.score))],['পূর্ণমান',b(f(r.full))],['শতকরা',r.full?b(f(R1(r.score/r.full*100)))+'%':'—'],['ফলাফল',v.abs?'অনুপস্থিত':v.ok?'পাস':'ফেল']];
   let t='';for(let k=0;k<c.length;k+=5)t+='<tr>'+c.slice(k,k+5).map(x=>`<td>${x[0]}</td>`).join('')+'</tr><tr>'+c.slice(k,k+5).map(x=>`<td><b>${x[1]}</b></td>`).join('')+'</tr>';
-  return`<div class="msex"><b>${b(i+1)}. ${e(r.exam)}</b><small>${b(S.dstr(r.ts))}${r.sub?' · '+e(r.sub):''}${r.pt?' · '+e(r.pt):''}${r.set?' · সেট '+e(r.set):''}${r.ch?'<br>'+e(r.ch):''}</small><table>${t}</table></div>`}).join('');
+  return`<div class="msex"><b>${b(i+1)}. ${e(r.exam)}</b><small>${b(S.dstr(r.ts))}${r.sub?' · '+e(r.sub):''}${r.pt?' · '+e(r.pt):''}${r.set?' · সেট '+e(r.set):''}${r.ch?'<br>'+e(r.ch):''}</small><table>${t}</table><div data-msx="${i}"></div></div>`}).join('');
  const pct=full?got/full*100:0,ok=pct>=pass;
  $('srout').innerHTML=`<div class="bar msprint" style="justify-content:center"><button type="button" class="msbtn" onclick="window.print()">🖨 প্রিন্ট / PDF সেভ</button></div><div class="mssheet"><h2>${e(inst)}</h2><div class="sub">মার্কশিট</div>
  <div class="msst"><div>নাম: <b>${e(nameOf(roll))}</b><br>রোল: <b>${e(roll)}</b></div><div class="ph">${st.photo?`<img src="${st.photo}">`:'ছবি'}</div></div>
  <div class="msgrid">${boxes}</div>
  <div class="mssum"><div>গড় নম্বর<b>${b(f(R1(got/R.length)))} / ${b(f(R1(full/R.length)))}</b></div><div>গড় শতকরা<b>${b(f(R1(pct)))}%</b></div><div>ফলাফল (পাস ${b(pass)}%)<b>${ok?'পাস':'ফেল'}</b></div></div>
  <div class="mssg"><span>শ্রেণি শিক্ষক</span><span>অধ্যক্ষ / Principal</span></div></div>`;
- document.body.dataset.mode='sr';S.setPage('@page{size:A4 portrait;margin:10mm}');setTimeout(()=>$('srout').scrollIntoView({behavior:'smooth'}),100)}
+ msExtra($('srout'),R);document.body.dataset.mode='sr';S.setPage('@page{size:A4 portrait;margin:10mm}');setTimeout(()=>$('srout').scrollIntoView({behavior:'smooth'}),100)}
 async function make(type,roll,R,pass){if(!R.length)return alert('অন্তত একটি পরীক্ষা বাছাই করুন');
  if(window.__ms2){__ms2(type,roll,R,pass||passMark(),{S:X(),st:stu(roll),name:nameOf(roll)});log(roll,type,R);return}
  if(type=='simple'){simple(roll,R,pass);log(roll,type,R)}
