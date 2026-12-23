@@ -979,11 +979,101 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&iv)
 <label>ফন্ট<select id="en_ff"><option value="mix">Times New Roman + Kalpurush</option><option value="kal">Kalpurush</option><option value="tnr">Times New Roman</option><option value="sol">SolaimanLipi</option><option value="noto">Noto Sans Bengali</option><option value="ari">Arial</option></select></label><label>ফন্ট সাইজ (pt) — তালিকা থেকে বাছুন বা নিজে লিখুন<span style="display:flex;gap:4px;align-items:center;flex-wrap:wrap"><select id="en_fsp" style="max-width:110px"><option value="8">৮</option><option value="9">৯</option><option value="9.5">৯.৫</option><option value="10">১০</option><option value="10.5">১০.৫</option><option value="11">১১</option><option value="11.5">১১.৫</option><option value="12">১২</option><option value="13">১৩</option><option value="14">১৪</option><option value="16">১৬</option><option value="c">কাস্টম…</option></select><button type="button" id="en_fsm" title="০.৫ কমান">−</button><input id="en_fs" type="number" step="0.1" min="6" max="30" value="11" style="width:72px"><button type="button" id="en_fsa" title="০.৫ বাড়ান">+</button><button type="button" id="en_fsg">এই সাইজে আবার তৈরি করো</button></span></label><label>লোগোর উচ্চতা (মিমি)<input id="en_lh" type="number" value="10"></label><label>আপনার লোগো (ঐচ্ছিক; দিলে মূল লোগোর বদলে বসবে)<input type="file" id="en_lgf" accept="image/*"></label><label>লোগোর বরাদ্দ প্রস্থ (মিমি)<input id="en_lw" type="number" value="40"></label><label>কাস্টম লোগো<button type="button" id="en_lgx">মুছে মূল লোগোতে ফিরুন</button></label><label>ফ্রন্ট পেজের ফন্ট সাইজ (pt)<input id="en_ffs" type="number" step="0.1" value="11"></label></div>
 <div class="bar"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="en_lg" checked>প্রতিষ্ঠানের লোগো দেখাও</label><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="en_sq" checked>প্রশ্নের ক্রম শাফল করো</label><label style="flex-direction:row;gap:6px;align-items:center;color:inherit"><input type="checkbox" id="en_ka" checked>সেট A মূল ক্রমে রাখো</label></div>
 <details><summary>ফ্রন্ট পেজের নির্দেশনা (সম্পাদনযোগ্য; {N} = প্রশ্ন সংখ্যা, __…__ = আন্ডারলাইন, **…** = গাঢ়)</summary><textarea id="en_ins" style="min-height:220px"></textarea><div class="bar"><button type="button" data-e="enIns0">মূল লেখা ফেরান</button></div></details>
+<div id="en_upbox" style="margin-top:10px;border:1px dashed #ff6a00;border-radius:10px;padding:10px"><b>📂 তৈরি প্রশ্নপত্র আপলোড (PDF অথবা HTML)</b><div class="note">ফাইলের প্রশ্নগুলো 1, 2, 3 ক্রমে চিত্রসহ নিচে বসে যাবে; প্রতি পৃষ্ঠায় উপরে বাছাই করা সংখ্যক প্রশ্ন ও উত্তরের ফাঁকা জায়গা থাকবে।</div><input type="file" id="en_upf" accept=".pdf,.html,.htm,application/pdf,text/html"><small id="en_upst" style="display:block;margin-top:4px"></small><div id="en_upprev"></div><details id="en_mpbox" style="margin-top:8px" open><summary><b>✨ মাস্টার প্রম্পট — যেকোনো AI-তে কপি করে দিন</b></summary><div class="bar"><button type="button" class="p" data-up="pdf">📋 PDF প্রম্পট কপি</button><button type="button" class="p" data-up="html">📋 HTML প্রম্পট কপি</button></div><details style="margin:6px 0"><summary>PDF মাস্টার প্রম্পট দেখুন</summary><textarea id="en_mp_pdf" style="min-height:260px;width:100%;box-sizing:border-box" spellcheck="false">তুমি বুয়েট ভর্তি পরীক্ষার একজন অভিজ্ঞ প্রশ্নকর্তা। নিচের তথ্য অনুযায়ী একটি লিখিত প্রশ্নপত্র তৈরি করো।
+
+【আমার তথ্য — এখানে পূরণ করব】
+বিষয় ও অধ্যায়: ______
+টপিক: ______
+মোট প্রশ্ন: 20টি | প্রতিটির মান: 10 | সময়: 3 ঘণ্টা
+নোট/বই: (যদি ফাইল সংযুক্ত থাকে, আগে সব পৃষ্ঠা পড়ে হট টপিক বের করবে)
+
+【প্রশ্নের মান】
+১. নোট সংযুক্ত থাকলে সর্বোচ্চ 5টি প্রশ্ন নোট থেকে হুবহু নেবে, বাকিগুলো একই ধারণার আলোকে নতুন। প্রতিটি হট টপিক থেকে প্রশ্ন থাকবে।
+২. কঠিনতার মিশ্রণ: 2-3টি সহজ, অধিকাংশ মধ্যম, 3-4টি ট্রিকি, 2-3টি গভীর চিন্তার, 1-2টি অত্যন্ত চ্যালেঞ্জিং।
+৩. দক্ষ শিক্ষার্থী প্রতিটি উত্তর 5-8 লাইনে করতে পারবে।
+৪. চিত্র দেবে শুধু যেখানে চিত্র ছাড়া প্রশ্ন বোঝা যায় না (লেখচিত্র, জটিল কপিকল/ব্লক বিন্যাস, বর্তনী, জ্যামিতিক আকৃতি ইত্যাদি)। লেখা পড়ে চিত্র কল্পনা করা গেলে চিত্র দেবে না।
+৫. চিত্র ছাড়া প্রশ্নে সব দিক, ক্রম ও মান লেখাতেই স্পষ্ট থাকবে। চিত্রের সব মান লেখার সাথে মিলবে।
+৬. বানানোর পর প্রতিটি প্রশ্ন নিজে সমাধান করে তথ্যের যথেষ্টতা ও উত্তরের সঠিকতা যাচাই করবে।
+৭. প্রশ্নপত্রে কঠিনতার ট্যাগ, সূত্র/পৃষ্ঠা নম্বর, সমাধান বা উত্তর থাকবে না। উত্তরমালা চাইলে আলাদাভাবে দেবে, প্রশ্নপত্রের ফাইলে নয়।
+
+【আউটপুট: PDF ফাইল — নিচের ফরম্যাট হুবহু মানবে (আমার ওয়েবসাইট এই ফাইল থেকে প্রশ্ন কেটে নেয়)】
+• A4, পোর্ট্রেট, এক কলাম (দুই কলাম নিষেধ), সাদা-কালো, চারদিকে প্রায় 15 mm মার্জিন।
+• ফন্ট: বাংলা Kalpurush, ইংরেজি ও সংখ্যা Times New Roman, প্রায় 11 pt। বাংলা যুক্তাক্ষর সঠিকভাবে বসবে (XeLaTeX/LuaLaTeX-HarfBuzz বা ব্রাউজার দিয়ে PDF করবে; reportlab-এ বাংলা লিখবে না)।
+• টেক্সট নির্বাচনযোগ্য হবে — পুরো পৃষ্ঠার ছবি বা স্ক্যান নয়।
+• প্রথম প্রশ্নের উপরে শিরোনাম, বিষয়, সময়, পূর্ণমান। নির্দেশনা অনুচ্ছেদ আকারে, কোনো ক্রমিক নম্বর ছাড়া।
+• প্রতিটি প্রশ্ন শুরু হবে “১।”, “২।”, “৩।” … দিয়ে, একটানা ক্রমে, সব একই বাম মার্জিনে। নম্বরটি আলাদা কলামে থাকবে (hanging indent)।
+• প্রশ্নের উপ-অংশ (a), (b), (c) একটু ভিতরে; অন্য কোনো লাইন “1.” বা “১।” দিয়ে শুরু হবে না।
+• মান ডান পাশে।
+• চিত্র সংশ্লিষ্ট প্রশ্নের লেখার ঠিক নিচে, মাঝখানে, পরের প্রশ্ন নম্বরের আগে।
+• একটি প্রশ্ন (চিত্রসহ) দুই পৃষ্ঠায় ভাগ হবে না। অংশের শিরোনাম দেবে না।
+• পৃষ্ঠা নম্বর একেবারে নিচে (ফুটারে)। শেষ প্রশ্নের পরে “— সমাপ্ত —”।
+ফাইলটি ডাউনলোডযোগ্য PDF হিসেবে দাও। PDF বানাতে না পারলে সেটা জানিয়ে HTML ফাইল দেবে।
+</textarea></details><details style="margin:6px 0"><summary>HTML মাস্টার প্রম্পট দেখুন</summary><textarea id="en_mp_html" style="min-height:260px;width:100%;box-sizing:border-box" spellcheck="false">তুমি বুয়েট ভর্তি পরীক্ষার একজন অভিজ্ঞ প্রশ্নকর্তা। নিচের তথ্য অনুযায়ী একটি লিখিত প্রশ্নপত্র তৈরি করো।
+
+【আমার তথ্য — এখানে পূরণ করব】
+বিষয় ও অধ্যায়: ______
+টপিক: ______
+মোট প্রশ্ন: 20টি | প্রতিটির মান: 10 | সময়: 3 ঘণ্টা
+নোট/বই: (যদি ফাইল সংযুক্ত থাকে, আগে সব পৃষ্ঠা পড়ে হট টপিক বের করবে)
+
+【প্রশ্নের মান】
+১. নোট সংযুক্ত থাকলে সর্বোচ্চ 5টি প্রশ্ন নোট থেকে হুবহু নেবে, বাকিগুলো একই ধারণার আলোকে নতুন। প্রতিটি হট টপিক থেকে প্রশ্ন থাকবে।
+২. কঠিনতার মিশ্রণ: 2-3টি সহজ, অধিকাংশ মধ্যম, 3-4টি ট্রিকি, 2-3টি গভীর চিন্তার, 1-2টি অত্যন্ত চ্যালেঞ্জিং।
+৩. দক্ষ শিক্ষার্থী প্রতিটি উত্তর 5-8 লাইনে করতে পারবে।
+৪. চিত্র দেবে শুধু যেখানে চিত্র ছাড়া প্রশ্ন বোঝা যায় না (লেখচিত্র, জটিল কপিকল/ব্লক বিন্যাস, বর্তনী, জ্যামিতিক আকৃতি ইত্যাদি)। লেখা পড়ে চিত্র কল্পনা করা গেলে চিত্র দেবে না।
+৫. চিত্র ছাড়া প্রশ্নে সব দিক, ক্রম ও মান লেখাতেই স্পষ্ট থাকবে। চিত্রের সব মান লেখার সাথে মিলবে।
+৬. বানানোর পর প্রতিটি প্রশ্ন নিজে সমাধান করে তথ্যের যথেষ্টতা ও উত্তরের সঠিকতা যাচাই করবে।
+৭. প্রশ্নপত্রে কঠিনতার ট্যাগ, সূত্র/পৃষ্ঠা নম্বর, সমাধান বা উত্তর থাকবে না। উত্তরমালা চাইলে আলাদাভাবে দেবে, প্রশ্নপত্রের ফাইলে নয়।
+
+【আউটপুট: একটি HTML ফাইল — নিচের কাঠামো হুবহু মানবে (আমার ওয়েবসাইট এটি পড়ে প্রশ্ন বসায়)】
+&lt;!DOCTYPE html&gt;
+&lt;html lang="bn"&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;title&gt;প্রশ্নপত্র&lt;/title&gt;
+&lt;style&gt;
+body{font-family:'Times New Roman',Kalpurush,serif;max-width:720px;margin:20px auto;color:#000}
+.emd-q{margin:0 0 18px}
+.emd-part{display:flex;justify-content:space-between}
+svg{display:block;margin:6px auto;max-width:100%}
+&lt;/style&gt;
+&lt;script&gt;window.MathJax={tex:{inlineMath:[['$','$']]}}&lt;/script&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;header data-time="3 ঘণ্টা" data-full="200"&gt;&lt;h2&gt;শিরোনাম&lt;/h2&gt;&lt;p&gt;বিষয় | সময় | পূর্ণমান&lt;/p&gt;&lt;/header&gt;
+
+&lt;section class="emd-q" data-no="1" data-marks="10"&gt;
+  &lt;p&gt;প্রশ্নের লেখা; সমীকরণ $F = ma$ আকারে।&lt;/p&gt;
+  &lt;svg viewBox="0 0 600 220" xmlns="http://www.w3.org/2000/svg"&gt;
+    &lt;line x1="60" y1="180" x2="540" y2="180" stroke="#000" stroke-width="2"/&gt;
+    &lt;rect x="120" y="140" width="80" height="40" fill="none" stroke="#000" stroke-width="2"/&gt;
+    &lt;text x="160" y="166" font-size="16" text-anchor="middle"&gt;5 kg&lt;/text&gt;
+  &lt;/svg&gt;
+  &lt;div class="emd-part" data-marks="5"&gt;(a) প্রথম অংশ&lt;/div&gt;
+  &lt;div class="emd-part" data-marks="5"&gt;(b) দ্বিতীয় অংশ&lt;/div&gt;
+&lt;/section&gt;
+
+&lt;section class="emd-q" data-no="2" data-marks="10"&gt;
+  &lt;p&gt;চিত্র ছাড়া প্রশ্ন।&lt;/p&gt;
+&lt;/section&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+
+নিয়ম:
+• প্রতিটি প্রশ্ন একটি করে &lt;section class="emd-q"&gt;; data-no 1 থেকে একটানা। প্রশ্নের লেখায় ক্রমিক নম্বর লিখবে না (ওয়েবসাইট নিজে বসায়)।
+• চিত্র কেবল inline &lt;svg&gt; (viewBox-সহ, প্রস্থ 600 ধরে)। রং ও রেখা অ্যাট্রিবিউটে দেবে (fill, stroke), CSS class দিয়ে নয়। সাদা-কালো। লেবেল যেন রেখার উপর না পড়ে।
+• SVG-এর ভিতরের লেখায় $…$ ব্যবহার করবে না; সাধারণ অক্ষর ও Unicode (θ, ², ⁻¹) লিখবে।
+• বাইরের কোনো ছবি বা লিংক নয়।
+• $ চিহ্ন শুধু সমীকরণের জন্য।
+• উপ-অংশের মান data-marks-এ দেবে, আলাদা করে লেখায় লিখবে না।
+সম্পূর্ণ ফাইলটি ডাউনলোডযোগ্য .html হিসেবে (না পারলে একটি কোড ব্লকে পুরোটা) দাও, কোনো অংশ বাদ না দিয়ে।
+</textarea></details><div class="note">প্রম্পটের “আমার তথ্য” অংশ পূরণ করুন, AI থেকে ফাইলটি নামিয়ে উপরে আপলোড করুন।</div></details></div>
 <label style="margin-top:8px">প্রশ্ন — প্রতিটি আলাদা প্রশ্ন “1.”, “2.”… দিয়ে শুরু করুন; একই প্রশ্নের উপ-অংশ (a) (b) বা A. B. আকারে লিখুন; বাংলা অংশ নিচের লাইনে<textarea id="en_text" style="min-height:240px"></textarea></label>
 <div class="note">সমীকরণ যেকোনো ফরম্যাটে (LaTeX, Unicode, ChatGPT কপি) পেস্ট করুন — স্বয়ংক্রিয় রূপান্তর হয় (“প্রশ্নপত্র তৈরি” ট্যাবের রূপান্তর টিক এখানেও কাজ করে)।</div>
 <div id="en_eqbar" class="bar"></div><div class="bar"><button type="button" data-e="enSample">নমুনা প্রশ্ন</button><button type="button" data-e="enConv">পুরো লেখা রূপান্তর করো</button><button class="p" type="button" data-e="enGen">সেট তৈরি করো</button></div>
 <div class="bar" style="align-items:center;gap:8px;flex-wrap:wrap"><label style="flex-direction:row;gap:6px;align-items:center;color:inherit">কাগজ<select id="en_pz"><option value="A4">A4</option><option value="Legal" selected>Legal</option></select></label><button class="p" type="button" data-e="enPrt:full">🖨 ফ্রন্ট পেজ ও OMR সহ প্রিন্ট করুন</button><button class="p" type="button" data-e="enPrt:plain">🖨 ফ্রন্ট পেজ ও OMR ছাড়া প্রিন্ট করুন</button><button class="p" type="button" data-e="enQrAct">☁ প্রশ্নপত্র PDF QR-এ সক্রিয় করুন</button><small id="en_qst" style="display:block;margin-top:4px"></small></div><div class="note">“ছাড়া” অপশনে প্রথম পৃষ্ঠার উপরে ২–৩ লাইনের সংক্ষিপ্ত তথ্য ও ২টি প্রশ্ন থাকে। একটি প্রশ্ন পরের নম্বর (যেমন 2.) লেখা পর্যন্ত চলতে থাকে, প্রতিটি লাইন যেমন লিখেছেন তেমনই আসে।</div>
-<div id="en_res"></div><div id="en_cust" class="no-print" hidden></div><p class="note">কাগজ A4/Legal ও Portrait নিচের প্রিন্ট বার থেকে বদলান (এই ট্যাবে ঢুকলে Legal Portrait বসে)। ফ্রন্ট ও OMR পৃষ্ঠায় পৃষ্ঠা নম্বর নেই; প্রশ্নের পৃষ্ঠায় প্রতি পৃষ্ঠায় নির্বাচিত সংখ্যক বক্স এবং “Page n of N”।</p></fieldset>
+<div class="bar"><button type="button" data-up="pdf">📋 PDF মাস্টার প্রম্পট কপি</button><button type="button" data-up="html">📋 HTML মাস্টার প্রম্পট কপি</button><button type="button" data-up="go">⬆ আপলোড বক্সে যান</button></div><div id="en_res"></div><div id="en_cust" class="no-print" hidden></div><p class="note">কাগজ A4/Legal ও Portrait নিচের প্রিন্ট বার থেকে বদলান (এই ট্যাবে ঢুকলে Legal Portrait বসে)। ফ্রন্ট ও OMR পৃষ্ঠায় পৃষ্ঠা নম্বর নেই; প্রশ্নের পৃষ্ঠায় প্রতি পৃষ্ঠায় নির্বাচিত সংখ্যক বক্স এবং “Page n of N”।</p></fieldset>
 <datalist id="dl_exam_all"></datalist><datalist id="dl_subj"></datalist><datalist id="dl_pt"></datalist><datalist id="dl_ch"></datalist>
 <script>(function(){const T=['দৈনিক','সাপ্তাহিক','পাক্ষিক','মাসিক','দ্বিমাসিক','ত্রৈমাসিক','চার মাসের','ষান্মাসিক (৬ মাসের)','নয় মাসের','বার্ষিক (১ বছরের)','২ বছরের','সাময়িক','প্রথম সাময়িক','দ্বিতীয় সাময়িক','নির্বাচনী','প্রাক-নির্বাচনী','চূড়ান্ত','মডেল','ফুল মডেল','মক','ফুল সিলেবাস','হাফ সিলেবাস','রিভিশন','এক্সট্রা','বিশেষ','ডায়াগনস্টিক','পূর্ব ভর্তি','বোর্ড স্ট্যান্ডার্ড','মেডিকেল','ডেন্টাল','বুয়েট স্টাইল','ভার্সিটি ভর্তি','গুচ্ছ ভর্তি','ক্যাডেট','অলিম্পিয়াড','বিষয়ভিত্তিক','পত্রভিত্তিক','টার্ম ফাইনাল','মিড টার্ম','স্পিড','টাইম-বাউন্ড'],K=['পরীক্ষা','টেস্ট','মডেল টেস্ট','কুইজ','অ্যাসেসমেন্ট','প্র্যাকটিস টেস্ট'];const ch=['১ অধ্যায়ভিত্তিক','২ অধ্যায়ভিত্তিক','৩ অধ্যায়ভিত্তিক','৪ অধ্যায়ভিত্তিক','৫ অধ্যায়ভিত্তিক','অধ্যায়ভিত্তিক','টপিকভিত্তিক','পত্রভিত্তিক (১ম পত্র)','পত্রভিত্তিক (২য় পত্র)','বিষয়ভিত্তিক','ইউনিটভিত্তিক','সেকশনভিত্তিক','ক্লাস টেস্ট','পপ কুইজ','ইউনিট টেস্ট','চ্যাপ্টার টেস্ট','লাইভ এক্সাম','ওপেন এক্সাম','সেমিস্টার ফাইনাল','মিড টার্ম','ফাইনাল','কম্পিটিটিভ','বুয়েট স্টাইল','CKRUET স্টাইল','জিএসটি স্টাইল','ভর্তি পরীক্ষা প্রস্তুতি','প্রকৌশল ভর্তি মডেল টেস্ট','ইঞ্জিনিয়ারিং ভর্তি মডেল টেস্ট','ইঞ্জিনিয়ারিং ভর্তি প্রস্তুতি — মডেল টেস্ট','লিখিত পরীক্ষা','MCQ পরীক্ষা','সৃজনশীল পরীক্ষা','মিশ্র (MCQ + লিখিত)','পুনঃপরীক্ষা','ক্যাচ-আপ পরীক্ষা'];let o=[];T.forEach(t=>K.forEach(k=>o.push(t+' '+k)));ch.forEach(c=>{o.push(c);o.push(c+' পরীক্ষা');o.push(c+' মডেল টেস্ট')});const w=(id,a)=>{const d=document.getElementById(id);if(d)d.innerHTML=a.map(x=>'<option value="'+x.replace(/"/g,'&quot;')+'">').join('')};w('dl_exam_all',o);w('dl_subj',['পদার্থবিজ্ঞান','রসায়ন']);w('dl_pt',['১ম পত্র','২য় পত্র','১ম ও ২য় পত্র','সম্পূর্ণ সিলেবাস']);w('dl_ch',['অধ্যায় ১','অধ্যায় ২','অধ্যায় ৩','অধ্যায় ৪','অধ্যায় ৫','অধ্যায় ১–২','অধ্যায় ১–৩','অধ্যায় ১–৪','অধ্যায় ১–৫','অধ্যায় ৬–১০','সকল অধ্যায়']);})();</script>
 <script>(function(){
@@ -1558,7 +1648,7 @@ let sel=null,drag=null;
 if(!document.getElementById('cm-css')){const st=document.createElement('style');st.id='cm-css';st.textContent='@keyframes cmf{from{opacity:0}to{opacity:1}}@keyframes cmb{from{opacity:0;transform:translateY(24px) scale(.95)}to{opacity:1;transform:none}}.cm-ov{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);animation:cmf .25s ease both}.cm-box{width:min(1040px,95vw);max-height:90vh;overflow:auto;background:var(--bg,#fff);color:var(--fg,#111);border:1px solid #8886;border-radius:16px;padding:16px 18px;box-shadow:0 24px 70px rgba(0,0,0,.35);animation:cmb .38s cubic-bezier(.2,.8,.2,1) both}.cm-box h3{margin:0 0 4px;font-size:20px}.cm-tb{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.cm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.cm-pg{border:1.5px solid #8888;border-radius:12px;padding:8px;min-height:90px;background:rgba(128,128,128,.06)}.cm-pg.over{border-color:#ff6a00;background:rgba(255,106,0,.10)}.cm-ph{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:700;margin-bottom:6px;font-size:14px}.cm-ph span button{padding:0 9px;margin-left:3px}.cm-chip{display:flex;gap:6px;align-items:baseline;padding:5px 8px;margin:4px 0;border:1px solid #8886;border-radius:8px;background:var(--bg,#fff);cursor:grab;font-size:13px;user-select:none}.cm-chip b{flex:none;min-width:1.8em}.cm-chip.sel{outline:2px solid #ff6a00}.cm-chip.dg{opacity:.35}.cm-chip span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.cm-empty{opacity:.6;font-size:13px;padding:10px;text-align:center}';document.head.appendChild(st)}
 const ov=document.createElement('div');ov.className='cm-ov no-print';ov.innerHTML='<div class="cm-box"></div>';document.body.appendChild(ov);const box=ov.firstChild,prevBody=document.body.style.overflow;document.body.style.overflow='hidden';
 const x2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const prev=i=>x2(((ENQ[i].blocks[0]||{}).x||'').replace(/\$|\\\(|\\\)|\\[a-zA-Z]+/g,' ').replace(/\s+/g,' ').trim().slice(0,48));
+const prev=i=>x2(((ENQ[i].blocks[0]||{}).t=='up'?'📎 ফাইলের প্রশ্ন':(ENQ[i].blocks[0]||{}).x||'').replace(/\$|\\\(|\\\)|\\[a-zA-Z]+/g,' ').replace(/\s+/g,' ').trim().slice(0,48));
 const close=()=>{ov.remove();document.body.style.overflow=prevBody;document.removeEventListener('keydown',kd)},kd=e=>{if(e.key=='Escape')close()};document.addEventListener('keydown',kd);
 function tidy(){pages=pages.filter(a=>a.length);if(!pages.length)pages=[[]]}
 function mv(q,pi,atq,after){pages.forEach(a=>{const k=a.indexOf(q);if(k>=0)a.splice(k,1)});const T=pages[pi];let at=T.length;if(atq!=null&&atq!==q){const k=T.indexOf(atq);if(k>=0)at=k+(after?1:0)}T.splice(at,0,q)}
@@ -1584,7 +1674,7 @@ const q=drag;drag=null;mv(q,pi,atq,after);sel=null;tidy();draw()});
 ov.addEventListener('mousedown',e=>{if(e.target===ov)close()})}
 const ev=id=>$('#'+id).value.trim();
 function enOpen(){if(!enInit){enInit=true;$('#sz').value='Legal';$('#or').value='portrait';paper();if(!$('#en_ins').value)$('#en_ins').value=ENINS;if(!$('#en_text').value)$('#en_text').value=ENDEMO}}
-const enBlk=s=>/^\(?([a-dA-Dক-ঘ]|[ivxIVX]+)[.)]\s*/.test(s)?{t:'sub',x:s}:{t:'p',x:s};
+const enBlk=s=>/^⟦ফাইল-[0-9a-z]+⟧$/.test(s)?{t:'up',id:s.slice(6,-1)}:/^\(?([a-dA-Dক-ঘ]|[ivxIVX]+)[.)]\s*/.test(s)?{t:'sub',x:s}:{t:'p',x:s};
 function enParse(text){const t=normQ(text,$('#qp_cv')?$('#qp_cv').checked:true),qs=[];let c=null;
 t.split('\n').forEach(l=>{const s=l.trim();let m=s.match(/^(?:Q|প্রশ্ন|Question)\s*[-.]?\s*([0-9০-৯]+)\s*[.:)।]?\s*(.*)$/i)||s.match(/^([0-9০-৯]+)\s*[.)।]\s+(.*)$/);
 if(m&&(qs.length==0||bnN(m[1])==qs.length+1)){c={n:qs.length+1,blocks:[]};qs.push(c);if(m[2])c.blocks.push(enBlk(m[2]));return}
@@ -1652,10 +1742,10 @@ txt(9,308,150,4.5,e(qid.replace(/\|/g,' · ')),'font:400 5.8pt Arial,sans-serif'
 P.push(`<div class="eo-qr" data-qr="${e(qid)}" style="position:absolute;left:159mm;top:287mm;width:26mm;height:26mm"></div>`);
 let sc=1;try{if(typeof DIM!='undefined'){const sz=($('#sz')||{}).value||'Legal',or=($('#or')||{}).value||'portrait';let[pw,ph]=DIM[sz]||DIM.Legal;if(or=='landscape')[pw,ph]=[ph,pw];sc=Math.min(.86,(pw-18)/G.W,(ph-14.6)/G.H)}}catch(_){}
 return`<div class="enp eo eo2"><div style="width:${(G.W*sc).toFixed(2)}mm;height:${(G.H*sc).toFixed(2)}mm;margin:0 auto"><div class="eo2b" style="width:${G.W}mm;height:${G.H}mm;transform:scale(${sc.toFixed(4)});transform-origin:0 0">${P.join('')}</div></div></div>`}
-function enQPage(o,P,qs,pn,pages,pi){const hd=(ENMODE=='plain'&&pn==1)?`<div class="eq-sum"><b>${e(o.org)}</b> — <b>${e(o.exam)}</b>${o.cap?' ('+e(o.cap)+')':''}<br>${[...DET('en'),o.date,o.full?'পূর্ণ নম্বর : '+o.full:'',o.time?'সময় : '+o.time:'','সেট : '+P.lab,'সিরিয়াল : '+P.ser,'মোট প্রশ্ন : '+BN(P.qs.length)+'টি'].filter(Boolean).map(x=>e(x)).join(' &nbsp;|&nbsp; ')}</div>`:'';const slots=qs.map(q=>{const no=o.nm=='bn'?BN(q.pos):q.pos,body=q.blocks.map(b=>b.t=='gap'?'<div class="gp"></div>':`<p class="${b.t=='sub'?'sub':''}">${qfm(e(qat(b.x)))}</p>`).join('');
+function enQPage(o,P,qs,pn,pages,pi){const hd=(ENMODE=='plain'&&pn==1)?`<div class="eq-sum"><b>${e(o.org)}</b> — <b>${e(o.exam)}</b>${o.cap?' ('+e(o.cap)+')':''}<br>${[...DET('en'),o.date,o.full?'পূর্ণ নম্বর : '+o.full:'',o.time?'সময় : '+o.time:'','সেট : '+P.lab,'সিরিয়াল : '+P.ser,'মোট প্রশ্ন : '+BN(P.qs.length)+'টি'].filter(Boolean).map(x=>e(x)).join(' &nbsp;|&nbsp; ')}</div>`:'';const slots=qs.map(q=>{const no=o.nm=='bn'?BN(q.pos):q.pos,body=q.blocks.map(b=>b.t=='up'?enUpHTML(b.id):b.t=='gap'?'<div class="gp"></div>':`<p class="${b.t=='sub'?'sub':''}">${qfm(e(qat(b.x)))}</p>`).join('');
 return`<div class="eq-slot"><div class="eq-hd"><div class="eq-qr" data-qr="${e(['EFSDSC','ENG',P.ser,P.lab,q.uid].join('|'))}"></div><div class="eq-id"><div>P-${String(pn).padStart(2,'0')}_Q-${String(q.pos).padStart(2,'0')}</div><small>${q.uid}</small></div><svg class="eq-bc" data-bc="${q.uid}"></svg></div><div class="eq-box"><div class="eq-mk">নম্বর : ${o.nm=='bn'?BN(o.mk):o.mk}</div>${qiTop(q,'en')}<div class="eq-in"><span class="eq-no">${no}.</span><div class="eq-tx">${body}</div></div>${qiBot(q,'en')}</div></div>`}).join('');
 return`<div class="enp eq">${hd}${slots}<div class="eq-pg">Page ${pn} of ${pages}</div></div>`}
-function enFit(){document.querySelectorAll('#mout .ensheet').forEach(s=>{const p=s.querySelector('.enp'),ob=s.querySelector('.eo2b');if(!p)return;
+function enFit(){enUpFit();document.querySelectorAll('#mout .ensheet').forEach(s=>{const p=s.querySelector('.enp'),ob=s.querySelector('.eo2b');if(!p)return;
 if(ob){const cs=getComputedStyle(s),mm=96/25.4,aw=s.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=s.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);if(aw>0&&ah>0){const sc=Math.min(.86,aw/(ENG.W*mm)*.985,ah/(ENG.H*mm)*.985),wr=ob.parentElement;ob.style.transform='scale('+sc.toFixed(4)+')';wr.style.width=(ENG.W*sc).toFixed(2)+'mm';wr.style.height=(ENG.H*sc).toFixed(2)+'mm'}return}
 let f=parseFloat(p.dataset.fs),g=0;while(p.scrollHeight>p.clientHeight+1&&g++<90&&f>3){f*=.97;p.style.fontSize=f.toFixed(2)+'pt'}
 s.querySelectorAll('.eq-box').forEach(b=>{let x=parseFloat(p.style.fontSize)||f,h=0;while((b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)&&h++<60&&x>3){x*=.97;b.style.fontSize=x.toFixed(2)+'pt'}})})}
@@ -1673,12 +1763,12 @@ $('#mout').innerHTML=`<div class="note no-print">${Sets.length} সেট × ${c
 document.querySelectorAll('#mout [data-qr]').forEach(d=>{try{new QRCode(d,{text:d.dataset.qr,width:110,height:110,correctLevel:QRCode.CorrectLevel.M})}catch(_){}});
 document.querySelectorAll('#mout svg[data-bc]').forEach(s=>{try{JsBarcode(s,s.dataset.bc,{format:'CODE128',displayValue:false,margin:0,height:34});if(s.classList.contains('eq-bc'))s.setAttribute('preserveAspectRatio','none')}catch(_){}});
 papers.forEach(P=>{try{JsBarcode('#'+P.bfId,P.ser+'-'+P.lab,{format:'CODE128',displayValue:false,margin:0,height:30});$('#'+P.bfId).setAttribute('preserveAspectRatio','none')}catch(_){}try{JsBarcode('#'+P.bcId,P.ser+'-'+P.lab,{format:'CODE128',displayValue:false,margin:0,height:30});$('#'+P.bcId).style.cssText='width:100%;height:100%'}catch(_){}});
-await mjx($('#mout'));enFit();$('#mout').scrollIntoView({behavior:'smooth'})}
+await mjx($('#mout'));await Promise.all([...document.querySelectorAll('#mout .up-fig')].map(i=>i.decode().catch(()=>{})));enFit();enUpAlign();$('#mout').scrollIntoView({behavior:'smooth'})}
 
 function enOpts(){return{cap:vq('en_cap'),org:vq('en_org')||'ইএমডি ফাউন্ডেশন স্কিল ডেভেলপমেন্ট স্কুল ও কলেজ, রাজশাহী',exam:vq('en_exam')||'ভর্তি পরীক্ষা প্রস্তুতি',date:dBn(vq('en_date')),full:vq('en_full'),time:vq('en_time'),nm:vq('en_nm'),mk:vq('en_mk')||'10',logo:$('#en_lg').checked}}
 /* শুধু প্রশ্নপত্র: সাদা-কালো A4, ২ কলাম, সর্বোচ্চ ফন্টে ২ পৃষ্ঠার মধ্যে (না হলে ৩) */
 async function enQpPages(S,o){const Q=window.__efQP;await Q.libs();try{await document.fonts.ready}catch(_){}
- const PWd=794,PHd=1123,items=S.qs.map((q,i)=>{const no=o.nm=='bn'?BN(i+1):i+1,body=q.blocks.map(b=>b.t=='gap'?'<div style="height:.45em"></div>':`<p style="margin:.12em 0;${b.t=='sub'?'padding-left:1.2em':''}">${qfm(e(qat(b.x)))}</p>`).join('');const d=document.createElement('div');d.style.cssText='break-inside:avoid;margin:0 0 .75em';d.innerHTML=`${qiTop(q,'en')}<div style="display:flex;gap:.45em"><b>${no}.</b><div style="flex:1;min-width:0">${body}</div></div>${qiBot(q,'en')}`;return d});
+ const PWd=794,PHd=1123,items=S.qs.map((q,i)=>{const no=o.nm=='bn'?BN(i+1):i+1,body=q.blocks.map(b=>b.t=='up'?enUpHTML(b.id):b.t=='gap'?'<div style="height:.45em"></div>':`<p style="margin:.12em 0;${b.t=='sub'?'padding-left:1.2em':''}">${qfm(e(qat(b.x)))}</p>`).join('');const d=document.createElement('div');d.style.cssText='break-inside:avoid;margin:0 0 .75em';d.innerHTML=`${qiTop(q,'en')}<div style="display:flex;gap:.45em"><b>${no}.</b><div style="flex:1;min-width:0">${body}</div></div>${qiBot(q,'en')}`;return d});
  const host=document.createElement('div');host.style.cssText='position:fixed;left:-10000px;top:0;background:#fff;visibility:visible!important;display:block!important;opacity:1!important';document.body.appendChild(host);
  const det=[...DET('en'),o.date,'পূর্ণ নম্বর : '+(o.full||BN(S.qs.length*(+o.mk||10))),o.time?'সময় : '+o.time:'','সেট : '+S.lab,'মোট প্রশ্ন : '+BN(S.qs.length)+'টি'].filter(Boolean).map(x=>e(x)).join(' &nbsp;|&nbsp; ');
  const head=`<div style="text-align:center;border-bottom:1.5px solid #000;padding-bottom:6px;margin-bottom:8px"><div style="display:flex;align-items:center;justify-content:center;gap:12px">${o.logo?`<img src="${(typeof L!=='undefined'&&L[0])||''}" style="height:46px">`:''}<div><div style="font-size:1.45em;font-weight:700;line-height:1.25">${e(o.org)}</div><div style="font-size:1.25em;font-weight:700">${e(o.exam)}${o.cap?' — '+e(o.cap):''}</div></div></div><div class="qpdet" style="font-size:.85em;margin-top:4px;white-space:nowrap">${det}</div></div>`;
@@ -6232,7 +6322,7 @@ function histFill(cb){const TC={h:'gen',i:'eng',j:'med',l:'uni'},SUBS=['পদ�
  const exam=(e.title||v('ua_exam')||v('qp_ttl')||v('md_title')||'পূর্বের সংরক্ষিত').slice(0,70),chap=Object.keys(I).filter(k=>/chap/.test(k)).map(v)[0]||'';
  Object.keys(I).forEach(k=>{const t=v(k);if(!t||t.length<6)return;let m;
   if(/^(qp_text|md_text|m5_text|n2_text)$/.test(k))parse(t).forEach(q=>{if(add(cat,'mcq',q,{exam,chapter:chap}))n++});
-  else if(k=='en_text')parse(t).forEach(q=>{if(add('eng','written',q,{exam,chapter:chap}))n++});
+  else if(k=='en_text')parse(t).filter(q=>!/⟦ফাইল-/.test(q.text)).forEach(q=>{if(add('eng','written',q,{exam,chapter:chap}))n++});
   else if(m=k.match(/^ua:([mw])([0-5])$/))parse(t).forEach(q=>{if(add('uni',m[1]=='m'?'mcq':'written',q,{exam,chapter:chap,subject:SUBS[+m[2]],group:'বিজ্ঞান'}))n++})})});
  if(n)save();cb&&cb(n)})}
 function fillAll(){const a=backfill();histFill(b=>{if((a||b)&&!sec.hidden&&V.mode=='home')home()})}
@@ -8809,6 +8899,106 @@ n.addEventListener('input',function(){sync();try{localStorage.setItem(K,n.value)
 mn.onclick=function(){set((+n.value||11)-.5,true)};pl.onclick=function(){set((+n.value||11)+.5,true)};
 g.onclick=function(){var b=document.querySelector('[data-e="enGen"]');if(b)b.click()}})()})();
 </script>
+<script id="en-upload">/* লিখিত প্রশ্নপত্র: PDF / HTML ফাইল আপলোড → ক্রমানুসারে প্রশ্ন (চিত্রসহ), এবং মাস্টার প্রম্পট */
+window.ENUP=window.ENUP||{};
+(function(){const $i=id=>document.getElementById(id),U=window.ENUP;
+const DB=()=>new Promise((ok,no)=>{const r=indexedDB.open('emd_enup',1);r.onupgradeneeded=()=>r.result.createObjectStore('q');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function save(items){try{const d=await DB(),t=d.transaction('q','readwrite');items.forEach(([k,v])=>t.objectStore('q').put(v,k))}catch(_){}}
+DB().then(d=>{const c=d.transaction('q').objectStore('q').openCursor();c.onsuccess=()=>{const x=c.result;if(x){if(!U[x.key])U[x.key]=x.value;x.continue()}}}).catch(()=>{});
+const hid=s=>{let a=2166136261,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)};
+const bnd=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+const say=(m,bad)=>{const s=$i('en_upst');if(s){s.textContent=m;s.style.color=bad?'#c00':''}};
+
+/* ---------- HTML ---------- */
+const OK='p div span br b strong i em u sup sub ol ul li table thead tbody tr td th img hr h3 h4 h5 figure figcaption center small'.split(' ');
+const DROP='script style iframe object embed link meta form input button textarea select noscript template video audio canvas'.split(' ');
+function svgImg(svg,css,warn){const s=svg.cloneNode(true);s.querySelectorAll('script,foreignObject,iframe').forEach(n=>n.remove());
+ [s,...s.querySelectorAll('*')].forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||(/href$/i.test(a.name)&&!/^(#|data:image\/)/.test(a.value)))n.removeAttribute(a.name)}));
+ let vb=(s.getAttribute('viewBox')||'').trim().split(/[\s,]+/).map(Number),w=vb.length==4?vb[2]:parseFloat(s.getAttribute('width'))||400,h=vb.length==4?vb[3]:parseFloat(s.getAttribute('height'))||250;
+ if(vb.length!=4)s.setAttribute('viewBox','0 0 '+w+' '+h);s.setAttribute('width',w);s.setAttribute('height',h);s.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ if(css){const st=s.ownerDocument.createElementNS('http://www.w3.org/2000/svg','style');st.textContent=css;s.insertBefore(st,s.firstChild)}
+ let x=new XMLSerializer().serializeToString(s);if(/\$/.test(s.textContent))warn.add('চিত্রের ভিতরে $…$ সমীকরণ রূপান্তর হয় না');
+ const im=document.createElement('img');im.className='up-fig';im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x);im.style.width=Math.min(100,Math.round(w/600*100))+'%';return im}
+function clean(node,css,warn){const out=document.createDocumentFragment();node.childNodes.forEach(n=>{
+ if(n.nodeType==3){out.appendChild(document.createTextNode(n.nodeValue));return}if(n.nodeType!=1)return;const t=n.localName.toLowerCase();
+ if(t=='svg'){out.appendChild(svgImg(n,css,warn));return}if(DROP.includes(t)||n.classList.contains('emd-no'))return;
+ if(t=='math'){out.appendChild(document.importNode(n,true));return}
+ if(!OK.includes(t)){out.appendChild(clean(n,css,warn));return}
+ const e=document.createElement(t);
+ if(t=='img'){const src=n.getAttribute('src')||'';if(!/^data:image\//i.test(src)){warn.add('বাইরের লিংকের ছবি বাদ গেছে (ছবি ফাইলের ভিতরে থাকতে হবে)');return}e.src=src;e.className='up-fig';const w=(n.getAttribute('style')||'').match(/(?:^|;)\s*width\s*:\s*(\d+(?:\.\d+)?%)/);e.style.width=w?w[1]:'60%'}
+ ['colspan','rowspan'].forEach(a=>{if(n.hasAttribute(a))e.setAttribute(a,n.getAttribute(a))});
+ if(n.classList.contains('emd-part'))e.className='emd-part';
+ e.appendChild(clean(n,css,warn));
+ if(e.className=='emd-part'&&n.dataset.marks){const m=document.createElement('span');m.className='emd-mk';m.textContent=n.dataset.marks;e.appendChild(m)}
+ out.appendChild(e)});return out}
+function fromHTML(txt,warn){const d=new DOMParser().parseFromString(txt,'text/html');
+ let qs=[...d.querySelectorAll('.emd-q')];
+ if(!qs.length)qs=[...d.querySelectorAll('[data-question],.question')];
+ if(!qs.length){const ol=[...d.querySelectorAll('ol')].filter(o=>!o.parentElement.closest('li')).sort((a,b)=>b.children.length-a.children.length)[0];if(ol)qs=[...ol.children].filter(x=>x.localName=='li')}
+ qs=qs.filter(q=>!qs.some(p=>p!==q&&p.contains(q)));
+ if(qs.every(q=>q.dataset.no))qs.sort((a,b)=>bnd(a.dataset.no)-bnd(b.dataset.no));
+ const css=[...d.querySelectorAll('style')].map(s=>s.textContent).join('\n').replace(/@import[^;]*;|url\((?!\s*['"]?(?:#|data:))[^)]*\)/g,'');
+ const meta=d.querySelector('[data-time],[data-full]');
+ if(meta)[['en_time','time'],['en_full','full']].forEach(([id,k])=>{const el=$i(id);if(el&&!el.value&&meta.dataset[k])el.value=meta.dataset[k]});
+ return qs.map(q=>{const box=document.createElement('div');box.appendChild(clean(q,css,warn));
+  const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(n.nodeValue.trim()){n.nodeValue=n.nodeValue.replace(/^\s*[0-9০-৯]{1,3}\s*[।)]\s*|^\s*[0-9]{1,3}\.\s+/,'');break}}
+  return box.innerHTML.trim()}).filter(Boolean)}
+
+/* ---------- PDF: প্রশ্নের অংশ হুবহু কেটে নেওয়া ---------- */
+function pdfLib(){if(window.pdfjsLib)return Promise.resolve();const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';return new Promise((ok,no)=>{const s=document.createElement('script');s.src=base+'pdf.min.js';s.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=base+'pdf.worker.min.js';ok()};s.onerror=()=>no(new Error('PDF লাইব্রেরি লোড হয়নি — ইন্টারনেট সংযোগ দেখুন'));document.head.appendChild(s)})}
+function inkBox(cv,y0,y1){y0=Math.max(0,Math.floor(y0));y1=Math.min(cv.height,Math.ceil(y1));if(y1-y0<2)return null;const W=cv.width,d=cv.getContext('2d').getImageData(0,y0,W,y1-y0).data;let l=W,r=-1,t=-1,b=-1;
+ for(let y=0;y<y1-y0;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(d[i]+d[i+1]+d[i+2]<660){if(x<l)l=x;if(x>r)r=x;if(t<0)t=y;b=y}}
+ return r<0?null:{l,r,t:t+y0,b:b+y0+1}}
+/* বাম মার্জিনের নিজস্ব ক্রমিক নম্বর মুছে ফেলা (সাইট নতুন নম্বর বসায়) */
+function wipeNo(cv,q){const g=cv.getContext('2d'),y=Math.floor(q.y-q.h*1.2),hh=Math.ceil(q.h*1.65);let end=q.end;
+ if(!end){const W=Math.min(cv.width-Math.floor(q.x),Math.ceil(q.h*5)),d=g.getImageData(Math.floor(q.x),y,W,hh).data;let seen=0,gap=0;end=q.x+q.h*1.6;
+  for(let x=0;x<W;x++){let ink=0;for(let r=0;r<hh;r++){const i=(r*W+x)*4;if(d[i]+d[i+1]+d[i+2]<660){ink=1;break}}if(ink){seen=1;gap=0}else if(seen&&++gap>q.h*.32){end=q.x+x-gap+2;break}}}
+ g.fillStyle='#fff';g.fillRect(q.x-4,y,end-q.x+5,hh)}
+async function fromPDF(file,warn){await pdfLib();const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,pages=[],cand=[],stops=[];
+ for(let p=1;p<=doc.numPages;p++){say('⏳ PDF পড়া হচ্ছে… পৃষ্ঠা '+p+'/'+doc.numPages);const pg=await doc.getPage(p),SC=doc.numPages<=10?5:doc.numPages<=20?4.2:3.5,vp=pg.getViewport({scale:SC}),cv=document.createElement('canvas');cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);const g=cv.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:g,viewport:vp,intent:'print'}).promise;pages.push(cv);
+  const it=(await pg.getTextContent()).items.filter(i=>i.str.trim()).map(i=>{const t=pdfjsLib.Util.transform(vp.transform,i.transform);return{s:i.str,x:t[4],y:t[5],h:Math.hypot(t[2],t[3]),w:i.width*vp.scale}}).sort((a,b)=>a.y-b.y||a.x-b.x);
+  const lines=[];it.forEach(i=>{const L=lines[lines.length-1];if(L&&Math.abs(i.y-L.y)<i.h*.45)L.a.push(i);else lines.push({y:i.y,a:[i]})});
+  lines.forEach(L=>{L.a.sort((a,b)=>a.x-b.x);const all=L.a.map(i=>i.s).join(' ').trim(),f=L.a[0];
+   if(/সমা[প\s]|উত্তরমালা|Answer\s*Key|THE\s*END|^[—–]+\s*\S.{0,14}[—–]+$/i.test(all))stops.push({p:p-1,y:f.y-f.h*1.3});
+   const m=all.match(/^(?:(?:প্রশ্ন|Question|Q)\s*[-.:]?\s*([0-9০-৯]{1,3})\s*[।.):]?|([0-9০-৯]{1,3})\s*(?:[।)]|\.(?![0-9০-৯])))/);if(!m)return;
+   const tok=m[0].replace(/\s/g,'');let acc='',end=0;for(let k=0;k<L.a.length;k++){acc+=L.a[k].s.replace(/\s/g,'');if(acc.length>=tok.length){if(acc===tok)end=L.a[k].x+L.a[k].w+2;break}}
+   cand.push({n:+bnd(m[1]||m[2]),p:p-1,x:f.x,y:L.y,h:Math.max(...L.a.slice(0,3).map(i=>i.h)),end})})}
+ let best=[];const W=pages[0]?pages[0].width:0;
+ cand.forEach((s,k)=>{if(s.n!==1)return;const seq=[s];for(let j=k+1;j<cand.length;j++){const c=cand[j];if(c.n===seq.length+1&&Math.abs(c.x-s.x)<W*.035)seq.push(c)}if(seq.length>best.length)best=seq});
+ if(!best.length)throw new Error('PDF-এ “১।” / “1.” দিয়ে শুরু হওয়া প্রশ্ন পাওয়া যায়নি। স্ক্যান করা (ছবি) PDF হলে কাজ করবে না — নিচের মাস্টার প্রম্পটে বানানো PDF বা HTML দিন।');
+ const segs=best.map((q,i)=>{const nx=best[i+1],out=[],top=q.y-q.h*1.3;wipeNo(pages[q.p],q);
+  const lim=(p,from)=>{const H=pages[p].height;let to=H*.935;stops.forEach(s=>{if(s.p==p&&s.y>from+q.h&&s.y<to)to=s.y});return to};
+  if(nx&&nx.p==q.p)out.push([q.p,top,nx.y-nx.h*1.3]);else{out.push([q.p,top,lim(q.p,top)]);if(nx){for(let p=q.p+1;p<=nx.p;p++){const from=pages[p].height*.035;out.push([p,from,p==nx.p?nx.y-nx.h*1.3:lim(p,from)])}}}
+  return out.map(([p,a,b])=>{const k=inkBox(pages[p],a,b);return k&&{p,...k}}).filter(Boolean)});
+ const all=segs.flat(),L=Math.max(0,Math.min(...all.map(s=>s.l))-6),R=Math.min(W,Math.max(...all.map(s=>s.r))+6);
+ return segs.map((a,qi)=>{const q=best[qi],H=a.reduce((n,s)=>n+s.b-s.t+10,0),c=document.createElement('canvas');c.width=R-L;c.height=H;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,H);let y=4;a.forEach(s=>{g.drawImage(pages[s.p],L,s.t,R-L,s.b-s.t,0,y,R-L,s.b-s.t);y+=s.b-s.t+10});const bl=a[0]&&a[0].p==q.p?(q.y-a[0].t+4)/H:0;return'<img class="up-fig"'+(bl>0&&bl<1?' data-bl="'+bl.toFixed(5)+'"':'')+' style="width:100%" src="'+c.toDataURL('image/png')+'">'})}
+
+/* ---------- আপলোড ---------- */
+async function load(file){const warn=new Set();try{say('⏳ ফাইল পড়া হচ্ছে…');
+  const isPdf=file.type=='application/pdf'||/\.pdf$/i.test(file.name),list=isPdf?await fromPDF(file,warn):fromHTML(await file.text(),warn);
+  if(!list.length)throw new Error('ফাইলে কোনো প্রশ্ন পাওয়া যায়নি। HTML-এ প্রতিটি প্রশ্ন class="emd-q" ব্লকে থাকতে হবে (নিচের মাস্টার প্রম্পট দেখুন)।');
+  const items=list.map((h,i)=>{const k=hid(i+'|'+h);U[k]=h;return[k,h]});await save(items);
+  $i('en_text').value=items.map(([k],i)=>(i+1)+'. ⟦ফাইল-'+k+'⟧').join('\n\n');
+  $i('en_sq').checked=false;$i('en_n').value='1';ENLAYQ=null;
+  $i('en_upprev').innerHTML='<details open><summary>পাওয়া প্রশ্ন: '+list.length+'টি — মিলিয়ে দেখুন</summary><div style="max-height:360px;overflow:auto;background:#fff;color:#000;border:1px solid #999;border-radius:8px;padding:8px">'+items.map(([k],i)=>'<div style="display:flex;gap:8px;border-bottom:1px dashed #999;padding:6px 0"><b>'+(i+1)+'.</b><div style="flex:1;min-width:0">'+enUpHTML(k)+'</div></div>').join('')+'</div></details>';
+  try{await mjx($i('en_upprev'))}catch(_){}
+  await enGen();
+  say('✓ '+list.length+'টি প্রশ্ন ক্রমানুসারে বসেছে (শাফল বন্ধ, সেট ১টি)। এবার নিচের প্রিন্ট বোতাম চাপুন।'+(warn.size?' সতর্কতা: '+[...warn].join('; '):''))}
+ catch(e){say('✗ '+(e&&e.message||e),1)}}
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='en_upf'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';load(f)}});
+document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('[data-up]');if(!b)return;const k=b.dataset.up;
+ if(k=='go'){$i('en_mpbox').open=true;$i('en_mpbox').scrollIntoView({behavior:'smooth'});return}
+ const t=$i('en_mp_'+k);try{await navigator.clipboard.writeText(t.value)}catch(_){t.closest('details').open=true;t.select();document.execCommand('copy')}
+ const o=b.textContent;b.textContent='✓ কপি হয়েছে';setTimeout(()=>b.textContent=o,1600)});
+})();
+function enUpHTML(id){return'<div class="eq-up">'+(window.ENUP[id]||'<p><b>[ফাইলের প্রশ্নটি পাওয়া যায়নি — ফাইলটি আবার আপলোড করুন]</b></p>')+'</div>'}
+function enUpFit(){document.querySelectorAll('#mout .eq-box .eq-up').forEach(u=>{const box=u.closest('.eq-box'),max=box.clientHeight*.55;if(!max)return;let k=1;u.style.width='';u.style.fontSize='';while(u.offsetHeight>max&&k>.45){k-=.03;u.style.width=(k*100)+'%';u.style.fontSize=k+'em'}});enUpAlign()}
+/* ক্রমিক নম্বর ও প্রশ্নের প্রথম লাইন এক সারিতে (বেসলাইন মেলানো) */
+function enUpAlign(){document.querySelectorAll('#mout .eq-in').forEach(r=>{const no=r.querySelector('.eq-no'),im=r.querySelector('.eq-up>img.up-fig[data-bl]:first-child');if(!no||!im||!im.offsetHeight)return;im.style.marginTop='0px';
+const t=document.createElement('span');t.style.cssText='display:inline-block;width:0;height:0;vertical-align:baseline';no.appendChild(t);const a=t.getBoundingClientRect().top,b=im.getBoundingClientRect(),z=b.height/im.offsetHeight||1;t.remove();
+im.style.marginTop=((a-(b.top+ +im.dataset.bl*b.height))/z).toFixed(2)+'px'})}
+</script>
+<style id="en-upload-css">.eq-up{width:100%;line-height:1.4}.eq-up p{margin:.1em 0}.eq-up>:first-child{margin-top:0}.eq-up .up-fig{display:block;height:auto;max-width:100%;margin:.2em auto}.eq-up .emd-part{display:flex;gap:.5em;align-items:baseline;flex-wrap:wrap}.eq-up .emd-mk{margin-left:auto}.eq-up table{border-collapse:collapse;margin:.3em auto}.eq-up td,.eq-up th{border:1px solid #000;padding:1px 6px}</style>
 <section id="mm" class="no-print" hidden></section><style id="orx">:root{--sbw:clamp(212px,20vw,300px);--ac:#ff6a00;--ac2:#ff8a33;--ac-s:rgba(255,106,0,.11)}
 :root:not([data-theme="dark"]){--bg:#fff;--fg:#111;--mu:#6a6a6a;--bd:#e8e8e8;--gl-bg:#fffaf5;--gl-card:#fff;--gl-bd:#eee;--gl-sh:rgba(0,0,0,.08);color-scheme:light}
 *,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
