@@ -10215,7 +10215,7 @@ const mathCss='math,.cmath math{font-family:"Cambria Math",Cambria,math,serif!im
 return{bn,en,eq,fbn,fen,faces:allFaces(),vars:'.mqp,.mmqpg,.mqpm,.mqpr,.rpg{--fbn:'+fbn+';--fen:'+fen+'}',mathCss}}
 function applyFont(){let st=document.getElementById('mmqp_font');if(!st){st=document.createElement('style');st.id='mmqp_font';document.head.appendChild(st)}const c=fontCtx();st.textContent=c.vars;return c}
 async function loadFonts(){const c=applyFont(),jobs=[];const tryLoad=(f,t)=>jobs.push(document.fonts.load('12px '+f,t).catch(()=>0));
-if(c.bn)tryLoad('"UF-BN"','অআকখ');tryLoad('"EF-Kalpurush"','অআকখ');tryLoad('Kalpurush','অআকখ');if(c.en){tryLoad(FDN.includes(c.en)?'"UF-EN"':'"'+c.en+'"','ABab12')}tryLoad('"EF-TNR"','ABab12');
+if(c.bn)tryLoad('"UF-BN"','অআকখ');tryLoad('"EF-Kalpurush"','অআকখ');tryLoad('Kalpurush','অআকখ');if(c.en){tryLoad(FDN.includes(c.en)?'"UF-EN"':'"'+c.en+'"','ABab12')}tryLoad('"EF-TNR"','ABab12');tryLoad('BJSutonny','Kv');
 try{await Promise.all(jobs);await document.fonts.ready}catch(_){}return c}
 
 const lg=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(_){return d}},ls=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){const t=Date.now();if(!window.__lsw||t-window.__lsw>8000){window.__lsw=t;try{alert('⚠ ব্রাউজারের সংরক্ষণের জায়গা শেষ — এই তথ্য সেভ হয়নি। পুরনো ব্যাকআপ/ছবি মুছে জায়গা করুন।')}catch(_){}}}};
@@ -10492,7 +10492,11 @@ for(const p of pages){const end=p.querySelector('.mmend'),cols=[...p.querySelect
 const limit=()=>(end&&ci==cols.length-1?end.getBoundingClientRect().top-3:col.getBoundingClientRect().bottom-1);
 const set=v=>q.forEach(e=>e.style.lineHeight=v);const fits=()=>last.getBoundingClientRect().bottom<=limit();
 let lo=base,hi=1.75;set(lo);if(!fits())return;for(let t=0;t<12;t++){const m=(lo+hi)/2;set(m);if(fits())lo=m;else hi=m}set(Math.max(base,lo-.004).toFixed(3))})}
-pages.forEach(p=>p.remove());h.remove()}
+mmGuard(pages);pages.forEach(p=>p.remove());h.remove()}
+function mmGuard(pages){pages.forEach(p=>{const end=p.querySelector('.mmend'),cols=[...p.querySelectorAll('.mmqcol')];cols.forEach((col,ci)=>{const q=[...col.querySelectorAll('.mmq')];if(!q.length)return;
+const over=()=>q[q.length-1].getBoundingClientRect().bottom>(end&&ci==cols.length-1?end.getBoundingClientRect().top-2:col.getBoundingClientRect().bottom-1);
+let k=1,lh=parseFloat(q[0].style.lineHeight)||1.12;while(over()&&lh>1.12){lh=Math.max(1.12,lh-.02);q.forEach(e=>e.style.lineHeight=lh.toFixed(3))}
+while(over()&&k>.6){k-=.01;q.forEach(e=>{e.style.fontSize=k.toFixed(2)+'em';e.style.marginBottom='0'})}})})}
 async function renderSet(k){await loadFonts();const s=ST.sets[k],c=cfg,G=ST.G=geom(c);
 s.items=s.order.map((qi,p)=>({num:p+1,pq:permuted(ST.Q[qi],s.perm[qi])}));if(!s.akq)s.akq=await ansQr(s);
 const M=meas();M.className='mqpm mqp';M.style.cssText='width:'+G.cw+'mm;--fs:'+c.font+'pt;--lh:'+c.lh;const hdr=headHtml(s,c);M.innerHTML=hdr;await settle(M);const hdrH=M.firstChild.getBoundingClientRect().height+2.2*PX;
@@ -10530,8 +10534,8 @@ const c=fontCtx(),cm=['cm_css','cm_mj'].map(i=>{const e=document.getElementById(
 const doc=`<!doctype html><html lang="bn"><head><meta charset="utf-8"><title>${esc(o.title)}</title><style>${c.faces}\n${c.vars}\n${c.mathCss}\n${cm}\n${pe?pe.textContent:''}
 ${(document.getElementById('bj-face')||{}).textContent||''}
 @page{size:${o.w}mm ${o.h}mm;margin:0}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}html,body{margin:0;padding:0;background:#cfd4da}
-.pgs{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0;zoom:var(--z,1)}.mmqpg,.rpg{flex:none;box-shadow:0 2px 14px #0006;background:#fff}
-@media print{html,body{background:#fff!important}.pgs{display:block!important;padding:0!important;gap:0!important;zoom:1!important}.mmqpg,.rpg{margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;height:${(o.h-.5).toFixed(1)}mm!important;overflow:hidden}.mmqpg:last-child,.rpg:last-child{break-after:auto;page-break-after:auto}}
+.pgs{display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0}.mmqpg,.rpg{transform:scale(var(--z,1));transform-origin:top center;margin-bottom:calc((var(--z,1) - 1)*${o.h}mm);flex:none;box-shadow:0 2px 14px #0006;background:#fff}
+@media print{html,body{background:#fff!important}.pgs{display:block!important;padding:0!important;gap:0!important}.mmqpg,.rpg{transform:none!important}.mmqpg,.rpg{margin:0!important;box-shadow:none!important;break-after:page;page-break-after:always;height:${(o.h-.5).toFixed(1)}mm!important;overflow:hidden}.mmqpg:last-child,.rpg:last-child{break-after:auto;page-break-after:auto}}
 ${o.extra||''}</style></head><body class="${document.body.classList.contains('bjmode')?'bjmode':document.body.classList.contains('unimode')?'unimode':''}"><div class="pgs">${o.html}</div></body></html>`;
 const ov=document.createElement('div');ov.id='mmpp';
 ov.innerHTML=`<div class="tb"><b>🖨 প্রিন্ট প্রিভিউ</b><span class="sm">${esc(o.title)} · ${o.w}×${o.h} মিমি · ${bn(o.count)} পৃষ্ঠা</span><span style="flex:1"></span><button type="button" class="p" id="pp_pr">🖨 প্রিন্ট করুন</button>${o.pdf?'<button type="button" id="pp_pdf">⬇ PDF</button>':''}<button type="button" id="pp_x">✖ বন্ধ</button></div><div class="hint">প্রিন্ট ডায়ালগে <b>Margins: None</b>, <b>Scale: 100%</b>, “Headers and footers” বন্ধ রাখুন — কাগজের মাপ ও পেজ সেটআপ নিজেই ঠিক করা আছে।</div><iframe title="print"></iframe>`;
@@ -10612,7 +10616,7 @@ root.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const n=SUBJ.find(s=
 $(root,'#qp_pall').onclick=()=>copy(PROMPT(''),'✅ মাস্টার প্রম্পট কপি হয়েছে');
 const sel=$(root,'#qp_sel'),pv=$(root,'#qp_pv');
 async function show(k){ST.cur=k;say('প্রিভিউ তৈরি হচ্ছে…');await mathReady();const pages=await renderSet(k);pv.innerHTML='';pages.forEach(p=>pv.appendChild(p));await settle(pv);
-const z=Math.min(1,(pv.clientWidth-24)/(ST.G.w*PX));pv.querySelectorAll('.mmqpg').forEach(p=>p.style.zoom=z);const s=ST.sets[k];
+const z=Math.min(1,(pv.clientWidth-24)/(ST.G.w*PX));pv.querySelectorAll('.mmqpg').forEach(p=>{p.style.transformOrigin='top left';p.style.transform='scale('+z+')';p.style.margin=`0 ${-(1-z)*ST.G.w*PX}px ${10-(1-z)*ST.G.h*PX}px 0`});const s=ST.sets[k];
 say(`সেট ${bn(s.set)} · কোড ${s.code} · ফন্ট ${s.sol.fs.toFixed(2)}pt · ${bn(s.sol.pages)} পৃষ্ঠা`+(s.sol.over?' ⚠ সর্বনিম্ন ফন্টেও জায়গা হয়নি — অতিরিক্ত পৃষ্ঠা যোগ হয়েছে':'')+(s.sol.fb?` · ${bn(s.sol.fb)}টি প্রশ্নে চাওয়া বিন্যাস না ধরায় স্বয়ংক্রিয় বিন্যাস`:''))}
 sel.onchange=()=>show(+sel.value);
 $(root,'#qp_go').onclick=async()=>{const rows=collect();if(!rows.length)return say('⚠ কোনো প্রশ্ন নেই');if(rows.length>100)return say('⚠ সর্বোচ্চ ১০০টি প্রশ্ন — আপনি দিয়েছেন '+rows.length+'টি');
