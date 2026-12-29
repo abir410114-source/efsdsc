@@ -11191,7 +11191,36 @@ document.addEventListener('click',function(){setTimeout(ensure,300)},true);setTi
 .mssg{display:flex;justify-content:space-between;margin-top:16mm;break-inside:avoid}.mssg span{border-top:1px solid #000;padding:2px 14px}
 @media screen and (max-width:640px){.msgrid{grid-template-columns:1fr}.mssheet{padding:12px}}
 .msfab{opacity:.3;filter:blur(1px);transition:opacity .25s,filter .25s}.msfab:hover,.msfab:focus-visible,.msfab:active{opacity:1;filter:none}.msfab[hidden]{display:none!important}@media(hover:none){.msfab{opacity:.5;filter:blur(.5px)}}
-@media print{.msfab,.msov,.msprint{display:none!important}.mssheet{width:100%;margin:0;padding:0}.msgrid{grid-template-columns:1fr 1fr}}</style>
+@media print{.msfab,.msov,.msprint{display:none!important}.mssheet{width:100%;margin:0;padding:0}.msgrid{grid-template-columns:1fr 1fr}}.msov.msg{background:#fff;padding:0;display:block;color-scheme:light;font-family:var(--fbn,'Noto Sans Bengali'),Arial,sans-serif}
+.msov.msg .msbox{width:100%;height:100%;border-radius:0;background:#fff;color:#202124}
+.msg button{font:inherit;cursor:pointer}
+.msg .mgh{display:flex;align-items:center;gap:14px;padding:14px 18px;border-bottom:1px solid #ebebeb}
+.msg .mgl{border:0;background:none;padding:0;font-size:22px;font-weight:700;letter-spacing:-.5px}.msg .mgl i{font-style:normal}
+.msg .mgs{flex:1;max-width:690px;display:flex;align-items:center;gap:10px;height:48px;padding:0 14px 0 18px;border:1px solid #dfe1e5;border-radius:99px;box-sizing:border-box;min-width:0}
+.msg .mgs:focus-within,.msg .mgs:hover{box-shadow:0 1px 8px rgba(32,33,36,.2);border-color:transparent}.msg .mgs svg{flex:none}
+html body .msov.msg input#ms_q{flex:1;min-width:0;width:100%;height:100%;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;color:#202124!important;font:inherit;font-size:16px;padding:0!important;margin:0!important}
+.msg .mgs button,.msg .mgx{border:0;background:none;color:#5f6368;width:34px;height:34px;border-radius:50%;flex:none;padding:0}.msg .mgs button[hidden]{display:none}
+.msg .mgs button:hover,.msg .mgx:hover{background:#f1f3f4}.msg .mgx{margin-left:auto;font-size:18px}
+.msg .msbd{padding:0 18px 40px}.msg .mgw{max-width:690px;margin-left:clamp(0px,calc(50% - 345px),110px)}
+.msg .mgst{color:#70757a;font-size:13px;margin:12px 0 6px}
+.msg .mgbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.msg .mgbar .mgst{margin-right:auto}
+.msg .mgt{border:0;background:none;color:#1a73e8;font-size:13px;padding:6px 10px;border-radius:99px;flex:none}.msg .mgt:hover{background:#e8f0fe}
+.msg .mgp{display:flex;width:100%;gap:14px;align-items:center;text-align:left;border:0;background:none;color:#202124;padding:10px 12px;border-radius:14px}.msg .mgp:hover,.msg .mgp:focus-visible{background:#f8f9fa}
+.msg .mga{width:42px;height:42px;border-radius:50%;background:#e8f0fe;color:#1a73e8;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;font-weight:700}.msg .mga img{width:100%;height:100%;object-fit:cover}
+.msg .mgp strong,.msg .mgwho strong{display:block;font-weight:500;font-size:16px}.msg .mgp small,.msg .mgwho small{display:block;color:#70757a;font-size:13px}
+.msg .mgwho{display:flex;gap:14px;align-items:center;margin-top:18px}
+.msg .mgr{display:flex;gap:14px;align-items:flex-start;padding:14px 0}.msg .mgr>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.msg .mgr input{width:18px;height:18px;margin:4px 0 0;flex:none;accent-color:#1a73e8}
+.msg .mgu{color:#5f6368;font-size:12.5px}.msg .mgr h3{margin:2px 0 3px;padding:0;border:0;background:none;color:#1a0dab;font-size:19px;font-weight:400;line-height:1.35}
+.msg .mgx2,.msg .mgm2{color:#4d5156;font-size:13.5px;line-height:1.6}
+.msg em{font-style:normal;background:#fef0b3;font-weight:700;border-radius:2px}
+.msg .mgv{font-weight:700;font-size:12px;margin-right:4px}.msg .mgv.y{color:#188038}.msg .mgv.n{color:#d93025}.msg .mgv.a{color:#70757a}
+.msg .mgd{margin:14px 0 0;font-size:13px;color:#4d5156}.msg .mgd summary{cursor:pointer;color:#1a73e8}.msg .mgo{display:flex;align-items:center;gap:6px;padding:4px 0}.msg .mgo span{flex:1}
+.msg .mgz{color:#4d5156;margin:28px 0;text-align:center}
+.msg .mgb{border:1px solid #dadce0;background:#fff;color:#1a73e8;border-radius:99px;padding:9px 18px;font-weight:600;font-size:14px}.msg .mgb.p{background:#1a73e8;border-color:#1a73e8;color:#fff}.msg .mgm{display:block;margin:14px auto}
+.msg .msft{justify-content:center;border-top:1px solid #ebebeb;box-shadow:0 -2px 10px rgba(0,0,0,.05)}.msg .msft[hidden]{display:none}.msg .mgn{color:#5f6368;font-size:13px;margin-right:8px}
+@media(max-width:600px){.msg .mgh{gap:8px;padding:10px;flex-wrap:wrap}.msg .mgs{order:3;flex-basis:100%}.msg .msbd{padding:0 12px 30px}.msg .mgn{flex-basis:100%;text-align:center;margin:0}.msg .msft .mgb{flex:1}}
+</style>
 <script id="omr-docs">(function(){
 var J=function(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(_){return{}}},L=function(k){var v=J(k);return Array.isArray(v)?v:[]};
 var ready=function(){return window.__big?window.__big.ready:Promise.resolve()};
@@ -11259,26 +11288,55 @@ function mount(){const go=$('mk_go');if(go&&!$('ms_s')){go.textContent='📊 ব
   go.insertAdjacentHTML('beforebegin','<button type="button" class="msbtn" id="ms_s">📄 সাধারণ মার্কশিট প্রস্তুত করুন</button> <button type="button" class="msbtn alt" id="ms_r">🎓 রেজাল্ট শিটের মতো মার্কশিট প্রস্তুত করুন</button> ');
   $('ms_s').onclick=()=>{const p=mkPicked();make('simple',p.roll,p.R)};$('ms_r').onclick=()=>{const p=mkPicked();make('result',p.roll,p.R)}}
  const g=$('glowbtn');if(g&&!$('ms_home')){g.insertAdjacentHTML('afterend',' <button type="button" class="msbtn" id="ms_home">🗂 সকল মার্কশিট ও ইতিহাস (রোল দিয়ে)</button>');$('ms_home').onclick=()=>open()}}
-/* ---------- ইতিহাস প্যানেল ---------- */
+/* ---------- ইতিহাস প্যানেল (গুগল-ধাঁচের দ্রুত সার্চ) ---------- */
+const norm=v=>String(v==null?'':v).normalize('NFC').toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)).replace(/[\u200b-\u200d\ufeff]/g,'').replace(/\s+/g,' ').trim();
+const serOf=r=>String(r.ser||'');
+function hay(r,pass){const S=X(),d=r.ts?new Date(r.ts):null,v=S.verdict(r,pass),pct=r.full?R1(r.score/r.full*100):'';
+ const dates=d?[d.toLocaleDateString('en-GB'),d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),d.toLocaleDateString('bn-BD',{day:'numeric',month:'long',year:'numeric',weekday:'long'}),d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')]:[];
+ return norm([r.exam,serOf(r),r.sub,(r.subs||[]).map(x=>typeof x=='string'?x:x&&(x.n||x.name||x.s)).join(' '),r.pt,r.ch,r.set?'সেট '+r.set+' set '+r.set:'',r.src,r.cat,r.etype,r.dept,r.remark,...dates,r.score+'/'+r.full,pct===''?'':pct+'%',v.abs?'অনুপস্থিত absent':v.ok?'পাস pass':'ফেল fail'].filter(Boolean).join(' · '))}
+function mark_(text,words){const e=X().esc,t=String(text||'').normalize('NFC'),low=t.toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+ if(low.length!=t.length||!words.length)return e(t);const on=new Array(t.length).fill(false);
+ words.forEach(w=>{for(let i=low.indexOf(w);i>=0;i=low.indexOf(w,i+1))on.fill(true,i,i+w.length)});
+ let out='';for(let i=0;i<t.length;){let j=i;while(j<t.length&&on[j]==on[i])j++;out+=on[i]?'<em>'+e(t.slice(i,j))+'</em>':e(t.slice(i,j));i=j}return out}
+const LOGO='EFSDSC'.split('').map((c,i)=>`<i style="color:${['#4285f4','#ea4335','#fbbc05','#4285f4','#34a853','#ea4335'][i]}">${c}</i>`).join('');
+const ICO='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#9aa0a6" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>';
 function open(){if(!X())return alert('ডেটা লোড হচ্ছে, একটু পরে চাপুন');document.querySelectorAll('.msov').forEach(x=>x.remove());const S=X(),e=S.esc,b=S.bn,f=S.f2;
- const ov=document.createElement('div');ov.className='msov no-print';
- ov.innerHTML='<div class="msbox"><div class="mshd"><b>🗂 মার্কশিট ও ইতিহাস</b><input id="ms_q" placeholder="🔎 রোল বা নাম লিখুন" autocomplete="off"><button type="button" class="msx" data-a="close">✕ বন্ধ</button></div><div class="msbd"></div><div class="msft" hidden><button type="button" class="msbtn" data-a="simple">📄 সাধারণ মার্কশিট প্রস্তুত করুন</button><button type="button" class="msbtn alt" data-a="result">🎓 রেজাল্ট শিটের মতো মার্কশিট প্রস্তুত করুন</button></div></div>';
- document.body.appendChild(ov);const bd=ov.querySelector('.msbd'),ft=ov.querySelector('.msft'),q=ov.querySelector('#ms_q');let roll='',off=new Set();
- function students(){roll='';ft.hidden=true;const s=S.nr(q.value).toLowerCase(),all=S.all().filter(r=>r.roll),rolls=[...new Set([...Object.keys(S.ST()),...all.map(r=>r.roll)])].filter(r=>!s||r.toLowerCase().includes(s)||nameOf(r).toLowerCase().includes(s)).sort((a,c)=>a.localeCompare(c,'en',{numeric:true}));
-  bd.innerHTML=rolls.length?rolls.slice(0,300).map(r=>`<div class="msrow"><div><b>রোল ${e(r)}</b> — ${e(nameOf(r))}<br><small>${b(all.filter(x=>x.roll==r).length)}টি পরীক্ষা</small></div><button type="button" class="msx" data-roll="${e(r)}">দেখুন</button></div>`).join(''):'<p>কোনো শিক্ষার্থী পাওয়া যায়নি।</p>'}
- function history(){const R=recsOf(roll),st=stu(roll),L=lg('ms_log',[]).filter(x=>x.roll==roll);ft.hidden=!R.length;
-  bd.innerHTML=`<button type="button" class="msx" data-a="back">← সব শিক্ষার্থী</button><div class="mswho">${st.photo?`<img src="${st.photo}">`:''}<div><b>${e(nameOf(roll))}</b><br>রোল ${e(roll)}</div></div>
-  ${L.length?'<h4>আগে তৈরি করা মার্কশিট</h4>'+L.map(x=>`<div class="msrow"><div>${x.type=='simple'?'সাধারণ মার্কশিট':'রেজাল্ট শিট'} · ${b(x.ids.length)}টি পরীক্ষা<br><small>${new Date(x.t).toLocaleString('en-GB')}</small></div><button type="button" class="msx" data-open="${x.id}">আবার খুলুন</button><button type="button" class="msx" data-del="${x.id}">✕</button></div>`).join(''):''}
-  <h4>সকল পরীক্ষা (${b(R.length)}টি)</h4>${R.length?'<button type="button" class="msx" data-a="all">সব বাছাই</button> <button type="button" class="msx" data-a="none">কিছু না</button>':'<p>কোনো পরীক্ষার ফল নেই।</p>'}<div style="margin-top:6px">${R.map(r=>`<div class="msrow"><input type="checkbox" data-id="${e(r.id)}" ${off.has(r.id)?'':'checked'}><div><b>${e(r.exam)}</b><br><small>${b(S.dstr(r.ts))} · ${e(r.src)}${r.sub?' · '+e(r.sub):''}<br>${r.hasQ?`সঠিক ${b(r.c)} · ভুল ${b(r.w)} · স্কিপ ${b((+r.b||0)+(+r.m||0))} · `:''}নেগেটিভ ${b(f(r.negLoss||0))} · প্রাপ্ত <b>${b(f(r.score))}/${b(f(r.full))}</b></small></div><button type="button" class="msx" data-edit="${e(r.id)}">✏ এডিট</button></div>`).join('')}</div>`}
- function run(type,R,pass){const r=roll;ov.remove();goMk(r);setTimeout(()=>make(type,r,R,pass),150)}
+ const ov=document.createElement('div');ov.className='msov msg no-print';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','মার্কশিট ও ইতিহাস');
+ ov.innerHTML=`<div class="msbox"><div class="mgh"><button type="button" class="mgl" data-a="back" title="সব শিক্ষার্থী">${LOGO}</button><div class="mgs">${ICO}<input id="ms_q" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search"><button type="button" data-a="clear" title="মুছুন" aria-label="মুছুন" hidden>✕</button></div><button type="button" class="mgx" data-a="close" title="বন্ধ" aria-label="বন্ধ">✕</button></div><div class="msbd"><div class="mgw"></div></div><div class="msft" hidden><span class="mgn"></span><button type="button" class="mgb p" data-a="simple">সাধারণ মার্কশিট</button><button type="button" class="mgb" data-a="result">রেজাল্ট শিটের মতো</button></div></div>`;
+ document.body.appendChild(ov);const Q=s=>ov.querySelector(s),bd=Q('.msbd'),w=Q('.mgw'),ft=Q('.msft'),q=Q('#ms_q'),clr=Q('[data-a=clear]');
+ let ALL=[],BY=new Map(),roll='',off=new Set(),listQ='',hits=[],limit=100,raf=0;
+ function reload(){ALL=S.all().filter(r=>r.roll);BY=new Map();ALL.forEach(r=>{const k=String(r.roll);if(!BY.has(k))BY.set(k,[]);if(!r.nokey)BY.get(k).push(r)});}
+ let R=[],H=new Map();
+ function loadStudent(){R=(BY.get(String(roll))||[]).slice().sort((a,c)=>(c.ts||0)-(a.ts||0));const p=passMark();H=new Map(R.map(r=>[r.id,hay(r,p)]))}
+ const words=()=>norm(q.value).split(' ').filter(Boolean);
+ const count=()=>{const n=R.filter(r=>!off.has(r.id)).length;Q('.mgn').textContent=b(n)+'টি পরীক্ষা বাছাই করা';ft.hidden=!roll||!R.length};
+ function students(){const ws=words(),rolls=[...new Set([...Object.keys(S.ST()),...BY.keys()])].filter(r=>{const h=norm(r+' '+nameOf(r)+' '+(stu(r).nameEn||''));return ws.every(x=>h.includes(x))}).sort((a,c)=>a.localeCompare(c,'en',{numeric:true}));
+  hits=rolls;ft.hidden=true;w.innerHTML=`<p class="mgst">${b(rolls.length)} জন শিক্ষার্থী</p>`+(rolls.length?rolls.slice(0,limit).map(r=>`<button type="button" class="mgp" data-roll="${e(r)}"><span class="mga">${stu(r).photo?`<img src="${stu(r).photo}" alt="">`:e((nameOf(r)=='—'?'?':nameOf(r)).slice(0,1))}</span><span><strong>${mark_(nameOf(r),ws)}</strong><small>রোল ${mark_(r,ws)} · ${b((BY.get(r)||[]).length)}টি পরীক্ষা</small></span></button>`).join(''):'<p class="mgz">কোনো শিক্ষার্থী পাওয়া যায়নি। রোল বা নামের অন্য অংশ লিখে দেখুন।</p>')+more(rolls.length)}
+ const more=n=>n>limit?`<button type="button" class="mgb mgm" data-a="more">আরও দেখুন (${b(n-limit)})</button>`:'';
+ function results(){const ws=words(),full=ws.join(' ');hits=ws.length?R.filter(r=>ws.every(x=>H.get(r.id).includes(x))):R;
+  if(ws.length){const rank=r=>norm(serOf(r))==full?0:norm(r.exam)==full?1:ws.every(x=>norm(r.exam+' '+serOf(r)).includes(x))?2:3;hits=hits.map((r,i)=>[rank(r),i,r]).sort((a,c)=>a[0]-c[0]||a[1]-c[1]).map(x=>x[2])}
+  const L=ws.length?[]:lg('ms_log',[]).filter(x=>x.roll==roll),st=stu(roll),pass=passMark();
+  w.innerHTML=(ws.length?'':`<div class="mgwho"><span class="mga">${st.photo?`<img src="${st.photo}" alt="">`:e((nameOf(roll)=='—'?'?':nameOf(roll)).slice(0,1))}</span><span><strong>${e(nameOf(roll))}</strong><small>রোল ${e(roll)}</small></span></div>`)
+  +(L.length?`<details class="mgd"><summary>আগে তৈরি করা মার্কশিট (${b(L.length)})</summary>${L.map(x=>`<div class="mgo"><span>${x.type=='simple'?'সাধারণ মার্কশিট':'রেজাল্ট শিট'} · ${b(x.ids.length)}টি পরীক্ষা · ${new Date(x.t).toLocaleString('en-GB')}</span><button type="button" class="mgt" data-open="${x.id}">আবার খুলুন</button><button type="button" class="mgt" data-del="${x.id}" aria-label="তালিকা থেকে মুছুন">✕</button></div>`).join('')}</details>`:'')
+  +`<div class="mgbar"><span class="mgst">${ws.length?b(hits.length)+'টি ফলাফল (মোট '+b(R.length)+'টি পরীক্ষার মধ্যে)':'সকল পরীক্ষা ('+b(R.length)+'টি)'}</span>${ws.length&&hits.length?`<button type="button" class="mgt" data-a="only">শুধু এই ${b(hits.length)}টি বাছাই</button>`:''}<button type="button" class="mgt" data-a="all">সব বাছাই</button><button type="button" class="mgt" data-a="none">কিছু না</button></div>`
+  +(hits.length?hits.slice(0,limit).map(r=>{const v=S.verdict(r,pass),extra=[r.sub,r.pt,r.set?'সেট '+r.set:'',r.ch].filter(Boolean).join(' · ');return`<div class="mgr"><input type="checkbox" data-id="${e(r.id)}" ${off.has(r.id)?'':'checked'} aria-label="বাছাই"><div><div class="mgu">${serOf(r)?'সিরিয়াল '+mark_(serOf(r),ws)+' · ':''}${b(S.dstr(r.ts))} · ${e(r.src)}</div><h3>${mark_(r.exam,ws)}</h3>${extra?`<div class="mgx2">${mark_(extra,ws)}</div>`:''}<div class="mgm2"><span class="mgv ${v.abs?'a':v.ok?'y':'n'}">${v.abs?'অনুপস্থিত':v.ok?'পাস':'ফেল'}</span> প্রাপ্ত <b>${b(f(r.score))}/${b(f(r.full))}</b>${r.full?' · '+b(f(R1(r.score/r.full*100)))+'%':''}${r.hasQ?` · সঠিক ${b(r.c)} · ভুল ${b(r.w)} · স্কিপ ${b((+r.b||0)+(+r.m||0))}`:''}${r.negLoss?' · নেগেটিভ '+b(f(r.negLoss)):''}</div></div><button type="button" class="mgt" data-edit="${e(r.id)}">এডিট</button></div>`}).join(''):`<p class="mgz">${R.length?'মিল পাওয়া যায়নি। নামের ছোট একটি অংশ বা সিরিয়াল লিখে দেখুন।':'কোনো পরীক্ষার ফল নেই।'}</p>`)+more(hits.length);count()}
+ function draw(){clr.hidden=!q.value;q.placeholder=roll?'পরীক্ষার নাম, সিরিয়াল, বিষয় বা তারিখ লিখুন':'রোল বা নাম লিখুন';q.setAttribute('aria-label',q.placeholder);roll?results():students()}
+ function go(r){if(r){listQ=q.value;q.value=''}else q.value=listQ;roll=r;off=new Set();limit=100;if(r)loadStudent();else R=[];draw();bd.scrollTop=0}
+ function refresh(){reload();if(roll)loadStudent();draw()}
+ function run(type,list,pass){const r=roll;ov.remove();goMk(r);setTimeout(()=>make(type,r,list,pass),150)}
+ const sorted=ids=>recsOf(roll).filter(r=>ids(r.id));
  ov.addEventListener('click',ev=>{ev.stopPropagation();if(ev.target==ov)return ov.remove();const t=ev.target.closest('button');if(!t)return;const d=t.dataset;
-  if(d.a=='close')ov.remove();else if(d.a=='back'){q.value='';students()}else if(d.a=='all'){off.clear();history()}else if(d.a=='none'){off=new Set(recsOf(roll).map(r=>r.id));history()}
-  else if(d.a=='simple'||d.a=='result'){const R=recsOf(roll).filter(r=>!off.has(r.id));if(!R.length)return alert('অন্তত একটি পরীক্ষা বাছাই করুন');run(d.a,R)}
-  else if(d.roll!=null){roll=d.roll;off=new Set();history()}else if(d.edit)__editR(recsOf(roll).find(r=>r.id==d.edit),history);
-  else if(d.open){const x=lg('ms_log',[]).find(y=>y.id==d.open),R=x&&recsOf(roll).filter(r=>x.ids.includes(r.id));if(!R||!R.length)return alert('এই মার্কশিটের পরীক্ষাগুলো আর নেই');run(x.type,R,x.pass)}
-  else if(d.del&&confirm('তালিকা থেকে মুছবেন? পরীক্ষার ফল মুছবে না।')){localStorage.setItem('ms_log',JSON.stringify(lg('ms_log',[]).filter(y=>y.id!=d.del)));history()}});
- ov.addEventListener('change',ev=>{ev.stopPropagation();const i=ev.target.dataset.id;if(i!=null)ev.target.checked?off.delete(i):off.add(i)});
- q.addEventListener('input',students);students()}
+  if(d.a=='close')ov.remove();else if(d.a=='back'){if(roll)go('');else{q.value='';draw()}}else if(d.a=='clear'){q.value='';limit=100;draw();q.focus()}else if(d.a=='more'){limit+=200;draw()}
+  else if(d.a=='all'){off.clear();draw()}else if(d.a=='none'){off=new Set(R.map(r=>r.id));draw()}else if(d.a=='only'){const keep=new Set(hits.map(r=>r.id));off=new Set(R.filter(r=>!keep.has(r.id)).map(r=>r.id));draw()}
+  else if(d.a=='simple'||d.a=='result'){const L=sorted(id=>!off.has(id));if(!L.length)return alert('অন্তত একটি পরীক্ষা বাছাই করুন');run(d.a,L)}
+  else if(d.roll!=null)go(d.roll);else if(d.edit)__editR(R.find(r=>r.id==d.edit),refresh);
+  else if(d.open){const x=lg('ms_log',[]).find(y=>y.id==d.open),L=x&&sorted(id=>x.ids.includes(id));if(!L||!L.length)return alert('এই মার্কশিটের পরীক্ষাগুলো আর নেই');run(x.type,L,x.pass)}
+  else if(d.del&&confirm('তালিকা থেকে মুছবেন? পরীক্ষার ফল মুছবে না।')){localStorage.setItem('ms_log',JSON.stringify(lg('ms_log',[]).filter(y=>y.id!=d.del)));draw()}});
+ ov.addEventListener('change',ev=>{ev.stopPropagation();const i=ev.target.dataset.id;if(i!=null){ev.target.checked?off.delete(i):off.add(i);count()}});
+ q.addEventListener('input',ev=>{ev.stopPropagation();cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{limit=100;draw();bd.scrollTop=0})});
+ ov.addEventListener('keydown',ev=>{if(ev.key=='Escape'){ev.stopPropagation();if(q.value){q.value='';draw()}else if(roll)go('');else ov.remove()}
+  else if(ev.key=='Enter'&&ev.target==q&&!ev.isComposing){ev.preventDefault();if(!roll){draw();if(hits.length==1)go(hits[0])}else q.blur()}});
+ reload();draw();q.focus()}
 const fab=document.createElement('button');fab.type='button';fab.className='msfab no-print';fab.textContent='🗂 মার্কশিট খুঁজুন';fab.onclick=()=>open();document.body.appendChild(fab);
 /* শুধু হোম পেজে দেখাবে */
 fab.hidden=true;const homeOnly=()=>{const g=window.__sg,w=document.getElementById('wl'),vis=x=>x&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden';
